@@ -539,7 +539,7 @@ var DET = {
  'plan.t2':[
   ['어떻게','문서별로 올려도 되고, 한 건에 붙임으로 묶어도 됩니다. 정보보안 종합계획, 개인정보 내부 관리계획, 개인정보 처리방침, 개인정보 보호 업무 추진계획을 한 건에 붙임으로 묶어 올리는 것이 간단합니다.'],
   ['CCTV 문서','개인영상정보 내부 관리계획과 영상정보처리기기 운영·관리 방침은 따로 결재해도 되고, 위 문서와 같이 묶어도 됩니다.'],
-  ['확인','정보보안 종합계획 안에 연수 시기와 대상이 적혀 있는지 보고 올립니다.']
+  ['확인','정보보안 종합계획 안에 연수 시기, 대상이 적혀 있고 연수 자료가 첨부되어 있는지 보고 올립니다. 아래 세 항목(시기, 대상, 자료)을 차례로 체크합니다.']
  ],
  'plan.t3':[
   ['무슨 일','3월에 고친 개인정보 처리방침과 영상정보처리기기 운영·관리 방침 내용을 홈페이지 관리자 창에서 똑같이 고쳐 저장하는 일입니다. 홈페이지 맨 아래의 "개인정보처리방침", "영상정보처리기기운영방침" 두 메뉴가 그 페이지입니다.'],
@@ -570,8 +570,8 @@ var DET = {
  ],
  'plan.t7':[
   ['무슨 일','연수를 한 뒤 "했습니다"라고 보고하는 결재입니다.'],
-  ['순서','결재 문서에 등록부, 서약서, 교육 자료를 첨부해서 올립니다.'],
-  ['남길 것','결재 문서, 연수 등록부, 서약서, 교육 자료']
+  ['순서','연수를 마친 뒤 결과 보고 내부결재를 올리면서 연수 등록부를 함께 첨부합니다. 이 앱에는 파일을 올리지 않고 내부결재로 처리합니다.'],
+  ['남길 것','내부결재 문서(연수 등록부 첨부)']
  ],
  'yr.t0':[
   ['무슨 일','학교가 가진 개인정보 명단(학생부, 학부모 신청자 명단 등)이 시스템 등록 내용과 같은지 맞추는 일입니다.'],
@@ -612,12 +612,15 @@ var MAN = [
   todo:[
    ['교육청에서 온 새 문서(매뉴얼, 지침, 점검표)와 지난해 내용을 대조한다','달라진 점을 메모하고, 아래 문서를 고칠 때 반영합니다',true,true],
    ['3월 계획 문서 6개를 한꺼번에 작성한다','① 2026학년도 수입초등학교 정보보안 종합 계획 ② 2026학년도 수입초등학교 개인정보 보호 업무 추진계획 ③ 2026학년도 수입초등학교 개인정보 내부 관리계획 ④ 2026학년도 수입초등학교 개인정보 처리방침 ⑤ 2026 수입초등학교 개인영상정보 내부 관리계획 ⑥ 수입초등학교 영상정보처리기기 운영·관리 방침(홈페이지 게시용). 대조 메모를 보며 바뀐 것을 고칩니다(연도는 해당 학년도로)',true,true],
-   ['고친 문서를 내부결재로 올린다','3월 안에 올립니다. 정보보안 종합계획 안에 연수 계획(시기, 대상)이 들어 있어야 합니다',true,true],
+   ['고친 문서를 내부결재로 올린다','3월 안에 올립니다. 정보보안 종합계획 안에 연수 계획(시기, 대상, 자료)을 넣어 함께 결재받습니다',true,true],
+   ['결재 문서에 연수 시기를 적었다','정보보안 종합계획 안에 연수 시기(월, 횟수)를 적습니다. 신규·전입자 연수 시기도 함께 적습니다',true,true,'t2a'],
+   ['결재 문서에 연수 대상을 적었다','교직원 전체, 신규·전입자, 위탁 업체 직원',true,true,'t2b'],
+   ['결재 문서에 연수 자료를 첨부했다','정보보안, 개인정보 보호 교육 자료를 결재 문서에 같이 올립니다',true,true,'t2c'],
    ['홈페이지에 개인정보 처리방침과 영상정보처리기기 운영·관리 방침 내용을 새로 고친다','관리자 창에서 두 메뉴의 내용을 새 문서와 같게 바꾸고 화면을 캡처해 둡니다',true,true],
    ['위탁업체(수탁자) 개인정보 처리 점검 자료를 올린다','행정실에서 하는 일입니다. 수탁자 점검표와 업체 교육 자료(보안서약서, 교육 확인서 등)를 사진이나 PDF로 올립니다',false,true],
    ['보안서약서를 받아서 올린다','교직원, 유지보수 업체 서약서를 사진이나 PDF로 올립니다',true,true],
    ['연수를 실시한다','교직원 전체, 신규·전입자, 위탁 업체',false,true],
-   ['연수 결과 내부결재를 올린다','등록부, 서약서, 교육 자료를 첨부합니다',true,true]
+   ['연수 결과 내부결재를 올린다','연수 등록부를 함께 올립니다. 이 앱에 파일을 올리지 않고 내부결재로 처리합니다',true,true]
   ],
   use:[['home','개인정보처리방침, 영상정보처리기기운영방침 메뉴의 내용을 고칩니다']],
   warn:[], ev:[]},
@@ -626,7 +629,7 @@ var MAN = [
   basis:'교육지원청 공문, 정보보안 기본지침', when:'월별, 공문 접수 때',
   lead:'3월 일이 끝나면 아래를 해당 시기에 하나씩 합니다. 공문이 와야 하는 일은 공문이 오면 합니다.',
   todo:[
-   ['개인정보파일 일제정비를 한다','교육지원청 공문으로 기간이 정해집니다. 결과를 개인정보 처리방침의 파일 목록에 반영합니다',false,true],
+   ['개인정보파일 일제정비를 한다','교육지원청 공문으로 기간이 정해집니다. 공문이 오면 실시하고, 아래 칸에 정비 날짜와 내용을 적습니다(월간 보고서에 자동 표시). 결과를 개인정보 처리방침의 파일 목록에 반영합니다',false,true],
    ['매월 세 번째 수요일에 사이버보안진단을 하고, 결재는 다음 달 첫째 주에 올린다 (월간 보고서 작성!)','진단은 그달 세 번째 수요일에 하고, 결과 보고(결재)는 다음 달 첫째 주에 한 번에 올립니다. 월간 보고서 메뉴에서 점검 결과를 적고 작성합니다',true,true],
    ['3월 1일, 9월 1일 기준 정보화업무 담당자 현황 조사 공문에 회신한다','정보화업무 담당자(정보부장, 담당자 등)의 이름과 업무를 공문 양식에 적어 회신합니다',false,false],
    ['Privacy-i 점검 후 업무용 PC 개인정보 삭제·암호화 조치 결과를 제출한다 (월간 보고서 작성!)','Privacy-i로 업무용 PC의 개인정보 파일을 검출해 지우거나 암호화한 결과를 교육지원청 공문에 따라 제출합니다. 점검 결과는 월간 보고서에도 적습니다',false,true],
@@ -826,7 +829,7 @@ function EDT(sid){if(!state.fld)state.fld={};if(!state.fld.__edt)state.fld.__edt
 function items(s,withHid){
   var a=[];
   if(s.sitesStep){allSites().forEach(function(x){a.push({k:'site.'+x.id,kind:'t',txt:x.name+' 관리자 권한을 이전 담당자에게 인계받았다',sm:x.todo,sum:x.id});});}
-  s.todo.forEach(function(t,i){a.push({k:s.id+'.t'+i,kind:'t',txt:t[0],sm:t[1],req:!!t[2],aud:!!t[3]});});
+  var ti=0;s.todo.forEach(function(t){var kk=(typeof t[4]==='string')?t[4]:('t'+(ti++));a.push({k:s.id+'.'+kk,kind:'t',txt:t[0],sm:t[1],req:!!t[2],aud:!!t[3]});});
   (s.warn||[]).forEach(function(t,i){a.push({k:s.id+'.w'+i,kind:'w',txt:t[0],sm:t[1],n:t[2]});});
   (s.ev||[]).forEach(function(t,i){
     if(t.indexOf('제출 자료 없음')===0)return;
@@ -884,6 +887,7 @@ function detBlock(k){
 var LOC={
 'm5.t7':'정보보안 종합계획 4. "외부용역업체 보안관리" 칸 > 다(유지보수 노트북, USB 반출·입 시 악성코드 감염·무단 반출 확인, 결과를 분임정보보안담당관에게 보고)',"m1.t0": "6개 문서 전체(정보보안 종합계획, 개인정보 보호 업무 추진계획, 개인정보 내부 관리계획, 개인정보 처리방침, 개인영상정보 내부 관리계획, 영상정보처리기기 운영·관리 방침)", "m1.t1": "정보보안 종합계획 3. 정보보안 활동 > 가(담당관 지정) / 4. 세부추진계획 뒤쪽 표 > 나(장비 관리책임자), 다(상시출입인가자) / 6. 업무 담당자 지정 표", "m1.t2": "정보보안 종합계획 4. 세부활동 표의 \"정보보호교육\" 칸, 5. 개인정보 보호 활동 > 다 \"개인정보보호교육 실시\" 칸 / 개인정보 보호 업무 추진계획 Ⅲ-1", "m1.t3": "정보보안 종합계획 4. 세부추진계획 > 가 정보보안 세부활동 표의 칸 이름: 정보보호교육, 사이버보안진단의 날 운영, PC 등 보안관리, 자료보안, 외부용역업체 보안관리, 정보보안사고대응, 정보시스템 저장매체 불용처리, 무선랜 보안관리, 디지털복합기 보안관리, 주요 정보통신시설 관리", "m1.t4": "2026 정보보안 종합계획에서 \"재난\"이라는 말을 찾지 못했습니다. 가장 가까운 내용은 4. 세부추진계획 > 주요 정보통신시설 관리 > 마(시스템의 주기적 점검: 서버 설정·저장자료 정기 백업)입니다. 재난방지 대책이 따로 결재된 문서가 있는지 확인하고, 없으면 정보보안 종합계획에 항목을 넣어야 합니다.", "m1.t5": "개인정보 보호 업무 추진계획 Ⅲ 2026년 추진 계획 1~8번(교육, 수집, 홈페이지 노출 방지, 위탁, 일제정비, 파기, 이행실태 점검, 유출 대응)", "m1.t6": "개인정보 내부 관리계획 맨 앞 개정 이력·시행일, 제3장 제8~12조(책임자, 담당자, 취급자)", "m1.t7": "개인정보 처리방침 1번(파일 등록 현황), 6번(위탁), 10번(보호책임자), 12번(변경 이력)", "m2.t0": "정보보안 종합계획 3. 정보보안 활동 > 가 정보보안 담당관 지정 표", "m2.t1": "정보보안 종합계획 5. > 가 개인정보보호 책임자 지정 / 개인정보 내부 관리계획 제8조 / 개인정보 처리방침 10번", "m2.t2": "정보보안 종합계획 4. > 주요 정보통신시설 관리 > 가 통제구역 설정(표찰)", "m2.t3": "정보보안 종합계획 4. 뒤쪽 표 > 다 통제구역 상시출입 인가자 지정", "m2.t4": "정보보안 종합계획 4. > 주요 정보통신시설 관리 > 라 홈페이지 등 공개서버 관리(사용자 접근권한)", "m2.t5": "개인정보 내부 관리계획 제15조(접근권한의 관리)", "m2.t6": "개인정보 내부 관리계획 제12조(개인정보취급자), 제14조(취급자 교육)", "m3.t0": "정보보안 종합계획 4. \"정보보호교육\" 칸(3월 교직원 교육), 5. \"개인정보보호교육 실시\" 칸(3월, 9월) / 개인정보 보호 업무 추진계획 Ⅲ-1", "m3.t6": "기본계획 6개 문서에는 없음(정보통신윤리교육은 별도 추진계획으로 결재)", "m4.t0": "정보보안 종합계획 4. \"사이버보안진단의 날 운영\" 칸(가 대상, 나 내PC지키미 진단, 다 결과보고)", "m4.t1": "정보보안 종합계획 4. \"사이버보안진단의 날 운영\" 칸 > 나 진단방법", "m4.t2": "정보보안 종합계획 4. \"사이버보안진단의 날 운영\" 칸 > 다 결과보고(실시 일지)", "m4.t3": "개인정보 내부 관리계획 제19조(접속기록 보관 및 점검, 별표 2) / 개인정보 보호 업무 추진계획 Ⅲ-3", "m4.t4": "정보보안 종합계획 5. > 다 \"개인정보 유·노출 예방활동\" 칸 > 나(매월 게시글, 첨부파일 점검) / 개인정보 보호 업무 추진계획 Ⅲ-3", "m4.t5": "개인영상정보 내부 관리계획 제11조(보관 및 파기), 제12조(기록 및 관리), 제15조(관리대장)", "m4.t6": "정보보안 종합계획 4. \"사이버보안진단의 날 운영\" 칸 > 다 결과보고", "m5.t0": "정보보안 종합계획 4. \"PC 등 보안관리\" 칸(가~바)", "m5.t1": "정보보안 종합계획 5. > 다 \"개인정보 유·노출 예방활동\" 칸 > 가(Privacy-i) / 개인정보 보호 업무 추진계획 뒤쪽 교육자료 Ⅲ(에이전트, 암호화 점검)", "m5.t3": "정보보안 종합계획 4. \"정보시스템 저장매체 불용처리\" 칸 > 가, 다", "m5.t4": "정보보안 종합계획 4. \"정보시스템 저장매체 불용처리\" 칸 > 나", "m5.t5": "정보보안 종합계획 4. \"디지털복합기 보안관리\" 칸", "m5.t6": "정보보안 종합계획 4. \"무선랜 보안관리\" 칸", "m6.t0": "정보보안 종합계획 4. > 주요 정보통신시설 관리 > 가 통제구역 설정(표찰, 이중 잠금)", "m6.t1": "정보보안 종합계획 4. > 주요 정보통신시설 관리 > 가 / 뒤쪽 표 다 통제구역 상시출입 인가자", "m6.t2": "정보보안 종합계획 4. 뒤쪽 표 > 나 시스템 및 장비별 관리책임자 지정", "m6.t3": "정보보안 종합계획 4. > 주요 정보통신시설 관리 > 다 \"네트워크 구성도 및 IP 현황은 비공개자료로 관리\" (파일 자체는 6개 문서에 없음)", "m6.t4": "정보보안 종합계획 4. > 주요 정보통신시설 관리 > 마 시스템의 주기적 점검(접근자료 1년 이상 보관, 정기 백업)", "m6.t5": "정보보안 종합계획 4. 뒤쪽 표 > 라 시스템별 기술지원업체 비상연락망", "m6.t6": "2026 정보보안 종합계획에서 \"재난\"이라는 말을 찾지 못했습니다. 가장 가까운 내용은 4. 세부추진계획 > 주요 정보통신시설 관리 > 마(시스템의 주기적 점검: 서버 설정·저장자료 정기 백업)입니다. 재난방지 대책이 따로 결재된 문서가 있는지 확인하고, 없으면 정보보안 종합계획에 항목을 넣어야 합니다.", "m7.t0": "정보보안 종합계획 4. > 주요 정보통신시설 관리 > 라 홈페이지 등 공개서버 관리", "m7.t1": "정보보안 종합계획 4. > 주요 정보통신시설 관리 > 라 홈페이지 등 공개서버 관리(사용자 접근권한)", "m7.t2": "정보보안 종합계획 4. \"자료보안\" 칸 > 다 / 개인정보 보호 업무 추진계획 Ⅲ-3", "m7.t3": "홈페이지 게시본이 개인정보 처리방침, 영상정보처리기기 운영·관리 방침 문서입니다(개인정보 처리방침 6번 위탁, 영상정보처리기기 운영·관리 방침 4번 설치 현황)", "m7.t4": "정보보안 종합계획 4. > 주요 정보통신시설 관리 > 라(관리용 단말기 지정)", "m8.t0": "개인정보 보호 업무 추진계획 Ⅲ-2 개인정보 수집 / 정보보안 종합계획 5. > 다 \"개인정보 수집 동의방법 개선\" 칸", "m8.t1": "개인정보 보호 업무 추진계획 Ⅲ-2 개인정보 수집 / 개인정보 처리방침 2번(14세 미만 아동)", "m8.t2": "개인정보 내부 관리계획 제32조(목적 외 이용 및 제3자 제공) / 개인정보 처리방침 4번", "m8.t4": "개인정보 보호 업무 추진계획 Ⅲ-4 처리 위탁 / 개인정보 내부 관리계획 제9장 제27·28조 / 개인정보 처리방침 6번", "m8.t5": "개인정보 처리방침 6번 개인정보처리 위탁 / 개인정보 내부 관리계획 제27조", "m8.t6": "개인정보 내부 관리계획 제32조 / 개인정보 처리방침 4번", "m9.t0": "개인정보 보호 업무 추진계획 Ⅲ-5 개인정보파일 일제 정비 / 개인정보 처리방침 1번", "m9.t1": "개인정보 보호 업무 추진계획 Ⅲ-6 개인정보 파기 실시 / 개인정보 내부 관리계획 제10장 제29~31조 / 개인정보 처리방침 3번", "m9.t4": "개인정보 내부 관리계획 제31조(파기방법) / 개인정보 처리방침 3번 > 2 파기방법", "m9.t5": "정보보안 종합계획 5. > 다 \"개인정보파일 일제정비 및 개인정보 처리방침 정비\" 칸 > 다 / 개인정보 처리방침 1번", "m10.t0": "영상정보처리기기 운영·관리 방침 4번(설치 대수, 설치 위치 및 촬영범위)", "m10.t1": "영상정보처리기기 운영·관리 방침 2번(관리책임자, 운영담당자·접근권한자)", "m10.t3": "개인영상정보 내부 관리계획 제2장 제4·5조(수립, 공표), 맨 앞 개정 이력", "m10.t4": "개인영상정보 내부 관리계획 제12조(이용·제공·파기 기록), 제15조(관리대장)", "m10.t5": "개인영상정보 내부 관리계획 제9조(안내판의 설치)", "m10.t6": "개인영상정보 내부 관리계획 제14조(열람 등 요구) / 영상정보처리기기 운영·관리 방침 7번", "m11.t0": "정보보안 종합계획 6. 정보보안 및 개인정보보호 관련 업무 담당자 지정 표", "m11.t1": "영상정보처리기기 운영·관리 방침 4번(설치 현황)", "m11.t4": "개인정보 내부 관리계획 제6조(이행 실태 점검) / 개인정보 보호 업무 추진계획 Ⅲ-7", "m11.t5": "정보보안 종합계획 5. > 다 \"개인정보 유·노출 예방활동\" 칸 > 가", "m12.t0": "정보보안 종합계획 4. \"정보보안사고대응\" 칸 > 가 초동 조치 / 5. > 라 사이버침해 대응 절차", "m12.t1": "정보보안 종합계획 4. \"정보보안사고대응\" 칸 / 5. > 라 사이버침해 대응 절차(경기교육사이버안전센터)", "m12.t2": "정보보안 종합계획 5. > 라 사이버침해 대응 절차(후속조치)", "m12.t3": "개인정보 내부 관리계획 제7장 제23조(유출 등의 통지) / 정보보안 종합계획 5. > 다 \"유·노출 시 조치 대응\" 칸 / 개인정보 보호 업무 추진계획 Ⅲ-8", "m12.t4": "개인정보 내부 관리계획 제24조(유출 등의 신고) / 개인정보 보호 업무 추진계획 Ⅲ-8", "m12.t5": "개인정보 내부 관리계획 제25조(유출 사고 대응) / 정보보안 종합계획 5. > 다 \"유·노출 시 조치 대응\" 칸"};
 var MONLOC={
+'yr.t0':'점검 결과 > 개인정보파일 일제 정비 (정비 날짜와 내용을 적으면 그 달 월간 보고서에 자동 표시)',
 'm7.t4':'현행화 항목 > 홈페이지: 홈페이지 관리용 단말기(지정 PC와 IP)',
 'm7.t5':'현행화 항목 > 홈페이지: 통합메신저 관리자, 기관인증서(GPKI) 관리자',
 'm2.t5':'현행화 항목 > 정보보안: 업무 시스템별 담당자',
@@ -901,6 +905,9 @@ function monLive(k){var f=MONREF[k];if(!f)return '';var m=monInit(),h='<ul class
   return h+'</ul>';}
 function locBlock(k){var h='';if(LOC[k])h+='<div class="loc"><b>기본계획에서 찾기</b> '+esc(LOC[k])+'</div>';if(MONLOC[k]||MONREF[k])h+='<div class="loc mon"><b>월간 보고서에서 관리</b> '+esc(MONLOC[k]||'')+' <button class="btn sm" type="button" data-gomode="month">월간 보고서 열기</button>'+monLive(k)+'</div>';return h;}
 var FLD={
+ 'yr.t0':['정비 날짜(예: 2026-03-10, 날짜로 적으면 그 달 월간 보고서에 자동 표시)','정비 내용(정비한 파일 수, 변경·삭제·신규 등록 내용 등)'],
+ 'yr.t4':['회신 날짜(예: 2026-05-12)','회신 내용(공문 제목, 체크리스트 점수·부적합 항목과 조치 등)'],
+ 'yr.t5':['점검 날짜(예: 2026-12-10)','점검 내용(점검표 결재 여부, 미흡 사항과 조치 등)'],
  'm6.t3':['구성도·IP 현황 파일 보관 위치','가지고 있는 사람·업체와 연락처','관리 방법(비공개 보관, 갱신 시기 등)'],
  'm6.t4':['로그가 남는 장비·시스템','관리 업체와 담당자 연락처','보관 기간과 백업 방법'],
  'm6.t5':['비상연락망 문서 위치','주 기술지원 업체와 연락처'],
@@ -1078,6 +1085,7 @@ var DEFROWS=[
  {id:'r7',cat:'기타',name:'노트북, USB 등 반출·입'},
  {id:'r8',cat:'기타',name:'정보시스템, 저장매체 불용·폐기 처리'},
  {id:'r9',cat:'기타',name:'위탁업체 개인정보 처리 점검 (보안서약서, 교육 확인서, 동의서 등)'},
+ {id:'r11',cat:'기타',name:'개인정보파일 일제 정비 (정비 날짜, 내용)'},
  {id:'r10',cat:'기타',name:'보안사고, 침해 발생'}
 ];
 var GROUPS=['정보보안','개인정보 보호','CCTV','홈페이지','업무 담당자 지정표','기타'];
@@ -1148,6 +1156,7 @@ function monInit(){
   if(!m.pref1){m.pref1=1;m.staff.forEach(function(q){if(!q.name&&DEFVAL[q.role])q.name=DEFVAL[q.role];});}
   if(!m.pref2){m.pref2=1;m.staff.forEach(function(q){if(q.name&&q.name.indexOf('신지훈')<0&&q.name.indexOf('정보업무 담당자')>=0){q.name=q.name.replace(/정보업무 담당자(?!\s*신지훈)/g,'정보업무 담당자 신지훈').replace('내PC지킴이·Privacy-i: 정보업무 담당자 신지훈','내PC지킴이·Privacy-i: 신지훈');}});}
   if(!m.pref3){m.pref3=1;m.rows.forEach(function(r){if(r.name==='위탁업체 개인정보 처리 점검')r.name='위탁업체 개인정보 처리 점검 (보안서약서, 교육 확인서, 동의서 등)';});}
+  if(!m.pref5){m.pref5=1;if(!m.rows.some(function(r){return r.id==='r11';})){var ix=m.rows.map(function(r){return r.id;}).indexOf('r10');var nr={id:'r11',cat:'기타',name:'개인정보파일 일제 정비 (정비 날짜, 내용)',site:''};if(ix<0)m.rows.push(nr);else m.rows.splice(ix,0,nr);}}
   if(!m.pref4){m.pref4=1;var dm={};DEFSTAFF.forEach(function(t){dm[t[0]]=t[1];});m.staff.forEach(function(q){if(dm[q.role]!==undefined)q.docs=dm[q.role];});}
   if(m.v!==3){var gm={};DEFSTAFF.forEach(function(t){gm[t[0]]=t[2];});m.staff.forEach(function(q){if(!q.grp)q.grp=gm[q.role]||'기타';});m.v=3;}
   return m;
@@ -1173,7 +1182,8 @@ function loanSummary(ym){
   t+=open.length?', 미반납 '+open.length+'건':(inM.length?', 전부 반납':'');
   return {note:t,res:open.length?'이상 있음':'양호'};
 }
-function effRes(ym,r){var md=monData(ym),v=md.res[r.id]||{},ls=r.id==='r7'?loanSummary(ym):null;
+function jeilSum(ym){var f=(state.fld&&state.fld['yr.t0'])||{},d=String(f[0]||'').trim(),c=String(f[1]||'').trim();if(!d)return null;var mm=/(\d{4})\D+(\d{1,2})/.exec(d);if(!mm||(mm[1]+'-'+('0'+mm[2]).slice(-2))!==ym)return null;return {note:'정비 날짜 '+d+(c?' / '+c:''),res:'양호'};}
+function effRes(ym,r){var md=monData(ym),v=md.res[r.id]||{},ls=r.id==='r7'?loanSummary(ym):(r.id==='r11'?jeilSum(ym):null);
   var res=v.r&&v.r!=='해당없음'?v.r:(ls?ls.res:(v.r||'해당없음'));
   var note=v.n||(ls?ls.note:'');
   return {r:res,n:note,auto:!!ls&&!(v.r&&v.r!=='해당없음')};}
@@ -1226,7 +1236,7 @@ function renderMonthly(){
   m.rows.forEach(function(r){
     var v=md.res[r.id]||{},ef=effRes(ym,r),cur=ef.r,url=r.site?siteUrl(r.site):'';
     h+='<div class="use col"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span class="tag">'+esc(r.cat)+'</span><b>'+esc(r.name)+'</b></div><div style="display:flex;gap:6px;flex:none">'+(url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">열기</a>':'')+'<button class="btn" type="button" data-ma="delrow" data-id="'+r.id+'">삭제</button></div></div>'
-      +'<div class="urlrow"><select class="url" data-m="res" data-id="'+r.id+'" style="flex:none;width:130px">'+RESULTS.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+o+'</option>';}).join('')+'</select><input type="text" class="url" data-m="note" data-id="'+r.id+'" placeholder="비고(예: 3명 조치, 검출 파일 2건 암호화)" value="'+esc(v.n||'')+'"></div>'+(ef.auto?'<div class="sm2">노트북 반출입 대장 자동 반영: '+esc(ef.n)+'</div>':'')+'</div>';
+      +'<div class="urlrow"><select class="url" data-m="res" data-id="'+r.id+'" style="flex:none;width:130px">'+RESULTS.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+o+'</option>';}).join('')+'</select><input type="text" class="url" data-m="note" data-id="'+r.id+'" placeholder="비고(예: 3명 조치, 검출 파일 2건 암호화)" value="'+esc(v.n||'')+'"></div>'+(ef.auto?'<div class="sm2">'+(r.id==='r11'?'연중에 챙길 일에 적은 정비 날짜·내용 자동 반영: ':'노트북 반출입 대장 자동 반영: ')+esc(ef.n)+'</div>':'')+'</div>';
   });
   h+='<div class="use col"><b>항목 추가</b><div class="urlrow"><input type="text" class="url" id="mrName" placeholder="점검 항목 이름"><button class="btn primary" type="button" data-ma="addrow">추가</button></div></div></div></section>';
   h+='<section class="blk"><h3>3. 현행화 항목 <span class="cnt">변경이 있으면 표에 자동 표시</span></h3><div class="sm2" style="margin-bottom:8px">6개 문서에 들어 있는 담당자, 연락처, CCTV 정보입니다. 바뀐 것만 "현재 내용"을 고치면 됩니다. 바뀐 항목의 관련 문서도 같이 고쳐야 합니다.</div>';
@@ -1365,7 +1375,7 @@ view.addEventListener('click',function(e){
 });
 
 /* ---------- 항목별 사진·PDF 첨부 ---------- */
-var ATT={'plan.t4':'수탁자 점검표, 서명받은 교육 자료(보안서약서, 교육 확인서 등)','plan.t5':'서명받은 서약서(직원, 유지보수 업체)','plan.t7':'연수 등록부, 교육 자료'};
+var ATT={'plan.t4':'수탁자 점검표, 서명받은 교육 자료(보안서약서, 교육 확인서 등)','plan.t5':'서명받은 서약서(직원, 유지보수 업체)'};
 function attList(k){if(!state.att)state.att={};if(!state.att[k])state.att[k]=[];return state.att[k];}
 var EDUDOC=['수탁자(업체) 개인정보 보호 교육 자료 (인쇄용 PDF, 행정실에서 사용)','edu/suitak_edu.pdf'];
 var DOCS={'plan.t4':[EDUDOC],'m8.t4':[EDUDOC]};
@@ -1714,19 +1724,19 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
     tch.querySelector('#tbk').onclick=tHide;
     tch.querySelector('#tgo').onclick=function(){var n=(tch.querySelector('#tnew').value.trim()||tch.querySelector('#tsel').value||'').replace(/\s+/g,' ');if(!n){tch.querySelector('#tmsg').textContent='이름을 고르거나 적어 주세요';return;}if(n.length>20){tch.querySelector('#tmsg').textContent='이름은 20자 이내로 적어 주세요';return;}tSet(n);tMain(n);};
   }
-  function tRows(mine){var ks=Object.keys(mine||{}).sort().reverse();if(!ks.length)return '<tr><td colspan="3" class="sm2">아직 입력한 기록이 없습니다</td></tr>';return ks.map(function(k){var r=mine[k];return '<tr><td>'+esc(k.slice(0,4)+'년 '+(+k.slice(5,7))+'월')+'</td><td>'+(r.s)+'점'+(r.s<100?' <span class="sm2">(100점이 아님)</span>':'')+'</td><td class="sm2">'+esc(r.d||'')+'</td></tr>';}).join('');}
+  function tRows(mine){var ks=Object.keys(mine||{}).sort().reverse();if(!ks.length)return '<tr><td colspan="4" class="sm2">아직 입력한 기록이 없습니다</td></tr>';return ks.map(function(k){var r=mine[k];return '<tr><td>'+esc(k.slice(0,4)+'년 '+(+k.slice(5,7))+'월')+'</td><td>'+(r.s)+'점'+(r.s<100?' <span class="sm2">(100점 아님)</span>':'')+'</td><td>'+(r.p==null?'<span class="sm2">-</span>':r.p+'점'+(r.p<100?' <span class="sm2">(100점 아님)</span>':''))+'</td><td class="sm2">'+esc(r.d||'')+'</td></tr>';}).join('');}
   function tMain(n){
     var ym=ymNow();
-    tch.innerHTML='<div class="tbox"><h2>'+esc(n)+' 선생님, 안녕하세요</h2><p class="sm2">매월 사이버보안진단의 날(세 번째 수요일)에 내PC지키미 점수를 입력합니다.</p><ol><li>내 PC에서 <b>내PC지키미</b>를 실행해 점검합니다.<span id="tgl"></span></li><li>점검 결과 점수가 100점이 되도록 조치합니다.</li><li>아래에 점수를 입력하고 저장합니다.</li></ol><div class="trow"><input type="month" id="tym" value="'+ym+'"> <input type="number" id="tsc" min="0" max="100" step="1" placeholder="점수(0~100)" style="width:130px"> <button class="btn primary" id="tsv" type="button">저장</button></div><div class="sm2" id="tdd"></div><div class="tmsg" id="tmsg"></div><h3 style="margin:14px 0 4px;font-size:15px">내가 입력한 기록</h3><table><tr><th>월</th><th>점수</th><th>입력일</th></tr><tbody id="trw"><tr><td colspan="3" class="sm2">불러오는 중...</td></tr></tbody></table><div class="trow" style="margin-top:14px"><button class="btn" id="tchg" type="button">내 이름이 아니에요</button> <button class="btn" id="tbk" type="button">정보부장·담당자 로그인</button></div></div>';
+    tch.innerHTML='<div class="tbox"><h2>'+esc(n)+' 선생님, 안녕하세요</h2><p class="sm2">매월 사이버보안진단의 날(세 번째 수요일)에 내PC지키미 점수와 Privacy-i 점검 결과 점수를 입력합니다.</p><ol><li>내 PC에서 <b>내PC지키미</b>를 실행해 점검합니다.<span id="tgl"></span></li><li>점검 결과 점수가 100점이 되도록 조치합니다.</li><li><b>Privacy-i</b> 점검 결과를 확인하고, 검출된 개인정보 파일은 삭제하거나 암호화해서 조치한 뒤 점수를 확인합니다.</li><li>아래에 두 점수를 입력하고 저장합니다.</li></ol><div class="trow"><input type="month" id="tym" value="'+ym+'"> <input type="number" id="tsc" min="0" max="100" step="1" placeholder="내PC지키미 점수" style="width:140px"> <input type="number" id="tpi" min="0" max="100" step="1" placeholder="Privacy-i 점수" style="width:140px"> <button class="btn primary" id="tsv" type="button">저장</button></div><div class="sm2" id="tdd"></div><div class="tmsg" id="tmsg"></div><h3 style="margin:14px 0 4px;font-size:15px">내가 입력한 기록</h3><table><tr><th>월</th><th>내PC지키미</th><th>Privacy-i</th><th>입력일</th></tr><tbody id="trw"><tr><td colspan="4" class="sm2">불러오는 중...</td></tr></tbody></table><div class="trow" style="margin-top:14px"><button class="btn" id="tchg" type="button">내 이름이 아니에요</button> <button class="btn" id="tbk" type="button">정보부장·담당자 로그인</button></div></div>';
     var q=function(i){return tch.querySelector(i);};
     function dd(){var v=q('#tym').value;q('#tdd').textContent=v?(v.slice(0,4)+'년 '+(+v.slice(5,7))+'월 진단의 날: '+thirdWed(v)):'';}
     dd();q('#tym').addEventListener('change',dd);
     gs('staffList').then(function(r){if(r.gpiUrl)q('#tgl').innerHTML=' <a href="'+esc(r.gpiUrl)+'" target="_blank" rel="noopener">내PC지키미 안내/링크 열기</a>';}).catch(function(){});
-    gs('staffMine',n).then(function(r){q('#trw').innerHTML=tRows(r.mine);}).catch(function(){q('#trw').innerHTML='<tr><td colspan="3" class="sm2">불러오지 못했습니다</td></tr>';});
+    gs('staffMine',n).then(function(r){q('#trw').innerHTML=tRows(r.mine);}).catch(function(){q('#trw').innerHTML='<tr><td colspan="4" class="sm2">불러오지 못했습니다</td></tr>';});
     q('#tsv').onclick=function(){
-      var v=q('#tsc').value;if(v==='')return q('#tmsg').textContent='점수를 입력하세요';
+      var v=q('#tsc').value,pv=q('#tpi').value;if(v==='')return q('#tmsg').textContent='내PC지키미 점수를 입력하세요';if(pv==='')return q('#tmsg').textContent='Privacy-i 점수를 입력하세요';
       q('#tmsg').textContent='저장 중...';
-      gs('staffSubmit',n,q('#tym').value,Number(v)).then(function(r){if(r.err){q('#tmsg').textContent=r.err;return;}q('#tmsg').textContent='저장했습니다. 감사합니다.';q('#tsc').value='';q('#trw').innerHTML=tRows(r.mine);}).catch(function(){q('#tmsg').textContent='저장하지 못했습니다. 잠시 뒤 다시 시도하세요.';});
+      gs('staffSubmit',n,q('#tym').value,Number(v),Number(pv)).then(function(r){if(r.err){q('#tmsg').textContent=r.err;return;}q('#tmsg').textContent='저장했습니다. 감사합니다.';q('#tsc').value='';q('#tpi').value='';q('#trw').innerHTML=tRows(r.mine);}).catch(function(){q('#tmsg').textContent='저장하지 못했습니다. 잠시 뒤 다시 시도하세요.';});
     };
     q('#tchg').onclick=function(){tSet('');try{localStorage.removeItem('suip_tname');}catch(e){}tPickName();};
     q('#tbk').onclick=function(){try{localStorage.removeItem('suip_lastrole');}catch(e){}tHide();};
@@ -1737,11 +1747,11 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
   var sdata=null,sym=ymNow();
   function sMsg(t){var m=sp.querySelector('#smsg');if(m)m.textContent=t||'';}
   function sDraw(){
-    var d=sdata,sc=(d.scores&&d.scores[sym])||{},names=d.names.slice().sort(),got=0,low=[],miss=[],sum=0;
-    var rows=names.map(function(n){var r=sc[n];if(r){got++;sum+=r.s;if(r.s<100)low.push(n+' '+r.s+'점');}else miss.push(n);
-      return '<tr><td>'+esc(n)+'</td><td>'+(r?(r.s<100?'<b class="warnb">'+r.s+'점</b>':r.s+'점'):'<span class="sm2">미입력</span>')+'</td><td class="sm2">'+(r?esc(r.d||''):'')+'</td><td style="white-space:nowrap">'+(r?'<button class="btn sm" type="button" data-sdel="'+esc(n)+'">점수 삭제</button> ':'')+'<button class="btn sm" type="button" data-sren="'+esc(n)+'">이름 변경</button> <button class="btn sm" type="button" data-srem="'+esc(n)+'">명단에서 빼기</button></td></tr>';}).join('');
-    var sum2=sym.slice(0,4)+'년 '+(+sym.slice(5,7))+'월 내PC지키미 점검: 교직원 '+names.length+'명 중 '+got+'명 입력'+(got?', 평균 '+Math.round(sum/got)+'점':'')+(low.length?', 100점 미만: '+low.join(', '):', 입력자 전원 100점')+(miss.length?', 미입력: '+miss.join(', '):'');
-    sp.innerHTML='<div class="admbox"><h2>교직원 PC 점검 점수</h2><p class="sm2">일반 선생님은 로그인 화면의 "일반 교직원"에서 이름을 고르고 점수를 입력합니다. 명단에 없는 이름도 선생님이 직접 적어 추가할 수 있습니다.</p><div class="trow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="month" id="sym" value="'+sym+'"> <input type="text" id="sadd" placeholder="교직원 이름 추가" style="width:150px"> <button class="btn sm" type="button" id="saddb">추가</button></div><table class="admt"><tr><th>이름</th><th>점수</th><th>입력일</th><th></th></tr>'+(rows||'<tr><td colspan="4" class="sm2">명단이 비어 있습니다. 이름을 추가하거나 선생님들이 입력하면 채워집니다.</td></tr>')+'</table><h3>월간 보고서에 붙일 요약</h3><textarea id="ssum" rows="3" readonly>'+esc(sum2)+'</textarea><div class="admrow"><button class="btn sm" type="button" id="scp">요약 복사</button> <span class="sm2" id="smsg"></span></div><h3>내PC지키미 안내 링크(선택)</h3><p class="sm2">선생님 화면에 "안내/링크 열기"로 보입니다. 비워 두면 안내 문구만 나옵니다.</p><div class="admrow"><input type="text" id="sgpi" value="'+esc(d.gpiUrl||'')+'" placeholder="https://" style="flex:1;border:1px solid var(--line);border-radius:8px;padding:8px"> <button class="btn sm" type="button" id="sgpib">저장</button></div><div class="admrow"><button class="btn" type="button" id="sclose">닫기</button></div></div>';
+    var d=sdata,sc=(d.scores&&d.scores[sym])||{},names=d.names.slice().sort(),got=0,low=[],miss=[],sum=0,pg=0,psum=0,plow=[];
+    var rows=names.map(function(n){var r=sc[n];if(r){got++;sum+=r.s;if(r.s<100)low.push(n+' '+r.s+'점');if(r.p!=null){pg++;psum+=r.p;if(r.p<100)plow.push(n+' '+r.p+'점');}}else miss.push(n);
+      return '<tr><td>'+esc(n)+'</td><td>'+(r?(r.s<100?'<b class="warnb">'+r.s+'점</b>':r.s+'점'):'<span class="sm2">미입력</span>')+'</td><td>'+(r?(r.p==null?'<span class="sm2">-</span>':(r.p<100?'<b class="warnb">'+r.p+'점</b>':r.p+'점')):'')+'</td><td class="sm2">'+(r?esc(r.d||''):'')+'</td><td style="white-space:nowrap">'+(r?'<button class="btn sm" type="button" data-sdel="'+esc(n)+'">점수 삭제</button> ':'')+'<button class="btn sm" type="button" data-sren="'+esc(n)+'">이름 변경</button> <button class="btn sm" type="button" data-srem="'+esc(n)+'">명단에서 빼기</button></td></tr>';}).join('');
+    var sum2=sym.slice(0,4)+'년 '+(+sym.slice(5,7))+'월 내PC지키미 점검: 교직원 '+names.length+'명 중 '+got+'명 입력'+(got?', 평균 '+Math.round(sum/got)+'점':'')+(low.length?', 100점 미만: '+low.join(', '):', 입력자 전원 100점')+(miss.length?', 미입력: '+miss.join(', '):'')+'\n'+sym.slice(0,4)+'년 '+(+sym.slice(5,7))+'월 Privacy-i 점검: '+pg+'명 입력'+(pg?', 평균 '+Math.round(psum/pg)+'점':'')+(plow.length?', 100점 미만: '+plow.join(', '):(pg?', 입력자 전원 100점':''));
+    sp.innerHTML='<div class="admbox"><h2>교직원 PC 점검 점수</h2><p class="sm2">일반 선생님은 로그인 화면의 "일반 교직원"에서 이름을 고르고 내PC지키미·Privacy-i 점수를 입력합니다. 명단에 없는 이름도 선생님이 직접 적어 추가할 수 있습니다.</p><div class="trow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="month" id="sym" value="'+sym+'"> <input type="text" id="sadd" placeholder="교직원 이름 추가" style="width:150px"> <button class="btn sm" type="button" id="saddb">추가</button></div><table class="admt"><tr><th>이름</th><th>내PC지키미</th><th>Privacy-i</th><th>입력일</th><th></th></tr>'+(rows||'<tr><td colspan="5" class="sm2">명단이 비어 있습니다. 이름을 추가하거나 선생님들이 입력하면 채워집니다.</td></tr>')+'</table><h3>월간 보고서에 붙일 요약</h3><textarea id="ssum" rows="4" readonly>'+esc(sum2)+'</textarea><div class="admrow"><button class="btn sm" type="button" id="scp">요약 복사</button> <span class="sm2" id="smsg"></span></div><h3>내PC지키미 안내 링크(선택)</h3><p class="sm2">선생님 화면에 "안내/링크 열기"로 보입니다. 비워 두면 안내 문구만 나옵니다.</p><div class="admrow"><input type="text" id="sgpi" value="'+esc(d.gpiUrl||'')+'" placeholder="https://" style="flex:1;border:1px solid var(--line);border-radius:8px;padding:8px"> <button class="btn sm" type="button" id="sgpib">저장</button></div><div class="admrow"><button class="btn" type="button" id="sclose">닫기</button></div></div>';
   }
   function sLoad(){gs('adminStaffGet',sess.token).then(function(d){sdata=d;sDraw();}).catch(function(e){if(expired(e)){sp.hidden=true;relogin();}else{sp.innerHTML='<div class="admbox"><p>불러오지 못했습니다</p><button class="btn" type="button" id="sclose">닫기</button></div>';}});}
   function sSet(op,a,b){gs('adminStaffSet',sess.token,op,a,b).then(function(r){if(r.err)return sMsg(r.err);sdata=r.data;sDraw();}).catch(function(e){if(expired(e)){sp.hidden=true;relogin();}else sMsg('처리하지 못했습니다');});}
