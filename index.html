@@ -1089,6 +1089,7 @@ var DEFROWS=[
  {id:'r10',cat:'기타',name:'보안사고, 침해 발생'}
 ];
 var GROUPS=['정보보안','개인정보 보호','CCTV','홈페이지','업무 담당자 지정표','기타'];
+function grpList(arr){var l=GROUPS.slice();(arr||[]).forEach(function(p){var g=p.grp||'기타';if(l.indexOf(g)<0)l.push(g);});return l;}
 var DEFSTAFF=[
  ['정보보안담당관','정보보안 종합계획','정보보안'],
  ['부서별 정보보안 관리자(교무)','정보보안 종합계획','정보보안'],
@@ -1197,7 +1198,7 @@ function monReport(ym,asHtml){
   var grp={};st.forEach(function(p){var g=p.grp||'기타';(grp[g]=grp[g]||[]).push(p);});
   if(!asHtml){
     var t=monTitle(ym)+' 월간 정보보안·개인정보 보호 점검 결과\n점검일: '+dayTxt(ym)+'\n\n[점검 결과]\n'+rows.map(function(r){return r.join('\t');}).join('\n')+'\n\n[현행화 항목]';
-    GROUPS.forEach(function(g){if(grp[g]){t+='\n<'+g+'>\n'+grp[g].map(function(p){return [p.role,p.name||'(미입력)',p.docs||'',chtxt(p)].join('\t');}).join('\n');}});
+    grpList(st).forEach(function(g){if(grp[g]){t+='\n<'+g+'>\n'+grp[g].map(function(p){return [p.role,p.name||'(미입력)',p.docs||'',chtxt(p)].join('\t');}).join('\n');}});
     return t;
   }
   var B='border:1px solid #555;',P='padding:5px 7px;',fz='font-size:9.5pt;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;';
@@ -1212,7 +1213,7 @@ function monReport(ym,asHtml){
   h+='</tbody></table>'
    +'<div style="font-size:11pt;font-weight:800;margin:16px 0 5px">2. 현행화 항목 <span style="font-weight:400;font-size:10pt;color:#444">'+(cnt?'(변경 '+cnt+'건)':'(변경 없음)')+'</span></div>'
    +'<table style="border-collapse:collapse;width:100%;table-layout:fixed"><colgroup><col style="width:26%"><col style="width:40%"><col style="width:22%"><col style="width:12%"></colgroup><thead><tr><th style="'+th+'">항목</th><th style="'+th+'">현재 내용</th><th style="'+th+'">관련 문서</th><th style="'+th+'">변경</th></tr></thead><tbody>';
-  GROUPS.forEach(function(g){if(!grp[g])return;
+  grpList(st).forEach(function(g){if(!grp[g])return;
     h+='<tr style="page-break-inside:avoid;page-break-after:avoid"><td colspan="4" style="'+tg+'">'+esc(g)+'</td></tr>';
     grp[g].forEach(function(p){var c=ch[p.id];h+='<tr style="page-break-inside:avoid"><td style="'+td+'">'+esc(p.role)+'</td><td style="'+td+'">'+esc(p.name||'(미입력)')+'</td><td style="'+td+'font-size:8.5pt;">'+esc(p.docs||'')+'</td><td style="'+tc+(c?'font-weight:700;':'')+'">'+(c?'변경':'없음')+'</td></tr>';
       if(c)h+='<tr style="page-break-inside:avoid"><td colspan="4" style="'+td+'font-size:8.5pt;color:#444;">변경 전: '+esc(c)+'</td></tr>';});
@@ -1229,28 +1230,28 @@ function monPreview(){
 }
 function renderMonthly(){
   var m=monInit(),ym=m.ym,md=monData(ym),ch=staffChanges(ym);
-  var h='<div class="eyebrow">월간 보고서</div><h2>매달 기안 한 번으로 끝내는 점검 결과표</h2>';
+  var h='<div class="eyebrow">월간 보고서</div><h2>매달 기안 한 번으로 끝내는 점검 결과표</h2><div class="urlrow" style="margin:6px 0 10px"><button class="btn primary" type="button" data-ma="print">PDF로 인쇄</button><span class="sm2" style="align-self:center">지금 선택한 달의 보고서를 PDF로 저장합니다(인쇄 창에서 "PDF로 저장")</span></div>';
   h+='<p class="lead">매달 첫째 주에 지난달 점검(세 번째 수요일 진단의 날 포함)을 한 번의 기안으로 올립니다. 이 표를 붙임으로 첨부합니다. 모든 항목은 기본이 "해당없음"이고, 지난달에 한 것만 결과를 바꿉니다. 담당자가 바뀌면 이름만 고치면 됩니다. 항목과 담당자 목록은 다음 달에도 그대로 이어집니다. 정해 두고 관리해야 하는 것(담당자, 보관 위치, 업체, 목록)은 모두 아래 3번 현행화 항목에 적고, 매달 PDF로 인쇄해 결재 붙임으로 보관합니다.</p>';
   h+='<section class="blk"><h3>1. 어느 달 점검을 올리나요 <span class="cnt">보통 지난달</span></h3><div class="urlrow"><input type="month" class="url" data-m="ym" value="'+esc(ym)+'" style="max-width:200px"><label class="sm2" style="align-self:center">점검일 <input type="text" class="url" data-m="date" value="'+esc(dayTxt(ym))+'" style="width:130px"></label><button class="btn" type="button" data-ma="copyprev">지난달 내용 불러오기</button></div><div class="sm2" style="margin-top:6px">점검일 기본값은 그 달 세 번째 수요일입니다. '+(md.confirmed?'이 달은 확정되었습니다.':'')+'</div></section>';
   h+='<section class="blk"><h3>2. 점검 결과</h3><div class="uses">';
   m.rows.forEach(function(r){
     var v=md.res[r.id]||{},ef=effRes(ym,r),cur=ef.r,url=r.site?siteUrl(r.site):'';
-    h+='<div class="use col"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span class="tag">'+esc(r.cat)+'</span><b>'+esc(r.name)+'</b></div><div style="display:flex;gap:6px;flex:none">'+(url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">열기</a>':'')+'<button class="btn" type="button" data-ma="delrow" data-id="'+r.id+'">삭제</button></div></div>'
+    h+='<div class="use col"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="flex:1;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="text" class="url" data-m="rcat" data-id="'+r.id+'" value="'+esc(r.cat)+'" style="flex:none;width:120px;font-size:12px" title="구분"><input type="text" class="url" data-m="rname" data-id="'+r.id+'" value="'+esc(r.name)+'" style="flex:1;min-width:180px;font-weight:700" title="점검 항목"></div><div style="display:flex;gap:6px;flex:none">'+(url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">열기</a>':'')+'<button class="btn" type="button" data-ma="delrow" data-id="'+r.id+'">삭제</button></div></div>'
       +'<div class="urlrow"><select class="url" data-m="res" data-id="'+r.id+'" style="flex:none;width:130px">'+RESULTS.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+o+'</option>';}).join('')+'</select><input type="text" class="url" data-m="note" data-id="'+r.id+'" placeholder="비고(예: 3명 조치, 검출 파일 2건 암호화)" value="'+esc(v.n||'')+'"></div>'+(ef.auto?'<div class="sm2">'+(r.id==='r11'?'연중에 챙길 일에 적은 정비 날짜·내용 자동 반영: ':'노트북 반출입 대장 자동 반영: ')+esc(ef.n)+'</div>':'')+'</div>';
   });
-  h+='<div class="use col"><b>항목 추가</b><div class="urlrow"><input type="text" class="url" id="mrName" placeholder="점검 항목 이름"><button class="btn primary" type="button" data-ma="addrow">추가</button></div></div></div></section>';
+  h+='<div class="use col"><b>항목 추가</b><div class="urlrow"><input type="text" class="url" id="mrCat" placeholder="구분(예: 기타)" style="flex:none;width:130px"><input type="text" class="url" id="mrName" placeholder="점검 항목 이름"><button class="btn primary" type="button" data-ma="addrow">추가</button></div></div></div></section>';
   h+='<section class="blk"><h3>3. 현행화 항목 <span class="cnt">변경이 있으면 표에 자동 표시</span></h3><div class="sm2" style="margin-bottom:8px">6개 문서에 들어 있는 담당자, 연락처, CCTV 정보입니다. 바뀐 것만 "현재 내용"을 고치면 됩니다. 바뀐 항목의 관련 문서도 같이 고쳐야 합니다.</div>';
   var gmap={};m.staff.forEach(function(p){var g=p.grp||'기타';(gmap[g]=gmap[g]||[]).push(p);});
-  GROUPS.forEach(function(g){if(!gmap[g])return;
+  grpList(m.staff).forEach(function(g){if(!gmap[g])return;
     h+='<div class="gbox"><div class="gtitle">'+esc(g)+'</div><table class="gt"><tr><th style="width:34%">항목</th><th>현재 내용</th><th style="width:22%">관련 문서</th><th style="width:56px"></th></tr>';
     gmap[g].forEach(function(p){
-      h+='<tr><td>'+esc(p.role)+'</td><td><input type="text" class="url" data-m="staff" data-id="'+p.id+'" placeholder="이름, 전화번호, 대수 등" value="'+esc(p.name||'')+'">'+(ch[p.id]?'<div class="sm2">변경됨 (전: '+esc(ch[p.id])+')</div>':'')+'</td><td class="sm2">'+esc(p.docs||'')+'</td><td><button class="btn" type="button" data-ma="delstaff" data-id="'+p.id+'">삭제</button></td></tr>';
+      h+='<tr><td><input type="text" class="url" data-m="srole" data-id="'+p.id+'" value="'+esc(p.role||'')+'" placeholder="항목 이름"></td><td><input type="text" class="url" data-m="staff" data-id="'+p.id+'" placeholder="이름, 전화번호, 대수 등" value="'+esc(p.name||'')+'">'+(ch[p.id]?'<div class="sm2">변경됨 (전: '+esc(ch[p.id])+')</div>':'')+'</td><td><input type="text" class="url" data-m="sdocs" data-id="'+p.id+'" value="'+esc(p.docs||'')+'" placeholder="관련 문서(쉼표로 구분)" style="font-size:12px"></td><td><button class="btn" type="button" data-ma="delstaff" data-id="'+p.id+'">삭제</button></td></tr>';
     });
-    h+='</table></div>';
+    h+='</table><div style="padding:6px 10px"><button class="btn" type="button" data-ma="addstaffg" data-g="'+esc(g)+'">+ 이 구분에 칸 추가</button></div></div>';
   });
   var chDocs={};m.staff.forEach(function(p){if(ch[p.id])(p.docs||'').split(',').forEach(function(d){d=d.trim();if(d)chDocs[d]=1;});});
   if(Object.keys(chDocs).length)h+='<div class="note">이번 달 변경으로 고쳐야 할 문서: <b>'+esc(Object.keys(chDocs).join(', '))+'</b></div>';
-  h+='<div class="use col" style="margin-top:8px"><b>항목 추가</b><div class="urlrow"><input type="text" class="url" id="msName" placeholder="항목 이름"><select class="url" id="msGrp" style="flex:none;width:130px">'+GROUPS.map(function(g){return '<option>'+g+'</option>';}).join('')+'</select><button class="btn primary" type="button" data-ma="addstaff">추가</button></div></div></section>';
+  h+='<div class="use col" style="margin-top:8px"><b>항목 추가</b><div class="urlrow"><input type="text" class="url" id="msName" placeholder="항목 이름"><select class="url" id="msGrp" style="flex:none;width:130px">'+grpList(m.staff).map(function(g){return '<option>'+esc(g)+'</option>';}).join('')+'</select><input type="text" class="url" id="msGrpNew" placeholder="새 구분 이름(선택)" style="flex:none;width:140px"><button class="btn primary" type="button" data-ma="addstaff">추가</button></div></div></section>';
   h+='<section class="blk"><h3>4. 기안문 본문과 첨부 표</h3><textarea id="monBody" class="url" rows="6" style="width:100%" readonly></textarea><div class="urlrow" style="margin-top:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-ma="cpbody">본문 복사</button><button class="btn primary" type="button" data-ma="cptable">첨부 표 복사</button><button class="btn primary" type="button" data-ma="print">PDF로 인쇄</button><button class="btn" type="button" data-ma="savehtml">인쇄용 파일 저장(.html)</button><button class="btn" type="button" data-ma="confirm">'+(md.confirmed?'확정 취소':'이 달 확정(담당자 기록 저장)')+'</button></div><div class="sm2" id="monMsg" style="margin-top:6px">표를 복사해서 한글 문서에 붙여 넣고 저장한 뒤 기안의 붙임으로 올리세요.</div><div id="monPrev" class="prevbox"></div></section>';
   view.innerHTML=h;monPreview();
 }
@@ -1262,14 +1263,19 @@ view.addEventListener('change',function(e){
   if(k==='date'){md.date=t.value.trim();save();monPreview();return;}
   if(k==='res'){md.res[id]=md.res[id]||{};md.res[id].r=t.value;save();monPreview();return;}
   if(k==='note'){md.res[id]=md.res[id]||{};md.res[id].n=t.value.trim();save();monPreview();return;}
+  if(k==='srole'){m.staff.forEach(function(p){if(p.id===id)p.role=t.value.trim()||p.role;});save();monPreview();return;}
+  if(k==='sdocs'){m.staff.forEach(function(p){if(p.id===id)p.docs=t.value.trim();});save();monPreview();return;}
+  if(k==='rname'){m.rows.forEach(function(r){if(r.id===id)r.name=t.value.trim()||r.name;});save();monPreview();return;}
+  if(k==='rcat'){m.rows.forEach(function(r){if(r.id===id)r.cat=t.value.trim()||r.cat;});save();monPreview();return;}
   if(k==='staff'){m.staff.forEach(function(p){if(p.id===id)p.name=t.value.trim();});save();var y=scY();renderAll();scTo(0,y);return;}
 });
 view.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-ma]');if(!b)return;
   var a=b.getAttribute('data-ma'),m=monInit(),ym=m.ym,md=monData(ym),id=b.getAttribute('data-id'),y=scY();
-  if(a==='addrow'){var n=document.getElementById('mrName').value.trim();if(!n)return;m.rows.push({id:'x'+Date.now(),cat:'기타',name:n,site:''});save();renderAll();scTo(0,y);}
+  if(a==='addrow'){var n=document.getElementById('mrName').value.trim();if(!n)return;m.rows.push({id:'x'+Date.now(),cat:document.getElementById('mrCat').value.trim()||'기타',name:n,site:''});save();renderAll();scTo(0,y);}
   else if(a==='delrow'){m.rows=m.rows.filter(function(r){return r.id!==id;});save();renderAll();scTo(0,y);}
-  else if(a==='addstaff'){var s=document.getElementById('msName').value.trim();if(!s)return;m.staff.push({id:'q'+Date.now(),role:s,docs:'',grp:document.getElementById('msGrp').value,name:''});save();renderAll();scTo(0,y);}
+  else if(a==='addstaff'){var s=document.getElementById('msName').value.trim();if(!s)return;var ng=document.getElementById('msGrpNew').value.trim();m.staff.push({id:'q'+Date.now(),role:s,docs:'',grp:ng||document.getElementById('msGrp').value,name:''});save();renderAll();scTo(0,y);}
+  else if(a==='addstaffg'){m.staff.push({id:'q'+Date.now(),role:'새 항목',docs:'',grp:b.getAttribute('data-g'),name:''});save();renderAll();scTo(0,y);}
   else if(a==='delstaff'){m.staff=m.staff.filter(function(p){return p.id!==id;});save();renderAll();scTo(0,y);}
   else if(a==='copyprev'){
     var ks=Object.keys(m.months).filter(function(k){return k<ym;}).sort();
