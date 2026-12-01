@@ -617,7 +617,7 @@ var MAN = [
    ['결재 문서에 연수 대상을 적었다','교직원 전체, 신규·전입자, 위탁 업체 직원',true,true,'t2b'],
    ['결재 문서에 연수 자료를 첨부했다','정보보안, 개인정보 보호 교육 자료를 결재 문서에 같이 올립니다',true,true,'t2c'],
    ['홈페이지에 개인정보 처리방침과 영상정보처리기기 운영·관리 방침 내용을 새로 고친다','관리자 창에서 두 메뉴의 내용을 새 문서와 같게 바꾸고 화면을 캡처해 둡니다',true,true],
-   ['위탁업체(수탁자) 개인정보 처리 점검 자료를 올린다','행정실에서 하는 일입니다. 수탁자 점검표와 업체 교육 자료(보안서약서, 교육 확인서 등)를 사진이나 PDF로 올립니다',false,true],
+   ['[행정실] 위탁업체(수탁자) 개인정보 처리 점검 자료를 올린다','행정실에서 하는 일입니다. 수탁자 점검표와 업체 교육 자료(보안서약서, 교육 확인서 등)를 사진이나 PDF로 올립니다',false,true],
    ['보안서약서를 받아서 올린다','교직원, 유지보수 업체 서약서를 사진이나 PDF로 올립니다',true,true],
    ['연수를 실시한다','교직원 전체, 신규·전입자, 위탁 업체',false,true],
    ['연수 결과 내부결재를 올린다','연수 등록부를 함께 올립니다. 이 앱에 파일을 올리지 않고 내부결재로 처리합니다',true,true]
@@ -1160,6 +1160,9 @@ function monInit(){
   if(!m.pref3){m.pref3=1;m.rows.forEach(function(r){if(r.name==='위탁업체 개인정보 처리 점검')r.name='위탁업체 개인정보 처리 점검 (보안서약서, 교육 확인서, 동의서 등)';});}
   if(!m.pref5){m.pref5=1;if(!m.rows.some(function(r){return r.id==='r11';})){var ix=m.rows.map(function(r){return r.id;}).indexOf('r10');var nr={id:'r11',cat:'기타',name:'개인정보파일 일제 정비 (정비 날짜, 내용)',site:''};if(ix<0)m.rows.push(nr);else m.rows.splice(ix,0,nr);}}
   if(!m.pref4){m.pref4=1;var dm={};DEFSTAFF.forEach(function(t){dm[t[0]]=t[1];});m.staff.forEach(function(q){if(dm[q.role]!==undefined)q.docs=dm[q.role];});}
+  if(!m.pref6){m.pref6=1;var HR=['r6','r8','r9'],HS=['부서별 정보보안 관리자(행정)','시스템·장비별 관리책임자','개인영상정보 관리책임자','CCTV 시설 책임자와 연락처','CCTV 입출력자료대장, 개인영상자료대장 담당','학내전산망(서버실 포함) 담당','무선통신망 인프라(ID, PW) 관리 담당','정보화기자재, 스마트기기(품의, 등록, 불용) 담당','교육통계 담당','개인정보보호 종합지원시스템 관리 담당'];
+    m.rows.forEach(function(r){if(HR.indexOf(r.id)>=0&&r.name.indexOf('[행정실]')!==0)r.name='[행정실] '+r.name;});
+    m.staff.forEach(function(q){if(HS.indexOf(q.role)>=0&&q.role.indexOf('[행정실]')!==0)q.role='[행정실] '+q.role;});}
   if(m.v!==3){var gm={};DEFSTAFF.forEach(function(t){gm[t[0]]=t[2];});m.staff.forEach(function(q){if(!q.grp)q.grp=gm[q.role]||'기타';});m.v=3;}
   return m;
 }
