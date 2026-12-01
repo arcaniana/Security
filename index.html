@@ -1379,12 +1379,12 @@ function lnkBlock(k){
   if(!isHead())return '';
   return '<div class="lnkrow" data-lnkrow="'+esc(k)+'"><input type="text" class="url" data-lnkname placeholder="이름(선택)" style="max-width:160px"> <input type="text" class="url" data-lnkurl placeholder="드라이브 폴더 링크 붙여넣기" style="flex:1;min-width:180px"> <button class="btn" type="button" data-lnkadd="'+esc(k)+'">링크 추가</button> <span class="sm2" data-lnkmsg></span></div>';
 }
-var PCF={h:null,name:'',last:{},ok:!!(window.showDirectoryPicker)};
+var PCF={h:null,name:'',last:{},ok:false};
 function pcDb(){return new Promise(function(res,rej){try{var r=indexedDB.open('suip_pc',1);r.onupgradeneeded=function(){r.result.createObjectStore('h');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};}catch(e){rej(e);}});}
 function pcGet(){return pcDb().then(function(db){return new Promise(function(res){var q=db.transaction('h').objectStore('h').get('dir');q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};});}).catch(function(){return null;});}
 function pcPut(h){return pcDb().then(function(db){return new Promise(function(res){var t=db.transaction('h','readwrite');t.objectStore('h').put(h,'dir');t.oncomplete=function(){res();};t.onerror=function(){res();};});}).catch(function(){});}
 function pcLine(k){
-  if(!PCF.ok)return '<div class="sm2" style="margin-top:6px">내 PC 폴더 연결은 크롬·엣지에서 쓸 수 있습니다.</div>';
+  if(!PCF.ok)return '';
   return '<div class="sm2 pcl" style="margin-top:6px">'+(PCF.h?'내 PC 폴더: <b>'+esc(PCF.name)+'</b> (올릴 때 사본도 저장) ':'내 PC 폴더: 연결 안 됨 ')+'<button class="btn" type="button" data-pcconn="1">'+(PCF.h?'폴더 바꾸기':'내 PC 폴더 연결')+'</button>'+(PCF.h?' <button class="btn" type="button" data-pcoff="1">연결 해제</button>':'')+(PCF.last[k]?' <span data-pcmsg="'+esc(k)+'">'+esc(PCF.last[k])+'</span>':'')+'</div>';
 }
 function pcSafe(n){return String(n).replace(/[\\\/:*?"<>|]/g,'_').replace(/\s+/g,' ').trim().slice(0,60)||'증빙';}
@@ -1447,7 +1447,11 @@ function attBlock(k){
   if(!ATT[k]&&!isEv)return '<div class="att">'+dl+'</div>';
   var h='<div class="att">'+dl+'<div class="sm2">'+(ATT[k]?'첨부: '+esc(ATT[k])+' (사진, PDF)':'증빙 파일 모아 두기 (사진, PDF)')+'</div>';
   var LK=L.filter(function(f){return f.link;});L=L.filter(function(f){return !f.link;});
-  if(LK.length)h+='<div class="sm2" style="margin-top:6px">드라이브 폴더 링크</div><ul class="files">'+LK.map(function(f){return linkLi(f,k);}).join('')+'</ul>';
+  if(LK.length||isHead()){
+    var lkSum=LK.length?'드라이브 폴더 연결됨: '+LK.map(function(f){return esc(f.name);}).join(', '):'드라이브 폴더 연결 안 됨';
+    h+='<details class="attd" data-atto="'+esc(k+'|lk')+'"'+(ATTO[k+'|lk']?' open':'')+'><summary>'+lkSum+'</summary>'+(LK.length?'<ul class="files">'+LK.map(function(f){return linkLi(f,k);}).join('')+'</ul>':'')+lnkBlock(k)+'</details>';
+  }
+  h+='<div style="margin-top:8px"><label class="btn upl">파일 올리기<input type="file" accept="image/*,application/pdf" multiple data-up="'+esc(k)+'" style="display:none"></label> <span class="sm2" data-upmsg="'+esc(k)+'">'+(L.length?L.length+'개 올림':'아직 올린 파일이 없습니다')+'</span></div>';
   if(L.length){
     var by={};L.forEach(function(f){var y=attYear(f);(by[y]=by[y]||[]).push(f);});
     var ys=Object.keys(by).sort().reverse();
@@ -1455,7 +1459,7 @@ function attBlock(k){
     ys.forEach(function(y,yi){var o=ATTO[k+'|'+y];if(o===undefined)o=(yi===0);
       h+='<details class="attd2" data-atto="'+esc(k+'|'+y)+'"'+(o?' open':'')+'><summary>'+esc(y)+(/^\d/.test(y)?'년':'')+' ('+by[y].length+'개)</summary><ul class="files">'+by[y].map(function(f){return liOf(f,k);}).join('')+'</ul></details>';});
     h+='</details>';}
-  h+='<label class="btn upl">파일 올리기<input type="file" accept="image/*,application/pdf" multiple data-up="'+esc(k)+'" style="display:none"></label> <span class="sm2" data-upmsg="'+esc(k)+'">'+(L.length?L.length+'개 올림':'아직 올린 파일이 없습니다')+'</span>'+lnkBlock(k)+pcLine(k)+'</div>';
+  h+='</div>';
   return h;
 }
 view.addEventListener('change',function(e){
