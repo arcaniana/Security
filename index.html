@@ -619,7 +619,7 @@ var MAN = [
    ['결재 문서에 연수 대상을 적었다','교직원 전체, 신규·전입자, 위탁 업체 직원',true,true,'t2b'],
    ['결재 문서에 연수 자료를 첨부했다','정보보안, 개인정보 보호 교육 자료를 결재 문서에 같이 올립니다',true,true,'t2c'],
    ['홈페이지에 개인정보 처리방침과 영상정보처리기기 운영·관리 방침 내용을 새로 고친다','관리자 창에서 두 메뉴의 내용을 새 문서와 같게 바꾸고 화면을 캡처해 둡니다',true,true],
-   ['[행정실] 위탁업체(수탁자) 개인정보 처리 점검 자료를 올린다','행정실에서 하는 일입니다. 수탁자 점검표와 업체 교육 자료(보안서약서, 교육 확인서 등)를 사진이나 PDF로 올립니다',false,true],
+   ['위탁업체(수탁자) 개인정보 처리 점검 자료를 올린다 [행정실]','행정실에서 하는 일입니다. 수탁자 점검표와 업체 교육 자료(보안서약서, 교육 확인서 등)를 사진이나 PDF로 올립니다',false,true],
    ['보안서약서를 받아서 올린다','교직원, 유지보수 업체 서약서를 사진이나 PDF로 올립니다',true,true],
    ['연수를 실시한다','교직원 전체, 신규·전입자, 위탁 업체',false,true],
    ['연수 결과 내부결재를 올린다','연수 등록부를 함께 올립니다. 이 앱에 파일을 올리지 않고 내부결재로 처리합니다',true,true]
@@ -1226,6 +1226,7 @@ function monInit(){
     m.staff.forEach(function(q){if(HS.indexOf(q.role)>=0&&q.role.indexOf('[행정실]')!==0)q.role='[행정실] '+q.role;});}
   if(!m.pref7){m.pref7=1;if(!m.staff.some(function(q){return q.role==='분임정보보안담당관';})){var bi=-1;m.staff.forEach(function(q,i){if(q.role==='정보보안담당관')bi=i;});var nq={id:'pbn',role:'분임정보보안담당관',docs:'정보보안 종합계획 6. 지정표, 담당관·분임담당관 지정 내부결재',grp:'정보보안',name:''};if(bi<0)m.staff.push(nq);else m.staff.splice(bi+1,0,nq);}}
   if(!m.pref9){m.pref9=1;m.staff=m.staff.filter(function(q){return !((q.role==='업무용 PC 현황(대수, 설치 장소, 사용자)'||q.role==='태블릿·스마트기기 현황(대수, 보관 장소, 관리 담당)')&&!q.name&&!(q.more&&q.more.length));});}
+  if(!m.pref10){m.pref10=1;function mv(t){return (typeof t==='string'&&t.indexOf('[행정실] ')===0)?t.slice(6)+' [행정실]':t;}m.rows.forEach(function(r){r.name=mv(r.name);});m.staff.forEach(function(q){q.role=mv(q.role);});}
   if(m.v!==3){var gm={};DEFSTAFF.forEach(function(t){gm[t[0]]=t[2];});m.staff.forEach(function(q){if(!q.grp)q.grp=gm[q.role]||'기타';});m.v=3;}
   return m;
 }
@@ -1465,10 +1466,27 @@ function devMatrixTable(d,forCopy){
   else h+='<tr><td style="'+td+'font-weight:700;background:#f6f6f6">합계</td>'+m.tot.map(function(v){return '<td style="'+tc+'font-weight:700;background:#f6f6f6">'+v+'</td>';}).join('')+'<td style="'+tc+'font-weight:800;background:#f6f6f6">'+sum(m.tot)+'</td></tr>';
   return h+'</table>';
 }
+function devModels(d){
+  var order=[],map={};
+  d.tab.forEach(function(x){var v=parseInt(x.n,10);if(isNaN(v)||v<=0)return;var raw=(x.memo||'').replace(/\s+/g,' ').trim(),key=raw?raw.toLowerCase():'(모델 미입력)';
+    if(!map[key]){map[key]={model:raw||'(모델 미입력)',n:0,rooms:[]};order.push(key);}
+    map[key].n+=v;var r=(x.room||'').trim();if(r&&map[key].rooms.indexOf(r)<0)map[key].rooms.push(r);});
+  return order.map(function(k){return map[k];});
+}
+function devModelTable(d,mode){
+  var L=devModels(d),tot=L.reduce(function(p,q){return p+q.n;},0);
+  if(mode==='txt')return ['모델명(비고)','대수','설치·보관 실'].join('\t')+'\n'+L.map(function(r){return [r.model,r.n,r.rooms.join(', ')].join('\t');}).join('\n')+(L.length?'\n합계\t'+tot+'\t':'');
+  var th='border:1px solid #999;padding:4px 8px;background:#eee;',td='border:1px solid #999;padding:4px 8px;',tc=td+'text-align:center;';
+  var h='<table class="gt" style="border-collapse:collapse;width:100%"'+(mode?' border="1"':'')+'><tr><th style="'+th+'">모델명(비고)</th><th style="'+th+'text-align:center;width:70px">대수</th><th style="'+th+'">설치·보관 실</th></tr>';
+  L.forEach(function(r){h+='<tr><td style="'+td+'">'+esc(r.model)+'</td><td style="'+tc+'font-weight:700">'+r.n+'</td><td style="'+td+'">'+esc(r.rooms.join(', '))+'</td></tr>';});
+  if(!L.length)h+='<tr><td colspan="3" style="'+td+'">태블릿 대수와 비고(모델명)를 입력하면 모델별로 정리됩니다</td></tr>';
+  else h+='<tr><td style="'+td+'font-weight:700;background:#f6f6f6">합계</td><td style="'+tc+'font-weight:800;background:#f6f6f6">'+tot+'</td><td style="'+td+'background:#f6f6f6"></td></tr>';
+  return h+'</table>';
+}
 function devTop(d){
   var pc=devSumK(d.pc,'PC'),pn=devSumK(d.pc,'노트북'),sp=devSumK(d.stu,'PC'),sn=devSumK(d.stu,'노트북'),tb=devSum(d.tab);
   function c(l,v){return '<div class="use col" style="flex:1;min-width:120px;text-align:center"><div class="sm2">'+l+'</div><div style="font-size:22px;font-weight:800">'+v+'<span class="sm2">대</span></div></div>';}
-  return '<div style="font-weight:700;margin-bottom:6px">전체 현황 <span class="sm2">총 '+(pc+pn+sp+sn+tb)+'대</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+c('업무용 PC',pc)+c('업무용 노트북',pn)+c('학생용 PC',sp)+c('학생용 노트북',sn)+c('태블릿',tb)+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px"><b>실별 현황표</b><button class="btn" type="button" data-dv-act="cp">표 복사(한글에 붙여넣기)</button></div><div style="overflow:auto">'+devMatrixTable(d,false)+'</div><div class="sm2" id="devCpMsg" style="margin-top:4px"></div>';
+  return '<div style="font-weight:700;margin-bottom:6px">전체 현황 <span class="sm2">총 '+(pc+pn+sp+sn+tb)+'대</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+c('업무용 PC',pc)+c('업무용 노트북',pn)+c('학생용 PC',sp)+c('학생용 노트북',sn)+c('태블릿',tb)+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px"><b>실별 현황표</b><button class="btn" type="button" data-dv-act="cp">표 복사(한글에 붙여넣기)</button></div><div style="overflow:auto">'+devMatrixTable(d,false)+'</div><div style="margin:12px 0 6px"><b>태블릿 모델별 현황</b> <span class="sm2">태블릿 표의 비고에 적은 모델명 기준</span></div><div style="overflow:auto">'+devModelTable(d,false)+'</div><div class="sm2" id="devCpMsg" style="margin-top:4px"></div>';
 }
 function renderDev(){
   var d=devData(),hd=isHead();
@@ -1500,7 +1518,7 @@ view.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-dv-act]');if(!b)return;var a=b.getAttribute('data-dv-act'),y=scY();
   if(a==='toggle'){if(!isHead())return;devEdit=!devEdit;renderAll();scTo(0,y);return;}
   if(a==='cp'){
-    var d0=devData(),html=devMatrixTable(d0,true),txt=devMatrixTable(d0,'txt');
+    var d0=devData(),html=devMatrixTable(d0,true)+'<br>'+devModelTable(d0,true),txt=devMatrixTable(d0,'txt')+'\n\n'+devModelTable(d0,'txt');
     function cm(t){var e2=document.getElementById('devCpMsg');if(e2)e2.textContent=t;}
     try{
       if(window.ClipboardItem&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]).then(function(){cm('표를 복사했습니다. 한글에서 붙여넣기 하세요.');},function(){cm('복사에 실패했습니다.');});}
