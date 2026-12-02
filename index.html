@@ -1454,7 +1454,7 @@ function renderDev(){
        +(devEdit&&hd?'<td><button class="btn" type="button" data-dv-act="del" data-dv="'+k+'" data-did="'+x.id+'">삭제</button></td>':'')+'</tr>';
     });
     if(!list.length)h+='<tr><td colspan="6" class="sm2">'+(hd?'편집을 눌러 실을 추가하세요.':'정보부장이 실을 정하면 나타납니다.')+'</td></tr>';
-    h+='</table>'+(devEdit&&hd?'<div style="padding:6px 10px"><div class="urlrow"><input type="text" class="url" id="dvNew-'+k+'" placeholder="실 이름 (예: 3학년 1반, 음악실)"><button class="btn primary" type="button" data-dv-act="add" data-dv="'+k+'">+ 실 추가</button></div></div>':'')+'</div></section>';
+    h+='</table>'+(devEdit&&hd?'<div style="padding:6px 10px"><div class="urlrow"><input type="text" class="url" id="dvNew-'+k+'" placeholder="실 이름 (예: 3학년 1반, 음악실)"><button class="btn primary" type="button" data-dv-act="add" data-dv="'+k+'">+ 실 추가</button></div><details style="margin-top:8px"><summary class="sm2" style="cursor:pointer">명단 붙여 넣어 한꺼번에 추가</summary><div class="sm2" style="margin:6px 0">직위와 이름을 한 줄씩 번갈아(또는 탭으로 구분해) 붙여 넣으세요. 직위는 "실" 칸, 이름은 "담당자" 칸에 들어갑니다.</div><textarea class="url" id="dvBulk-'+k+'" rows="5" placeholder="교장&#10;박상혁&#10;교감&#10;정동영"></textarea><div class="urlrow"><button class="btn primary" type="button" data-dv-act="bulk" data-dv="'+k+'">붙여 넣은 명단 추가</button><span class="sm2" id="dvBulkMsg-'+k+'"></span></div></details></div>':'')+'</div></section>';
   });
   view.innerHTML=h;
 }
@@ -1470,6 +1470,16 @@ view.addEventListener('click',function(e){
   if(!isHead())return;
   var d=devData(),k=b.getAttribute('data-dv');
   if(a==='add'){var nm=document.getElementById('dvNew-'+k).value.trim();if(!nm)return;d[k].push({id:k+Date.now(),room:nm,owner:'',n:'',memo:''});save();renderAll();scTo(0,y);}
+  else if(a==='bulk'){
+    var tx=document.getElementById('dvBulk-'+k).value,msg=document.getElementById('dvBulkMsg-'+k),ls=tx.split(/\r?\n/).map(function(l){return l.trim();}).filter(function(l){return l;}),pairs=[];
+    if(ls.some(function(l){return l.indexOf('\t')>=0;})){ls.forEach(function(l){var p=l.split('\t').map(function(z){return z.trim();}).filter(function(z){return z;});if(p.length>=2)pairs.push([p[0],p[1]]);});}
+    else{for(var i=0;i+1<ls.length;i+=2)pairs.push([ls[i],ls[i+1]]);}
+    if(!pairs.length){if(msg)msg.textContent='직위와 이름이 짝으로 들어 있지 않습니다';return;}
+    var n=0,sk=0,base=Date.now();
+    pairs.forEach(function(p,i){if(d[k].some(function(x){return x.room===p[0]&&x.owner===p[1];})){sk++;return;}d[k].push({id:k+base+'_'+i,room:p[0],owner:p[1],n:'',memo:''});n++;});
+    save();renderAll();scTo(0,y);
+    var m2=document.getElementById('dvBulkMsg-'+k);if(m2)m2.textContent=n+'명 추가'+(sk?' ('+sk+'명은 이미 있어 건너뜀)':'')+(ls.length%2&&ls.every(function(l){return l.indexOf('\t')<0;})?' · 줄 수가 홀수라 마지막 줄은 빠졌습니다':'');
+  }
   else if(a==='del'){var id=b.getAttribute('data-did');d[k]=d[k].filter(function(x){return x.id!==id;});save();renderAll();scTo(0,y);}
 });
 (function(){
