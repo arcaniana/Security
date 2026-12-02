@@ -1432,28 +1432,60 @@ function loanTable(rows,html){
 
 /* ---------- 기기 현황(실별 PC·태블릿) ---------- */
 var devEdit=false;
-var DEVROOMS={pc:['교장실','교감실','교무실','행정실','컴퓨터실','과학실','도서실','방송실','돌봄교실'],tab:['교실(학급별)','과학실','도서실','컴퓨터실','돌봄교실','교무실']};
+var DEVROOMS={pc:['교장실','교감실','교무실','행정실','컴퓨터실','과학실','도서실','방송실','돌봄교실'],tab:['교실(학급별)','과학실','도서실','컴퓨터실','돌봄교실','교무실'],stu:['컴퓨터실','교실(학급별)','도서실','돌봄교실','늘봄교실']};
 function devData(){
   if(!state.fld)state.fld={};
   var d=state.fld.__dev;
   if(!d){if(!isHead())return {pc:[],tab:[]};d=state.fld.__dev={pc:[],tab:[]};['pc','tab'].forEach(function(k){DEVROOMS[k].forEach(function(r,i){d[k].push({id:k+i,room:r,owner:'',n:'',memo:''});});});save();}
-  if(!d.pc)d.pc=[];if(!d.tab)d.tab=[];return d;
+  if(!d.pc)d.pc=[];if(!d.tab)d.tab=[];
+  if(!d.kv){d.kv=1;var chg=false;['pc','stu'].forEach(function(k){var out=[];(d[k]||[]).forEach(function(x){if(!x.kind)x.kind='PC';out.push(x);if(x.nb!==undefined&&String(x.nb).trim()!==''){out.push({id:x.id+'_nb',room:x.room,owner:x.owner||'',n:String(x.nb),kind:'노트북',memo:''});chg=true;}delete x.nb;});if(d[k])d[k]=out;});if(chg||isHead())save();}
+  if(!d.kv2){d.kv2=1;['pc','stu'].forEach(function(k){var out=[];(d[k]||[]).forEach(function(x){if(x.kind==='노트북'){var pv=out[out.length-1];if(pv&&/_nb$/.test(x.id)&&pv.room===x.room&&(pv.owner||'')===(x.owner||'')&&!pv.nb){pv.nb=x.n;return;}x.nb=x.n;x.n='';}delete x.kind;out.push(x);});if(d[k])d[k]=out;});save();}
+  if(!d.stu){d.stu=[];if(isHead()){DEVROOMS.stu.forEach(function(r,i){d.stu.push({id:'stu'+i,room:r,owner:'',n:'',nb:'',memo:''});});save();}}
+  return d;
 }
-function devSum(list){var t=0;list.forEach(function(x){var v=parseInt(x.n,10);if(!isNaN(v))t+=v;});return t;}
+function devSum(list,f){var t=0;list.forEach(function(x){var v=parseInt(x[f||'n'],10);if(!isNaN(v))t+=v;});return t;}
+function devSumK(list,kd){return devSum(list,kd==='PC'?'n':'nb');}
+function devSumTxt(d,k){return k==='tab'?'합계 '+devSum(d[k])+'대':'PC '+devSumK(d[k],'PC')+'대 · 노트북 '+devSumK(d[k],'노트북')+'대';}
+var DEVCOLS=['업무용 PC','업무용 노트북','학생용 PC','학생용 노트북','태블릿'];
+function devMatrix(d){
+  var order=[],map={};
+  function add(list,ci,kd){list.forEach(function(x){var r=(x.room||'').trim();if(!r)return;var v=parseInt(x[kd==='노트북'?'nb':'n'],10);if(isNaN(v)||v<=0)return;if(!map[r]){map[r]=[0,0,0,0,0];order.push(r);}map[r][ci]+=v;});}
+  add(d.pc,0,'PC');add(d.pc,1,'노트북');add(d.stu,2,'PC');add(d.stu,3,'노트북');add(d.tab,4,'');
+  var tot=[0,0,0,0,0];order.forEach(function(r){map[r].forEach(function(v,i){tot[i]+=v;});});
+  return {rows:order.map(function(r){return {room:r,c:map[r]};}),tot:tot};
+}
+function devMatrixTable(d,forCopy){
+  var m=devMatrix(d),th='border:1px solid #999;padding:4px 8px;background:#eee;',td='border:1px solid #999;padding:4px 8px;',tc=td+'text-align:center;';
+  function z(v){return v?v:'-';}
+  function sum(a){return a.reduce(function(p,q){return p+q;},0);}
+  if(forCopy==='txt'){return ['실'].concat(DEVCOLS).concat(['합계']).join('\t')+'\n'+m.rows.map(function(r){return [r.room].concat(r.c.map(function(v){return v||'';})).concat([sum(r.c)]).join('\t');}).join('\n')+'\n'+['합계'].concat(m.tot).concat([sum(m.tot)]).join('\t');}
+  var h='<table class="gt" style="border-collapse:collapse;width:100%"'+(forCopy?' border="1"':'')+'><tr><th style="'+th+'">실</th>'+DEVCOLS.map(function(c){return '<th style="'+th+'text-align:center">'+c+'</th>';}).join('')+'<th style="'+th+'text-align:center">합계</th></tr>';
+  m.rows.forEach(function(r){h+='<tr><td style="'+td+'">'+esc(r.room)+'</td>'+r.c.map(function(v){return '<td style="'+tc+'">'+z(v)+'</td>';}).join('')+'<td style="'+tc+'font-weight:700">'+sum(r.c)+'</td></tr>';});
+  if(!m.rows.length)h+='<tr><td colspan="7" style="'+td+'">대수를 입력하면 여기에 표로 정리됩니다</td></tr>';
+  else h+='<tr><td style="'+td+'font-weight:700;background:#f6f6f6">합계</td>'+m.tot.map(function(v){return '<td style="'+tc+'font-weight:700;background:#f6f6f6">'+v+'</td>';}).join('')+'<td style="'+tc+'font-weight:800;background:#f6f6f6">'+sum(m.tot)+'</td></tr>';
+  return h+'</table>';
+}
+function devTop(d){
+  var pc=devSumK(d.pc,'PC'),pn=devSumK(d.pc,'노트북'),sp=devSumK(d.stu,'PC'),sn=devSumK(d.stu,'노트북'),tb=devSum(d.tab);
+  function c(l,v){return '<div class="use col" style="flex:1;min-width:120px;text-align:center"><div class="sm2">'+l+'</div><div style="font-size:22px;font-weight:800">'+v+'<span class="sm2">대</span></div></div>';}
+  return '<div style="font-weight:700;margin-bottom:6px">전체 현황 <span class="sm2">총 '+(pc+pn+sp+sn+tb)+'대</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+c('업무용 PC',pc)+c('업무용 노트북',pn)+c('학생용 PC',sp)+c('학생용 노트북',sn)+c('태블릿',tb)+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px"><b>실별 현황표</b><button class="btn" type="button" data-dv-act="cp">표 복사(한글에 붙여넣기)</button></div><div style="overflow:auto">'+devMatrixTable(d,false)+'</div><div class="sm2" id="devCpMsg" style="margin-top:4px"></div>';
+}
 function renderDev(){
   var d=devData(),hd=isHead();
-  var h='<div class="eyebrow">기기 현황</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">실별 PC·태블릿 현황</h2>'+(hd?'<button class="btn'+(devEdit?' primary':'')+'" type="button" data-dv-act="toggle">'+(devEdit?'편집 완료':'편집')+'</button>':'')+'</div><p class="lead">실마다 담당자를 1명씩 정하고, 그 실의 대수와 비고를 적습니다. 바뀌면 고쳐 두세요.'+(hd?' 실 이름 고치기, 추가, 삭제, 순서 바꾸기(☰를 끌어서)는 오른쪽 위 "편집"에서 합니다.':'')+'</p>';
-  [['pc','PC 현황'],['tab','태블릿 현황']].forEach(function(S){
-    var k=S[0],list=d[k];
-    h+='<section class="blk"><h3>'+S[1]+' <span class="cnt" id="devsum-'+k+'">합계 '+devSum(list)+'대</span></h3><div class="gbox"><table class="gt dvt"><tr>'+(devEdit&&hd?'<th style="width:34px"></th>':'')+'<th style="width:26%">실</th><th style="width:20%">담당자(1명)</th><th style="width:90px">대수</th><th>비고(모델, 보관 장소 등)</th>'+(devEdit&&hd?'<th style="width:56px"></th>':'')+'</tr>';
+  var h='<div class="eyebrow">기기 현황</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">실별 PC·노트북·태블릿 현황</h2>'+(hd?'<button class="btn'+(devEdit?' primary':'')+'" type="button" data-dv-act="toggle">'+(devEdit?'편집 완료':'편집')+'</button>':'')+'</div><p class="lead">실마다 담당자를 1명씩 정하고, 그 실의 대수와 비고를 적습니다. 바뀌면 고쳐 두세요.'+(hd?' 실 이름 고치기, 추가, 삭제, 순서 바꾸기(☰를 끌어서)는 오른쪽 위 "편집"에서 합니다.':'')+'</p>';
+  h+='<section class="blk" id="devtop">'+devTop(d)+'</section>';
+  [['pc','업무용 PC·노트북 현황'],['stu','학생용 PC·노트북 현황'],['tab','태블릿 현황']].forEach(function(S){
+    var k=S[0],list=d[k],two=(k!=='tab');
+    h+='<section class="blk"><h3>'+S[1]+' <span class="cnt" id="devsum-'+k+'">'+devSumTxt(d,k)+'</span></h3><div class="gbox"><table class="gt dvt"><tr>'+(devEdit&&hd?'<th style="width:34px"></th>':'')+'<th style="width:26%">실</th><th style="width:20%">담당자(1명)</th>'+(two?'<th style="width:84px">PC(대)</th><th style="width:84px">노트북(대)</th>':'<th style="width:90px">대수</th>')+'<th>비고(모델, 보관 장소 등)</th>'+(devEdit&&hd?'<th style="width:56px"></th>':'')+'</tr>';
     list.forEach(function(x){
       h+='<tr data-drow="'+k+'" data-did="'+x.id+'">'+(devEdit&&hd?'<td class="dh" title="끌어서 순서 변경">☰</td>':'')+'<td>'+(devEdit&&hd?'<input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="room" value="'+esc(x.room)+'">':esc(x.room))+'</td>'
        +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="owner" value="'+esc(x.owner||'')+'" placeholder="이름"></td>'
        +'<td><input type="text" inputmode="numeric" autocomplete="off" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="n" value="'+esc(x.n===undefined?'':x.n)+'" placeholder="대"></td>'
+       +(two?'<td><input type="text" inputmode="numeric" autocomplete="off" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="nb" value="'+esc(x.nb===undefined?'':x.nb)+'" placeholder="대"></td>':'')
        +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="memo" value="'+esc(x.memo||'')+'" placeholder="비고"></td>'
        +(devEdit&&hd?'<td><button class="btn" type="button" data-dv-act="del" data-dv="'+k+'" data-did="'+x.id+'">삭제</button></td>':'')+'</tr>';
     });
-    if(!list.length)h+='<tr><td colspan="6" class="sm2">'+(hd?'편집을 눌러 실을 추가하세요.':'정보부장이 실을 정하면 나타납니다.')+'</td></tr>';
+    if(!list.length)h+='<tr><td colspan="7" class="sm2">'+(hd?'편집을 눌러 실을 추가하세요.':'정보부장이 실을 정하면 나타납니다.')+'</td></tr>';
     h+='</table>'+(devEdit&&hd?'<div style="padding:6px 10px"><div class="urlrow"><input type="text" class="url" id="dvNew-'+k+'" placeholder="실 이름 (예: 3학년 1반, 음악실)"><button class="btn primary" type="button" data-dv-act="add" data-dv="'+k+'">+ 실 추가</button></div><details style="margin-top:8px"><summary class="sm2" style="cursor:pointer">명단 붙여 넣어 한꺼번에 추가</summary><div class="sm2" style="margin:6px 0">직위와 이름을 한 줄씩 번갈아(또는 탭으로 구분해) 붙여 넣으세요. 직위는 "실" 칸, 이름은 "담당자" 칸에 들어갑니다.</div><textarea class="url" id="dvBulk-'+k+'" rows="5" placeholder="교장&#10;박상혁&#10;교감&#10;정동영"></textarea><div class="urlrow"><button class="btn primary" type="button" data-dv-act="bulk" data-dv="'+k+'">붙여 넣은 명단 추가</button><span class="sm2" id="dvBulkMsg-'+k+'"></span></div></details></div>':'')+'</div></section>';
   });
   view.innerHTML=h;
@@ -1461,22 +1493,31 @@ function renderDev(){
 view.addEventListener('change',function(e){
   var t=e.target,k=t.getAttribute&&t.getAttribute('data-dv'),f=t.getAttribute&&t.getAttribute('data-df');if(!k||!f)return;
   var d=devData(),id=t.getAttribute('data-did');
-  d[k].forEach(function(x){if(x.id===id){if(f==='room')x.room=t.value.trim()||x.room;else if(f==='n'){var dg=t.value.replace(/[^0-9]/g,'');if(dg!==t.value.trim())t.value=dg;x.n=dg;}else x[f]=t.value.trim();}});save();
-  var sm=document.getElementById('devsum-'+k);if(sm)sm.textContent='합계 '+devSum(d[k])+'대';
+  d[k].forEach(function(x){if(x.id===id){if(f==='room')x.room=t.value.trim()||x.room;else if(f==='n'||f==='nb'){var dg=t.value.replace(/[^0-9]/g,'');if(dg!==t.value.trim())t.value=dg;x[f]=dg;}else x[f]=t.value.trim();}});save();
+  var sm=document.getElementById('devsum-'+k);if(sm)sm.textContent=devSumTxt(d,k);var tp=document.getElementById('devtop');if(tp)tp.innerHTML=devTop(d);
 });
 view.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-dv-act]');if(!b)return;var a=b.getAttribute('data-dv-act'),y=scY();
   if(a==='toggle'){if(!isHead())return;devEdit=!devEdit;renderAll();scTo(0,y);return;}
+  if(a==='cp'){
+    var d0=devData(),html=devMatrixTable(d0,true),txt=devMatrixTable(d0,'txt');
+    function cm(t){var e2=document.getElementById('devCpMsg');if(e2)e2.textContent=t;}
+    try{
+      if(window.ClipboardItem&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]).then(function(){cm('표를 복사했습니다. 한글에서 붙여넣기 하세요.');},function(){cm('복사에 실패했습니다.');});}
+      else navigator.clipboard.writeText(txt).then(function(){cm('글자로만 복사했습니다.');},function(){cm('복사에 실패했습니다.');});
+    }catch(err){cm('복사에 실패했습니다.');}
+    return;
+  }
   if(!isHead())return;
   var d=devData(),k=b.getAttribute('data-dv');
-  if(a==='add'){var nm=document.getElementById('dvNew-'+k).value.trim();if(!nm)return;d[k].push({id:k+Date.now(),room:nm,owner:'',n:'',memo:''});save();renderAll();scTo(0,y);}
+  if(a==='add'){var nm=document.getElementById('dvNew-'+k).value.trim();if(!nm)return;d[k].push({id:k+Date.now(),room:nm,owner:'',n:'',nb:'',memo:''});save();renderAll();scTo(0,y);}
   else if(a==='bulk'){
     var tx=document.getElementById('dvBulk-'+k).value,msg=document.getElementById('dvBulkMsg-'+k),ls=tx.split(/\r?\n/).map(function(l){return l.trim();}).filter(function(l){return l;}),pairs=[];
     if(ls.some(function(l){return l.indexOf('\t')>=0;})){ls.forEach(function(l){var p=l.split('\t').map(function(z){return z.trim();}).filter(function(z){return z;});if(p.length>=2)pairs.push([p[0],p[1]]);});}
     else{for(var i=0;i+1<ls.length;i+=2)pairs.push([ls[i],ls[i+1]]);}
     if(!pairs.length){if(msg)msg.textContent='직위와 이름이 짝으로 들어 있지 않습니다';return;}
     var n=0,sk=0,base=Date.now();
-    pairs.forEach(function(p,i){if(d[k].some(function(x){return x.room===p[0]&&x.owner===p[1];})){sk++;return;}d[k].push({id:k+base+'_'+i,room:p[0],owner:p[1],n:'',memo:''});n++;});
+    pairs.forEach(function(p,i){if(d[k].some(function(x){return x.room===p[0]&&x.owner===p[1];})){sk++;return;}d[k].push({id:k+base+'_'+i,room:p[0],owner:p[1],n:'',nb:'',memo:''});n++;});
     save();renderAll();scTo(0,y);
     var m2=document.getElementById('dvBulkMsg-'+k);if(m2)m2.textContent=n+'명 추가'+(sk?' ('+sk+'명은 이미 있어 건너뜀)':'')+(ls.length%2&&ls.every(function(l){return l.indexOf('\t')<0;})?' · 줄 수가 홀수라 마지막 줄은 빠졌습니다':'');
   }
