@@ -1449,7 +1449,7 @@ function renderDev(){
     list.forEach(function(x){
       h+='<tr data-drow="'+k+'" data-did="'+x.id+'">'+(devEdit&&hd?'<td class="dh" title="끌어서 순서 변경">☰</td>':'')+'<td>'+(devEdit&&hd?'<input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="room" value="'+esc(x.room)+'">':esc(x.room))+'</td>'
        +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="owner" value="'+esc(x.owner||'')+'" placeholder="이름"></td>'
-       +'<td><input type="number" min="0" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="n" value="'+esc(x.n===undefined?'':x.n)+'" placeholder="대"></td>'
+       +'<td><input type="text" inputmode="numeric" autocomplete="off" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="n" value="'+esc(x.n===undefined?'':x.n)+'" placeholder="대"></td>'
        +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="memo" value="'+esc(x.memo||'')+'" placeholder="비고"></td>'
        +(devEdit&&hd?'<td><button class="btn" type="button" data-dv-act="del" data-dv="'+k+'" data-did="'+x.id+'">삭제</button></td>':'')+'</tr>';
     });
@@ -1461,7 +1461,7 @@ function renderDev(){
 view.addEventListener('change',function(e){
   var t=e.target,k=t.getAttribute&&t.getAttribute('data-dv'),f=t.getAttribute&&t.getAttribute('data-df');if(!k||!f)return;
   var d=devData(),id=t.getAttribute('data-did');
-  d[k].forEach(function(x){if(x.id===id){if(f==='room')x.room=t.value.trim()||x.room;else x[f]=t.value.trim();}});save();
+  d[k].forEach(function(x){if(x.id===id){if(f==='room')x.room=t.value.trim()||x.room;else if(f==='n'){var dg=t.value.replace(/[^0-9]/g,'');if(dg!==t.value.trim())t.value=dg;x.n=dg;}else x[f]=t.value.trim();}});save();
   var sm=document.getElementById('devsum-'+k);if(sm)sm.textContent='합계 '+devSum(d[k])+'대';
 });
 view.addEventListener('click',function(e){
