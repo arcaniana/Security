@@ -171,7 +171,7 @@ body.locked #lock{display:flex}
 <div id="roleBtns" class="rolebtns"></div>
 <form id="lockForm" autocomplete="off" style="display:none"><input type="text" id="nm" autocomplete="off" aria-label="이름" placeholder="이름" style="display:none;letter-spacing:normal"><input type="password" id="pw1" autocomplete="off" aria-label="암호"><input type="password" id="pw2" autocomplete="off" aria-label="새 암호 확인" style="display:none"><button class="btn primary" type="submit" id="lockBtn">들어가기</button><button class="btn" type="button" id="lockBack" style="display:none;margin-top:8px">다른 사람으로 들어가기</button><button class="btn" type="button" id="lockCancel" style="display:none;margin-top:8px">취소</button></form>
 <div id="lockMsg" role="status"></div></div></div>
-<div id="adm" hidden><div class="admbox"><h2>담당자 관리</h2><p class="sm2">담당자를 바꾸거나 1년이 지났을 때 초기화합니다. 초기화하면 이름과 암호가 지워지고(암호 6120), 새 담당자가 첫 접속 때 이름과 새 암호를 정합니다.</p><div id="admBody"></div><h3>기존 데이터 가져오기</h3><p class="sm2">Claude 화면의 매뉴얼에서 "데이터 복사"로 복사한 내용을 붙여 넣습니다. 서버의 체크·입력 내용이 덮어써집니다. 사진·PDF는 가져오지 않으니 다시 올려야 합니다.</p><textarea id="impTxt" rows="3" placeholder="여기에 붙여 넣기"></textarea><div class="admrow"><button class="btn" type="button" id="impGo">가져오기</button><span id="admMsg" class="sm2"></span></div><div class="admrow"><button class="btn primary" type="button" id="admClose">닫기</button></div></div></div>
+<div id="adm" hidden><div class="admbox"><h2>담당자 관리</h2><p class="sm2">담당자를 바꾸거나 1년이 지났을 때 초기화합니다. 초기화하면 이름과 암호가 지워지고(암호 6120), 새 담당자가 첫 접속 때 이름과 새 암호를 정합니다.</p><div id="admBody"></div><h3>저장 위치</h3><p class="sm2">데이터가 저장되는 구글 드라이브 폴더입니다. 다른 폴더(공유 드라이브 포함)로 바꾸려면 그 폴더의 링크를 붙여 넣고 옮기기를 누르세요. 몇 번이든 다시 바꿀 수 있습니다.</p><div id="fldNow" class="sm2"></div><input id="fldLink" type="text" placeholder="https://drive.google.com/drive/folders/..."><div class="admrow"><button class="btn" type="button" id="fldGo">옮기기</button></div><h3>기존 데이터 가져오기</h3><p class="sm2">Claude 화면의 매뉴얼에서 "데이터 복사"로 복사한 내용을 붙여 넣습니다. 서버의 체크·입력 내용이 덮어써집니다. 사진·PDF는 가져오지 않으니 다시 올려야 합니다.</p><textarea id="impTxt" rows="3" placeholder="여기에 붙여 넣기"></textarea><div class="admrow"><button class="btn" type="button" id="impGo">가져오기</button><span id="admMsg" class="sm2"></span></div><div class="admrow"><button class="btn primary" type="button" id="admClose">닫기</button></div></div></div>
 <header class="top">
   <div class="top-in">
     <div class="t-title">
@@ -1812,7 +1812,15 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
       el('admBody').innerHTML=h;
     }).catch(function(e){if(expired(e)){el('adm').hidden=true;relogin();}else admMsg('불러오지 못했습니다');});
   }
-  el('adm_open').addEventListener('click',function(){el('adm').hidden=false;admMsg('');admDraw();});
+  function fldDraw(){gs('adminFolderInfo',sess.token).then(function(r){el('fldNow').innerHTML='현재: <a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.name)+'</a>';}).catch(function(){el('fldNow').textContent='';});}
+  el('adm_open').addEventListener('click',function(){el('adm').hidden=false;admMsg('');admDraw();fldDraw();});
+  el('fldGo').addEventListener('click',function(){
+    var v=el('fldLink').value.trim();if(!v)return admMsg('폴더 링크를 붙여 넣어 주세요');
+    var b=el('fldGo');
+    if(b.getAttribute('data-arm')!=='1'){b.setAttribute('data-arm','1');b.textContent='저장 파일이 모두 옮겨집니다. 한 번 더';setTimeout(function(){b.removeAttribute('data-arm');b.textContent='옮기기';},4000);return;}
+    b.removeAttribute('data-arm');b.textContent='옮기는 중...';b.disabled=true;admMsg('옮기는 중입니다. 파일이 많으면 1분 정도 걸립니다');
+    gs('adminMoveFolder',sess.token,v).then(function(r){b.disabled=false;b.textContent='옮기기';if(r.err)return admMsg(r.err);el('fldLink').value='';admMsg(r.moved+'개 파일을 "'+r.name+'" 폴더로 옮겼습니다');fldDraw();}).catch(function(){b.disabled=false;b.textContent='옮기기';admMsg('옮기지 못했습니다. 잠시 후 다시 시도하세요');});
+  });
   el('admClose').addEventListener('click',function(){el('adm').hidden=true;});
   el('admBody').addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-admreset]');if(!b)return;
