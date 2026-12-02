@@ -817,6 +817,7 @@ var MODES={
 };
 MODES.month={label:'월간 보고서',sub:'매달 기안 한 번으로 끝내는 점검 결과표 · 바뀐 것만 고치면 됩니다',monthly:true,steps:MODES.manual.steps};
 MODES.qa={label:'교육청 문의',sub:'궁금한 것을 적어 두고 답변을 기록합니다',monthly:true,qa:true,steps:MODES.manual.steps};
+MODES.dev={label:'기기 현황',sub:'실별 PC·태블릿 현황과 담당자',monthly:true,dev:true,steps:MODES.manual.steps};
 MODES.loan={label:'노트북 반출입',sub:'반출할 때 적고, 돌아오면 반납 버튼을 누릅니다',monthly:true,loan:true,steps:MODES.manual.steps};
 var STEPS=MODES.manual.steps;
 /* ---------- 담당자 업무 배정 ---------- */
@@ -825,7 +826,8 @@ ASGR.forEach(function(r){MODES['a_'+r[0]]={label:r[1],sub:r[1]+'에게 맡긴 �
 function asgMap(){if(!state.fld)state.fld={};if(!state.fld.__asg)state.fld.__asg={};return state.fld.__asg;}
 function asgHas(sid,role){var a=asgMap()[sid];return !!(a&&a.indexOf(role)>=0);}
 function asgToggle(sid,role){var m=asgMap(),a=m[sid]||[];var i=a.indexOf(role);if(i>=0)a.splice(i,1);else a.push(role);if(a.length)m[sid]=a;else delete m[sid];}
-function modeOK(k){if(isHead())return true;var r=window.SESS_ROLE;return k==='a_'+r||(k==='loan'&&asgHas('__loan',r));}
+function modeOK(k){if(isHead())return true;var r=window.SESS_ROLE;return k==='a_'+r||(k==='loan'&&asgHas('__loan',r))||(k==='dev'&&asgHas('__dev',r));}
+function toolCnt(role){return (asgHas('__loan',role)?1:0)+(asgHas('__dev',role)?1:0);}
 function asgAny(sid,role){var m=asgMap();for(var k in m){if(k.indexOf(sid+'.')===0&&m[k].indexOf(role)>=0)return true;}return false;}
 function asgRefresh(){ASGR.forEach(function(r){MODES['a_'+r[0]].steps=MODES.manual.steps.filter(function(x){return asgHas(x.id,r[0])||asgAny(x.id,r[0]);});});}
 /* 2025 지적 표시 제거 */
@@ -847,12 +849,12 @@ function asgGuard(){
   if(MODES[state.mode]&&MODES[state.mode].asg){STEPS=MODES[state.mode].steps;if(state.cur<0||state.cur>=STEPS.length)state.cur=0;}
 }
 function asgChips(sid){
-  return '<div class="asgrow"><b>'+(sid==='__loan'?'이 탭 맡기기':'이 업무 맡기기')+'</b> '+ASGR.map(function(r){var on=asgHas(sid,r[0]);return '<button type="button" class="btn'+(on?' primary':'')+'" data-asgt="'+sid+'" data-asgr="'+r[0]+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+r[1]+'</button>';}).join(' ')+'</div>';
+  return '<div class="asgrow"><b>'+(sid.indexOf('__')===0?'이 탭 맡기기':'이 업무 맡기기')+'</b> '+ASGR.map(function(r){var on=asgHas(sid,r[0]);return '<button type="button" class="btn'+(on?' primary':'')+'" data-asgt="'+sid+'" data-asgr="'+r[0]+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+r[1]+'</button>';}).join(' ')+'</div>';
 }
 function asgPanel(role){
   var lab=(ASGR.filter(function(r){return r[0]===role;})[0]||[0,''])[1];
-  var n=MODES['a_'+role].steps.length+(asgHas('__loan',role)?1:0),h='<details class="asgp"'+(n?'':' open')+'><summary><b>'+esc(lab)+'에게 줄 업무 고르기</b> <span class="sm2">('+n+'개 배정됨, 체크하면 담당자 화면에 나타납니다)</span></summary><div class="asgl">';
-  h+='<div class="sm2" style="margin:2px 0;font-weight:700">도구</div><label class="asgi"><input type="checkbox" data-asgc="__loan" data-asgr="'+role+'"'+(asgHas('__loan',role)?' checked':'')+'> 노트북 반출입 (반출·반납 기록 탭)</label>';
+  var n=MODES['a_'+role].steps.length+toolCnt(role),h='<details class="asgp"'+(n?'':' open')+'><summary><b>'+esc(lab)+'에게 줄 업무 고르기</b> <span class="sm2">('+n+'개 배정됨, 체크하면 담당자 화면에 나타납니다)</span></summary><div class="asgl">';
+  h+='<div class="sm2" style="margin:2px 0;font-weight:700">도구</div><label class="asgi"><input type="checkbox" data-asgc="__loan" data-asgr="'+role+'"'+(asgHas('__loan',role)?' checked':'')+'> 노트북 반출입 (반출·반납 기록 탭)</label><label class="asgi"><input type="checkbox" data-asgc="__dev" data-asgr="'+role+'"'+(asgHas('__dev',role)?' checked':'')+'> 기기 현황 (실별 PC·태블릿 탭)</label>';
   var last='';
   MODES.manual.steps.forEach(function(x){if(x.part!==last){h+='<div class="sm2" style="margin:8px 0 2px;font-weight:700">'+esc(x.part)+'</div>';last=x.part;}
     h+='<label class="asgi"><input type="checkbox" data-asgc="'+x.id+'" data-asgr="'+role+'"'+(asgHas(x.id,role)?' checked':'')+'> '+esc(x.title)+'</label>';});
@@ -1059,9 +1061,9 @@ function renderView(){
   h+='</div>';
   view.innerHTML=h;
 }
-function renderAll(){asgGuard();renderTabs();var M=!!MODES[state.mode].monthly;document.body.classList.toggle('monthly',M);if(M){navEl.innerHTML='';if(MODES[state.mode].qa)renderQA();else if(MODES[state.mode].loan)renderLoan();else renderMonthly();var gd=document.createElement('div');gd.className='modeguide';gd.innerHTML='<b>'+esc(MODES[state.mode].label)+'</b> '+({month:'매달 첫째 주에 지난달 점검을 한 번에 기안합니다.',qa:'교육청에 물어볼 것을 적어 둡니다.',loan:'노트북·USB 반출과 반납을 기록합니다. 월간 보고서에 자동 반영됩니다.'}[state.mode]||'')+' <span>순서대로 따라하기는 "업무매뉴얼" 탭에서 합니다.</span>';view.insertBefore(gd,view.firstChild);if(isHead()&&MODES[state.mode].loan){var lc=document.createElement('div');lc.innerHTML=asgChips('__loan');view.insertBefore(lc.firstChild,view.firstChild);}}else{
+function renderAll(){asgGuard();renderTabs();var M=!!MODES[state.mode].monthly;document.body.classList.toggle('monthly',M);if(M){navEl.innerHTML='';if(MODES[state.mode].qa)renderQA();else if(MODES[state.mode].loan)renderLoan();else if(MODES[state.mode].dev)renderDev();else renderMonthly();var gd=document.createElement('div');gd.className='modeguide';gd.innerHTML='<b>'+esc(MODES[state.mode].label)+'</b> '+({month:'매달 첫째 주에 지난달 점검을 한 번에 기안합니다.',qa:'교육청에 물어볼 것을 적어 둡니다.',loan:'노트북·USB 반출과 반납을 기록합니다. 월간 보고서에 자동 반영됩니다.',dev:'실별로 PC와 태블릿 대수, 담당자를 적어 둡니다.'}[state.mode]||'')+' <span>순서대로 따라하기는 "업무매뉴얼" 탭에서 합니다.</span>';view.insertBefore(gd,view.firstChild);if(isHead()&&(MODES[state.mode].loan||MODES[state.mode].dev)){var lc=document.createElement('div');lc.innerHTML=asgChips(MODES[state.mode].dev?'__dev':'__loan');view.insertBefore(lc.firstChild,view.firstChild);}}else{
   var AM=MODES[state.mode];
-  if(AM.asg&&!STEPS.length){navEl.innerHTML='';document.getElementById('barFill').style.width='0%';document.getElementById('progTxt').textContent='0/0';view.innerHTML='<div class="eyebrow">'+esc(AM.label)+'</div><h2>맡은 업무가 아직 없습니다</h2><p class="lead">'+(isHead()?'위에서 이 담당자에게 줄 업무를 체크하세요.':(asgHas('__loan',AM.asg)?'맡은 일은 위쪽의 "노트북 반출입" 탭에서 합니다.':'정보부장이 업무를 정해 주면 여기에 나타납니다.'))+'</p>';}
+  if(AM.asg&&!STEPS.length){navEl.innerHTML='';document.getElementById('barFill').style.width='0%';document.getElementById('progTxt').textContent='0/0';view.innerHTML='<div class="eyebrow">'+esc(AM.label)+'</div><h2>맡은 업무가 아직 없습니다</h2><p class="lead">'+(isHead()?'위에서 이 담당자에게 줄 업무를 체크하세요.':(toolCnt(AM.asg)?'맡은 일은 위쪽 탭에서 합니다.':'정보부장이 업무를 정해 주면 여기에 나타납니다.'))+'</p>';}
   else{renderNav();renderProgress();renderView();}
   if(isHead()){if(AM.asg)view.insertBefore((function(){var d=document.createElement('div');d.innerHTML=asgPanel(AM.asg);return d.firstChild;})(),view.firstChild);
     else if(state.mode==='manual'&&STEPS[state.cur]){var dv=document.createElement('div');dv.innerHTML=asgChips(STEPS[state.cur].id);view.insertBefore(dv.firstChild,view.firstChild);}}
@@ -1070,7 +1072,7 @@ function renderAll(){asgGuard();renderTabs();var M=!!MODES[state.mode].monthly;d
 
 
 function renderTabs(){
-  var h='',hd=isHead();Object.keys(MODES).forEach(function(k){var M=MODES[k];if(!modeOK(k))return;h+='<button type="button" class="tab" data-mode="'+k+'" aria-pressed="'+(state.mode===k)+'">'+esc(M.label)+(M.asg&&hd?' ('+(M.steps.length+(asgHas('__loan',M.asg)?1:0))+')':'')+'</button>';});
+  var h='',hd=isHead();Object.keys(MODES).forEach(function(k){var M=MODES[k];if(!modeOK(k))return;h+='<button type="button" class="tab" data-mode="'+k+'" aria-pressed="'+(state.mode===k)+'">'+esc(M.label)+(M.asg&&hd?' ('+(M.steps.length+toolCnt(M.asg))+')':'')+'</button>';});
   document.getElementById('tabs').innerHTML=h;
   document.getElementById('sub').textContent=MODES[state.mode].sub;
 }
@@ -1194,8 +1196,6 @@ var DEFSTAFF=[
  ['개인정보보호 종합지원시스템 관리 담당','정보보안 종합계획 6. 지정표','업무 담당자 지정표'],
  ['보안감사(정보, 일반) 담당','정보보안 종합계획 6. 지정표','업무 담당자 지정표'],
  ['정보통신윤리교육 추진, 자체평가 담당','종합계획 6. 지정표','업무 담당자 지정표'],
- ['업무용 PC 현황(대수, 설치 장소, 사용자)','정보화기자재 관리대장, 정보보안 종합계획 4. 정보시스템·장비 목록','정보보안'],
- ['태블릿·스마트기기 현황(대수, 보관 장소, 관리 담당)','정보화기자재 관리대장, 스마트기기 관리대장','정보보안'],
  ['정보시스템·장비 목록(품명, 설치 장소, 임대·활용 여부)','종합계획 4. 표(시스템 및 장비별 관리책임자)','정보보안'],
  ['유지보수·용역 업체 목록과 계약기간','종합계획 4. 외부용역업체 보안관리','정보보안'],
  ['개인정보파일 목록(종합지원시스템 등록 현황)','처리방침 1번, 추진계획 Ⅲ-5','개인정보 보호'],
@@ -1224,7 +1224,7 @@ function monInit(){
     m.rows.forEach(function(r){if(HR.indexOf(r.id)>=0&&r.name.indexOf('[행정실]')!==0)r.name='[행정실] '+r.name;});
     m.staff.forEach(function(q){if(HS.indexOf(q.role)>=0&&q.role.indexOf('[행정실]')!==0)q.role='[행정실] '+q.role;});}
   if(!m.pref7){m.pref7=1;if(!m.staff.some(function(q){return q.role==='분임정보보안담당관';})){var bi=-1;m.staff.forEach(function(q,i){if(q.role==='정보보안담당관')bi=i;});var nq={id:'pbn',role:'분임정보보안담당관',docs:'정보보안 종합계획 6. 지정표, 담당관·분임담당관 지정 내부결재',grp:'정보보안',name:''};if(bi<0)m.staff.push(nq);else m.staff.splice(bi+1,0,nq);}}
-  if(!m.pref8){m.pref8=1;[['업무용 PC 현황(대수, 설치 장소, 사용자)','정보화기자재 관리대장, 정보보안 종합계획 4. 정보시스템·장비 목록','pnpc'],['태블릿·스마트기기 현황(대수, 보관 장소, 관리 담당)','정보화기자재 관리대장, 스마트기기 관리대장','pntb']].forEach(function(t){if(m.staff.some(function(q){return q.role===t[0];}))return;var at=-1;m.staff.forEach(function(q,i){if(q.role.indexOf('정보시스템·장비 목록')===0||q.role.indexOf('[행정실] 정보시스템·장비 목록')===0)at=i;});var nq={id:t[2],role:t[0],docs:t[1],grp:'정보보안',name:''};if(at<0)m.staff.push(nq);else m.staff.splice(at,0,nq);});}
+  if(!m.pref9){m.pref9=1;m.staff=m.staff.filter(function(q){return !((q.role==='업무용 PC 현황(대수, 설치 장소, 사용자)'||q.role==='태블릿·스마트기기 현황(대수, 보관 장소, 관리 담당)')&&!q.name&&!(q.more&&q.more.length));});}
   if(m.v!==3){var gm={};DEFSTAFF.forEach(function(t){gm[t[0]]=t[2];});m.staff.forEach(function(q){if(!q.grp)q.grp=gm[q.role]||'기타';});m.v=3;}
   return m;
 }
@@ -1416,6 +1416,49 @@ function loanTable(rows,html){
   return '<table style="border-collapse:collapse;width:100%"><tr>'+head.map(function(t){return '<th style="'+th+'">'+t+'</th>';}).join('')+'</tr>'
    +rows.map(function(r,i){return '<tr>'+[i+1,r.kind,r.item,r.who,fmtDT(r.outAt),r.purpose||'',r.inAt?fmtDT(r.inAt):'미반납'].map(function(t){return '<td style="'+td+'">'+esc(t)+'</td>';}).join('')+'</tr>';}).join('')+'</table>';
 }
+
+/* ---------- 기기 현황(실별 PC·태블릿) ---------- */
+var devEdit=false;
+var DEVROOMS={pc:['교장실','교감실','교무실','행정실','컴퓨터실','과학실','도서실','방송실','돌봄교실'],tab:['교실(학급별)','과학실','도서실','컴퓨터실','돌봄교실','교무실']};
+function devData(){
+  if(!state.fld)state.fld={};
+  var d=state.fld.__dev;
+  if(!d){if(!isHead())return {pc:[],tab:[]};d=state.fld.__dev={pc:[],tab:[]};['pc','tab'].forEach(function(k){DEVROOMS[k].forEach(function(r,i){d[k].push({id:k+i,room:r,owner:'',n:'',memo:''});});});save();}
+  if(!d.pc)d.pc=[];if(!d.tab)d.tab=[];return d;
+}
+function devSum(list){var t=0;list.forEach(function(x){var v=parseInt(x.n,10);if(!isNaN(v))t+=v;});return t;}
+function renderDev(){
+  var d=devData(),hd=isHead();
+  var h='<div class="eyebrow">기기 현황</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">실별 PC·태블릿 현황</h2>'+(hd?'<button class="btn'+(devEdit?' primary':'')+'" type="button" data-dv-act="toggle">'+(devEdit?'편집 완료':'편집')+'</button>':'')+'</div><p class="lead">실마다 담당자를 1명씩 정하고, 그 실의 대수와 비고를 적습니다. 바뀌면 고쳐 두세요.'+(hd?' 실 이름 고치기, 추가, 삭제는 오른쪽 위 "편집"에서 합니다.':'')+'</p>';
+  [['pc','PC 현황'],['tab','태블릿 현황']].forEach(function(S){
+    var k=S[0],list=d[k];
+    h+='<section class="blk"><h3>'+S[1]+' <span class="cnt" id="devsum-'+k+'">합계 '+devSum(list)+'대</span></h3><div class="gbox"><table class="gt"><tr><th style="width:26%">실</th><th style="width:20%">담당자(1명)</th><th style="width:90px">대수</th><th>비고(모델, 보관 장소 등)</th>'+(devEdit&&hd?'<th style="width:56px"></th>':'')+'</tr>';
+    list.forEach(function(x){
+      h+='<tr><td>'+(devEdit&&hd?'<input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="room" value="'+esc(x.room)+'">':esc(x.room))+'</td>'
+       +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="owner" value="'+esc(x.owner||'')+'" placeholder="이름"></td>'
+       +'<td><input type="number" min="0" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="n" value="'+esc(x.n===undefined?'':x.n)+'" placeholder="대"></td>'
+       +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="memo" value="'+esc(x.memo||'')+'" placeholder="비고"></td>'
+       +(devEdit&&hd?'<td><button class="btn" type="button" data-dv-act="del" data-dv="'+k+'" data-did="'+x.id+'">삭제</button></td>':'')+'</tr>';
+    });
+    if(!list.length)h+='<tr><td colspan="5" class="sm2">'+(hd?'편집을 눌러 실을 추가하세요.':'정보부장이 실을 정하면 나타납니다.')+'</td></tr>';
+    h+='</table>'+(devEdit&&hd?'<div style="padding:6px 10px"><div class="urlrow"><input type="text" class="url" id="dvNew-'+k+'" placeholder="실 이름 (예: 3학년 1반, 음악실)"><button class="btn primary" type="button" data-dv-act="add" data-dv="'+k+'">+ 실 추가</button></div></div>':'')+'</div></section>';
+  });
+  view.innerHTML=h;
+}
+view.addEventListener('change',function(e){
+  var t=e.target,k=t.getAttribute&&t.getAttribute('data-dv'),f=t.getAttribute&&t.getAttribute('data-df');if(!k||!f)return;
+  var d=devData(),id=t.getAttribute('data-did');
+  d[k].forEach(function(x){if(x.id===id){if(f==='room')x.room=t.value.trim()||x.room;else x[f]=t.value.trim();}});save();
+  var sm=document.getElementById('devsum-'+k);if(sm)sm.textContent='합계 '+devSum(d[k])+'대';
+});
+view.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-dv-act]');if(!b)return;var a=b.getAttribute('data-dv-act'),y=scY();
+  if(a==='toggle'){if(!isHead())return;devEdit=!devEdit;renderAll();scTo(0,y);return;}
+  if(!isHead())return;
+  var d=devData(),k=b.getAttribute('data-dv');
+  if(a==='add'){var nm=document.getElementById('dvNew-'+k).value.trim();if(!nm)return;d[k].push({id:k+Date.now(),room:nm,owner:'',n:'',memo:''});save();renderAll();scTo(0,y);}
+  else if(a==='del'){var id=b.getAttribute('data-did');d[k]=d[k].filter(function(x){return x.id!==id;});save();renderAll();scTo(0,y);}
+});
 function renderLoan(){
   var L=loanList(),out=L.filter(function(x){return !x.inAt;}),back=L.filter(function(x){return x.inAt;});
   var h='<div class="eyebrow">반출입 대장</div><h2>노트북, USB 등 반출·반납 기록</h2><p class="lead">반출할 때 누가, 언제, 무엇을 가져가는지 적고, 돌아오면 "반납" 버튼을 누릅니다. 반납 시각은 자동으로 기록됩니다.</p>';
