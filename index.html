@@ -1194,6 +1194,8 @@ var DEFSTAFF=[
  ['개인정보보호 종합지원시스템 관리 담당','정보보안 종합계획 6. 지정표','업무 담당자 지정표'],
  ['보안감사(정보, 일반) 담당','정보보안 종합계획 6. 지정표','업무 담당자 지정표'],
  ['정보통신윤리교육 추진, 자체평가 담당','종합계획 6. 지정표','업무 담당자 지정표'],
+ ['업무용 PC 현황(대수, 설치 장소, 사용자)','정보화기자재 관리대장, 정보보안 종합계획 4. 정보시스템·장비 목록','정보보안'],
+ ['태블릿·스마트기기 현황(대수, 보관 장소, 관리 담당)','정보화기자재 관리대장, 스마트기기 관리대장','정보보안'],
  ['정보시스템·장비 목록(품명, 설치 장소, 임대·활용 여부)','종합계획 4. 표(시스템 및 장비별 관리책임자)','정보보안'],
  ['유지보수·용역 업체 목록과 계약기간','종합계획 4. 외부용역업체 보안관리','정보보안'],
  ['개인정보파일 목록(종합지원시스템 등록 현황)','처리방침 1번, 추진계획 Ⅲ-5','개인정보 보호'],
@@ -1222,6 +1224,7 @@ function monInit(){
     m.rows.forEach(function(r){if(HR.indexOf(r.id)>=0&&r.name.indexOf('[행정실]')!==0)r.name='[행정실] '+r.name;});
     m.staff.forEach(function(q){if(HS.indexOf(q.role)>=0&&q.role.indexOf('[행정실]')!==0)q.role='[행정실] '+q.role;});}
   if(!m.pref7){m.pref7=1;if(!m.staff.some(function(q){return q.role==='분임정보보안담당관';})){var bi=-1;m.staff.forEach(function(q,i){if(q.role==='정보보안담당관')bi=i;});var nq={id:'pbn',role:'분임정보보안담당관',docs:'정보보안 종합계획 6. 지정표, 담당관·분임담당관 지정 내부결재',grp:'정보보안',name:''};if(bi<0)m.staff.push(nq);else m.staff.splice(bi+1,0,nq);}}
+  if(!m.pref8){m.pref8=1;[['업무용 PC 현황(대수, 설치 장소, 사용자)','정보화기자재 관리대장, 정보보안 종합계획 4. 정보시스템·장비 목록','pnpc'],['태블릿·스마트기기 현황(대수, 보관 장소, 관리 담당)','정보화기자재 관리대장, 스마트기기 관리대장','pntb']].forEach(function(t){if(m.staff.some(function(q){return q.role===t[0];}))return;var at=-1;m.staff.forEach(function(q,i){if(q.role.indexOf('정보시스템·장비 목록')===0||q.role.indexOf('[행정실] 정보시스템·장비 목록')===0)at=i;});var nq={id:t[2],role:t[0],docs:t[1],grp:'정보보안',name:''};if(at<0)m.staff.push(nq);else m.staff.splice(at,0,nq);});}
   if(m.v!==3){var gm={};DEFSTAFF.forEach(function(t){gm[t[0]]=t[2];});m.staff.forEach(function(q){if(!q.grp)q.grp=gm[q.role]||'기타';});m.v=3;}
   return m;
 }
