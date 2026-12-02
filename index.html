@@ -132,7 +132,7 @@ body.monthly main{grid-template-columns:minmax(0,1fr)}body.monthly nav.steps{dis
 body.monthly .ctrl,body.monthly #reset{visibility:hidden}body.monthly .mnav{display:none!important}
 .prevbox{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;color:#111;overflow:auto;font-size:13px}
 select.url{padding:6px 8px}
-.asgrow{margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--accent-soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.asgp{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}.asgp summary{cursor:pointer}.asgl{margin-top:6px;columns:2;column-gap:20px}.asgi{display:block;padding:3px 0;font-size:14px;break-inside:avoid}@media(max-width:700px){.asgl{columns:1}}
+.asgit{margin:4px 0 0 26px;font-size:12px}.asgit select{font-size:12px;padding:2px 4px}.asgrow{margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--accent-soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.asgp{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}.asgp summary{cursor:pointer}.asgl{margin-top:6px;columns:2;column-gap:20px}.asgi{display:block;padding:3px 0;font-size:14px;break-inside:avoid}@media(max-width:700px){.asgl{columns:1}}
 .gbox{margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.gtitle{background:var(--accent-soft);color:var(--accent);font-weight:700;padding:6px 12px}
 table.gt{width:100%;border-collapse:collapse;font-size:14px}table.gt th{text-align:left;background:var(--paper);padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}table.gt td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}table.gt input{width:100%}
 @media print{@page{size:A4;margin:15mm}body.pm :not(.keep):not(#monPrev *){display:none!important}body.pm .keep{display:block!important;height:auto!important;overflow:visible!important;position:static!important;padding:0!important;margin:0!important;border:0!important;width:auto!important;max-width:none!important}#monPrev{position:static!important;width:100%;border:0!important;padding:0!important;background:#fff}#monPrev tr{page-break-inside:avoid}#monPrev thead{display:table-header-group}}
@@ -204,7 +204,7 @@ body.locked #lock{display:flex}
 function scTo(a,b){var e=window.matchMedia('(min-width:821px)').matches?document.getElementById('view'):null;if(e){if(typeof a==='object')e.scrollTo(a);else e.scrollTo(a,b);}else{if(typeof a==='object')window.scrollTo(a);else window.scrollTo(a,b);}}
 function scY(){return window.matchMedia('(min-width:821px)').matches?document.getElementById('view').scrollTop:window.scrollY;}
 /* ---------- 내용 ---------- */
-/* w: 확인 필요(2025 지적사항 등). n: 2025 정보보호 감사에서 해당 분야 지적을 받은 학교 수 */
+/* w: 확인 필요 */
 var HL='홈페이지 관리자 페이지에서 확인합니다.';
 var ALL = [
  {id:'s0', part:'시작', title:'권한 인계와 증빙 폴더 준비', cov:'공통',
@@ -825,18 +825,34 @@ ASGR.forEach(function(r){MODES['a_'+r[0]]={label:r[1],sub:r[1]+'에게 맡긴 �
 function asgMap(){if(!state.fld)state.fld={};if(!state.fld.__asg)state.fld.__asg={};return state.fld.__asg;}
 function asgHas(sid,role){var a=asgMap()[sid];return !!(a&&a.indexOf(role)>=0);}
 function asgToggle(sid,role){var m=asgMap(),a=m[sid]||[];var i=a.indexOf(role);if(i>=0)a.splice(i,1);else a.push(role);if(a.length)m[sid]=a;else delete m[sid];}
-function asgRefresh(){ASGR.forEach(function(r){MODES['a_'+r[0]].steps=MODES.manual.steps.filter(function(x){return asgHas(x.id,r[0]);});});}
+function modeOK(k){if(isHead())return true;var r=window.SESS_ROLE;return k==='a_'+r||(k==='loan'&&asgHas('__loan',r));}
+function asgAny(sid,role){var m=asgMap();for(var k in m){if(k.indexOf(sid+'.')===0&&m[k].indexOf(role)>=0)return true;}return false;}
+function asgRefresh(){ASGR.forEach(function(r){MODES['a_'+r[0]].steps=MODES.manual.steps.filter(function(x){return asgHas(x.id,r[0])||asgAny(x.id,r[0]);});});}
+/* 2025 지적 표시 제거 */
+ALL.concat(MAN).forEach(function(s){if(s.warn)s.warn=s.warn.filter(function(t){return !(t[2]||/지적받|2025/.test(t[0]+' '+(t[1]||'')));});});
+/* 행정실 업무 기본 배정(처음 한 번만, 이후 정보부장이 수정) */
+function asgSeed(){
+  if(!isHead())return;var m=asgMap();if(state.fld.__asgSeed)return;state.fld.__asgSeed=1;
+  ['m10','plan.t4','m4.t5','m5.t2','m6.t0','m6.t1','m8.t4','m11.t1'].forEach(function(k){if(!m[k])m[k]=['s1'];});
+  save();
+}
+function asgItemSel(x){
+  if(!isHead()||x.kind!=='t'||!(state.mode==='manual'||(MODES[state.mode]&&MODES[state.mode].asg)))return '';
+  var m=asgMap(),cur=(m[x.k]||[])[0]||'';
+  return '<div class="asgit"><span class="sm2">담당</span> <select data-asgi="'+x.k+'"><option value="">-</option>'+ASGR.map(function(r){return '<option value="'+r[0]+'"'+(cur===r[0]?' selected':'')+'>'+r[1]+'</option>';}).join('')+'</select></div>';
+}
 function asgGuard(){
-  asgRefresh();var r=window.SESS_ROLE;
-  if(r&&r!=='head'){var mm='a_'+r;if(MODES[mm]&&state.mode!==mm){state.curs[state.mode]=state.cur;state.mode=mm;state.cur=state.curs[mm]||0;}}
+  asgMap();asgSeed();asgRefresh();var r=window.SESS_ROLE;
+  if(r&&r!=='head'){var mm='a_'+r;if(MODES[mm]&&!modeOK(state.mode)){state.curs[state.mode]=state.cur;state.mode=mm;state.cur=state.curs[mm]||0;}}
   if(MODES[state.mode]&&MODES[state.mode].asg){STEPS=MODES[state.mode].steps;if(state.cur<0||state.cur>=STEPS.length)state.cur=0;}
 }
 function asgChips(sid){
-  return '<div class="asgrow"><b>이 업무 맡기기</b> '+ASGR.map(function(r){var on=asgHas(sid,r[0]);return '<button type="button" class="btn'+(on?' primary':'')+'" data-asgt="'+sid+'" data-asgr="'+r[0]+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+r[1]+'</button>';}).join(' ')+'</div>';
+  return '<div class="asgrow"><b>'+(sid==='__loan'?'이 탭 맡기기':'이 업무 맡기기')+'</b> '+ASGR.map(function(r){var on=asgHas(sid,r[0]);return '<button type="button" class="btn'+(on?' primary':'')+'" data-asgt="'+sid+'" data-asgr="'+r[0]+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+r[1]+'</button>';}).join(' ')+'</div>';
 }
 function asgPanel(role){
   var lab=(ASGR.filter(function(r){return r[0]===role;})[0]||[0,''])[1];
-  var n=MODES['a_'+role].steps.length,h='<details class="asgp"'+(n?'':' open')+'><summary><b>'+esc(lab)+'에게 줄 업무 고르기</b> <span class="sm2">('+n+'개 배정됨, 체크하면 담당자 화면에 나타납니다)</span></summary><div class="asgl">';
+  var n=MODES['a_'+role].steps.length+(asgHas('__loan',role)?1:0),h='<details class="asgp"'+(n?'':' open')+'><summary><b>'+esc(lab)+'에게 줄 업무 고르기</b> <span class="sm2">('+n+'개 배정됨, 체크하면 담당자 화면에 나타납니다)</span></summary><div class="asgl">';
+  h+='<div class="sm2" style="margin:2px 0;font-weight:700">도구</div><label class="asgi"><input type="checkbox" data-asgc="__loan" data-asgr="'+role+'"'+(asgHas('__loan',role)?' checked':'')+'> 노트북 반출입 (반출·반납 기록 탭)</label>';
   var last='';
   MODES.manual.steps.forEach(function(x){if(x.part!==last){h+='<div class="sm2" style="margin:8px 0 2px;font-weight:700">'+esc(x.part)+'</div>';last=x.part;}
     h+='<label class="asgi"><input type="checkbox" data-asgc="'+x.id+'" data-asgr="'+role+'"'+(asgHas(x.id,role)?' checked':'')+'> '+esc(x.title)+'</label>';});
@@ -851,6 +867,11 @@ function save(){try{localStorage.setItem(DEVKEY,JSON.stringify({cur:state.cur,mo
 var editMode=false,editKey=null;
 function EDT(sid){if(!state.fld)state.fld={};if(!state.fld.__edt)state.fld.__edt={};var e=state.fld.__edt[sid];if(!e)e=state.fld.__edt[sid]={hide:{},txt:{},add:[]};if(!e.hide)e.hide={};if(!e.txt)e.txt={};if(!e.add)e.add=[];return e;}
 function items(s,withHid){
+  var a=itemsRaw(s,withHid),r=window.SESS_ROLE;
+  if(r&&r!=='head'&&MODES[state.mode]&&MODES[state.mode].asg&&!asgHas(s.id,r))a=a.filter(function(x){return asgHas(x.k,r);});
+  return a;
+}
+function itemsRaw(s,withHid){
   var a=[];
   if(s.sitesStep){allSites().forEach(function(x){a.push({k:'site.'+x.id,kind:'t',txt:x.name+' 관리자 권한을 이전 담당자에게 인계받았다',sm:x.todo,sum:x.id});});}
   var ti=0;s.todo.forEach(function(t){var kk=(typeof t[4]==='string')?t[4]:('t'+(ti++));a.push({k:s.id+'.'+kk,kind:'t',txt:t[0],sm:t[1],req:!!t[2],aud:!!t[3]});});
@@ -953,8 +974,8 @@ function group(title,list,cls,s){
       h+='<li class="'+(x.hid?'hidn':'')+'"><div class="edit"><span style="flex:1;'+(x.hid?'text-decoration:line-through;opacity:.5':'')+'">'+(x.added?'<span class="tag">추가</span>':'')+esc(x.txt)+'</span>'+(x.hid?'<button class="btn" type="button" data-erestore="'+esc(x.k)+'">복원</button>':'<button class="btn" type="button" data-eedit="'+esc(x.k)+'">수정</button> <button class="btn" type="button" data-edel="'+esc(x.k)+'">삭제</button>')+'</div></li>';return;
     }
     h+='<li class="'+(on?'on':'')+'"><label><input type="checkbox" data-k="'+x.k+'"'+(on?' checked':'')+'><span class="tx"><span>'
-      +(x.req?'<span class="tag req">필수</span>':'')+(x.aud?'<span class="tag aud">감사 증빙</span>':'')+(x.kind==='w'&&x.n?'<span class="tag">2025 지적 '+x.n+'교</span>':(x.kind==='w'?'<span class="tag">확인</span>':''))
-      +esc(x.txt)+'</span>'+(x.sm?'<span class="sm">'+esc(x.sm)+'</span>':'')+(x.sum?'<span class="sm" data-sum="'+x.sum+'">'+esc(infoSum(x.sum))+'</span>':'')+'</span></label>'+locBlock(x.k)+fldBlock(x.k)+detBlock(x.k)+attBlock(x.k)+'</li>';
+      +(x.req?'<span class="tag req">필수</span>':'')+(x.aud?'<span class="tag aud">감사 증빙</span>':'')+(x.kind==='w'?'<span class="tag">확인</span>':'')
+      +esc(x.txt)+'</span>'+(x.sm?'<span class="sm">'+esc(x.sm)+'</span>':'')+(x.sum?'<span class="sm" data-sum="'+x.sum+'">'+esc(infoSum(x.sum))+'</span>':'')+'</span></label>'+locBlock(x.k)+fldBlock(x.k)+detBlock(x.k)+attBlock(x.k)+asgItemSel(x)+'</li>';
   });
   h+='</ul>';
   if(editMode&&!s.sitesStep){var kd=cls==='warn'?'w':(cls==='ev'?'e':'t');h+='<div class="addrow" data-addrow="'+kd+'"><input type="text" class="url" data-addtxt placeholder="새 항목 내용" style="flex:1;min-width:200px"> <input type="text" class="url" data-addsm placeholder="설명(선택)" style="flex:1;min-width:140px"> <button class="btn primary" type="button" data-addbtn="'+kd+'">추가</button></div>';}
@@ -1038,9 +1059,9 @@ function renderView(){
   h+='</div>';
   view.innerHTML=h;
 }
-function renderAll(){asgGuard();renderTabs();var M=!!MODES[state.mode].monthly;document.body.classList.toggle('monthly',M);if(M){navEl.innerHTML='';if(MODES[state.mode].qa)renderQA();else if(MODES[state.mode].loan)renderLoan();else renderMonthly();var gd=document.createElement('div');gd.className='modeguide';gd.innerHTML='<b>'+esc(MODES[state.mode].label)+'</b> '+({month:'매달 첫째 주에 지난달 점검을 한 번에 기안합니다.',qa:'교육청에 물어볼 것을 적어 둡니다.',loan:'노트북·USB 반출과 반납을 기록합니다. 월간 보고서에 자동 반영됩니다.'}[state.mode]||'')+' <span>순서대로 따라하기는 "업무매뉴얼" 탭에서 합니다.</span>';view.insertBefore(gd,view.firstChild);}else{
+function renderAll(){asgGuard();renderTabs();var M=!!MODES[state.mode].monthly;document.body.classList.toggle('monthly',M);if(M){navEl.innerHTML='';if(MODES[state.mode].qa)renderQA();else if(MODES[state.mode].loan)renderLoan();else renderMonthly();var gd=document.createElement('div');gd.className='modeguide';gd.innerHTML='<b>'+esc(MODES[state.mode].label)+'</b> '+({month:'매달 첫째 주에 지난달 점검을 한 번에 기안합니다.',qa:'교육청에 물어볼 것을 적어 둡니다.',loan:'노트북·USB 반출과 반납을 기록합니다. 월간 보고서에 자동 반영됩니다.'}[state.mode]||'')+' <span>순서대로 따라하기는 "업무매뉴얼" 탭에서 합니다.</span>';view.insertBefore(gd,view.firstChild);if(isHead()&&MODES[state.mode].loan){var lc=document.createElement('div');lc.innerHTML=asgChips('__loan');view.insertBefore(lc.firstChild,view.firstChild);}}else{
   var AM=MODES[state.mode];
-  if(AM.asg&&!STEPS.length){navEl.innerHTML='';document.getElementById('barFill').style.width='0%';document.getElementById('progTxt').textContent='0/0';view.innerHTML='<div class="eyebrow">'+esc(AM.label)+'</div><h2>맡은 업무가 아직 없습니다</h2><p class="lead">'+(isHead()?'위에서 이 담당자에게 줄 업무를 체크하세요.':'정보부장이 업무를 정해 주면 여기에 나타납니다.')+'</p>';}
+  if(AM.asg&&!STEPS.length){navEl.innerHTML='';document.getElementById('barFill').style.width='0%';document.getElementById('progTxt').textContent='0/0';view.innerHTML='<div class="eyebrow">'+esc(AM.label)+'</div><h2>맡은 업무가 아직 없습니다</h2><p class="lead">'+(isHead()?'위에서 이 담당자에게 줄 업무를 체크하세요.':(asgHas('__loan',AM.asg)?'맡은 일은 위쪽의 "노트북 반출입" 탭에서 합니다.':'정보부장이 업무를 정해 주면 여기에 나타납니다.'))+'</p>';}
   else{renderNav();renderProgress();renderView();}
   if(isHead()){if(AM.asg)view.insertBefore((function(){var d=document.createElement('div');d.innerHTML=asgPanel(AM.asg);return d.firstChild;})(),view.firstChild);
     else if(state.mode==='manual'&&STEPS[state.cur]){var dv=document.createElement('div');dv.innerHTML=asgChips(STEPS[state.cur].id);view.insertBefore(dv.firstChild,view.firstChild);}}
@@ -1049,13 +1070,13 @@ function renderAll(){asgGuard();renderTabs();var M=!!MODES[state.mode].monthly;d
 
 
 function renderTabs(){
-  var h='',hd=isHead();Object.keys(MODES).forEach(function(k){var M=MODES[k];if(!hd&&k!=='a_'+window.SESS_ROLE)return;h+='<button type="button" class="tab" data-mode="'+k+'" aria-pressed="'+(state.mode===k)+'">'+esc(M.label)+(M.asg&&hd?' ('+M.steps.length+')':'')+'</button>';});
+  var h='',hd=isHead();Object.keys(MODES).forEach(function(k){var M=MODES[k];if(!modeOK(k))return;h+='<button type="button" class="tab" data-mode="'+k+'" aria-pressed="'+(state.mode===k)+'">'+esc(M.label)+(M.asg&&hd?' ('+(M.steps.length+(asgHas('__loan',M.asg)?1:0))+')':'')+'</button>';});
   document.getElementById('tabs').innerHTML=h;
   document.getElementById('sub').textContent=MODES[state.mode].sub;
 }
 function setMode(m){
   if(!MODES[m]||m===state.mode)return;
-  if(!isHead()&&m!=='a_'+window.SESS_ROLE)return;
+  if(!modeOK(m))return;
   asgRefresh();
   state.curs[state.mode]=state.cur;state.mode=m;STEPS=MODES[m].steps;
   state.cur=state.curs[m]||0;if(!unlockedStrict(state.cur))state.cur=0;
@@ -1064,6 +1085,7 @@ function setMode(m){
 view.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gomode]');if(b){setMode(b.getAttribute('data-gomode'));}});
 document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('button.tab');if(b)setMode(b.getAttribute('data-mode'));});
 view.addEventListener('change',function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-asgc');if(!c||!isHead())return;asgToggle(c,e.target.getAttribute('data-asgr'));save();var y=scY();renderAll();scTo(0,y);});
+view.addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-asgi');if(!k||!isHead())return;var m=asgMap();if(e.target.value)m[k]=[e.target.value];else delete m[k];save();var y=scY();renderAll();scTo(0,y);});
 view.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-asgt]');if(!b||!isHead())return;asgToggle(b.getAttribute('data-asgt'),b.getAttribute('data-asgr'));save();var y=scY();renderAll();scTo(0,y);});
 function go(i){
   if(i<0||i>=STEPS.length)return;
@@ -1128,6 +1150,7 @@ var monEdit=false;
 function grpList(arr){var l=GROUPS.slice();(arr||[]).forEach(function(p){var g=p.grp||'기타';if(l.indexOf(g)<0)l.push(g);});return l;}
 var DEFSTAFF=[
  ['정보보안담당관','정보보안 종합계획','정보보안'],
+ ['분임정보보안담당관','정보보안 종합계획 6. 지정표, 담당관·분임담당관 지정 내부결재','정보보안'],
  ['부서별 정보보안 관리자(교무)','정보보안 종합계획','정보보안'],
  ['부서별 정보보안 관리자(행정)','정보보안 종합계획','정보보안'],
  ['상시출입인가자(통제구역)','정보보안 종합계획','정보보안'],
@@ -1198,6 +1221,7 @@ function monInit(){
   if(!m.pref6){m.pref6=1;var HR=['r6','r8','r9'],HS=['부서별 정보보안 관리자(행정)','시스템·장비별 관리책임자','개인영상정보 관리책임자','CCTV 시설 책임자와 연락처','CCTV 입출력자료대장, 개인영상자료대장 담당','학내전산망(서버실 포함) 담당','무선통신망 인프라(ID, PW) 관리 담당','정보화기자재, 스마트기기(품의, 등록, 불용) 담당','교육통계 담당','개인정보보호 종합지원시스템 관리 담당'];
     m.rows.forEach(function(r){if(HR.indexOf(r.id)>=0&&r.name.indexOf('[행정실]')!==0)r.name='[행정실] '+r.name;});
     m.staff.forEach(function(q){if(HS.indexOf(q.role)>=0&&q.role.indexOf('[행정실]')!==0)q.role='[행정실] '+q.role;});}
+  if(!m.pref7){m.pref7=1;if(!m.staff.some(function(q){return q.role==='분임정보보안담당관';})){var bi=-1;m.staff.forEach(function(q,i){if(q.role==='정보보안담당관')bi=i;});var nq={id:'pbn',role:'분임정보보안담당관',docs:'정보보안 종합계획 6. 지정표, 담당관·분임담당관 지정 내부결재',grp:'정보보안',name:''};if(bi<0)m.staff.push(nq);else m.staff.splice(bi+1,0,nq);}}
   if(m.v!==3){var gm={};DEFSTAFF.forEach(function(t){gm[t[0]]=t[2];});m.staff.forEach(function(q){if(!q.grp)q.grp=gm[q.role]||'기타';});m.v=3;}
   return m;
 }
