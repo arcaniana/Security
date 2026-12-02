@@ -818,7 +818,7 @@ var MODES={
 };
 MODES.month={label:'월간 보고서',sub:'매달 기안 한 번으로 끝내는 점검 결과표 · 바뀐 것만 고치면 됩니다',monthly:true,steps:MODES.manual.steps};
 MODES.qa={label:'교육청 문의',sub:'궁금한 것을 적어 두고 답변을 기록합니다',monthly:true,qa:true,steps:MODES.manual.steps};
-MODES.dev={label:'기기 현황',sub:'실별 PC·태블릿 현황과 담당자',monthly:true,dev:true,steps:MODES.manual.steps};
+MODES.dev={label:'기기 현황',sub:'실별 PC·노트북·태블릿 현황과 담당자',monthly:true,dev:true,steps:MODES.manual.steps};
 MODES.loan={label:'노트북 반출입',sub:'반출할 때 적고, 돌아오면 반납 버튼을 누릅니다',monthly:true,loan:true,steps:MODES.manual.steps};
 var STEPS=MODES.manual.steps;
 /* ---------- 담당자 업무 배정 ---------- */
@@ -827,7 +827,9 @@ ASGR.forEach(function(r){MODES['a_'+r[0]]={label:r[1],sub:r[1]+'에게 맡긴 �
 function asgMap(){if(!state.fld)state.fld={};if(!state.fld.__asg)state.fld.__asg={};return state.fld.__asg;}
 function asgHas(sid,role){var a=asgMap()[sid];return !!(a&&a.indexOf(role)>=0);}
 function asgToggle(sid,role){var m=asgMap(),a=m[sid]||[];var i=a.indexOf(role);if(i>=0)a.splice(i,1);else a.push(role);if(a.length)m[sid]=a;else delete m[sid];}
-function modeOK(k){if(isHead())return true;var r=window.SESS_ROLE;return k==='a_'+r||(k==='loan'&&asgHas('__loan',r))||(k==='dev'&&asgHas('__dev',r));}
+function modeOK(k){if(isHead())return true;var r=window.SESS_ROLE;return k==='a_'+r||k==='loan'||k==='dev';}
+function toolEdit(k){if(isHead())return true;return asgHas(k==='loan'?'__loan':'__dev',window.SESS_ROLE);}
+function roNote(){return '<div class="note" style="margin:6px 0">이 탭은 담당 업무로 배정되지 않아 <b>확인만</b> 할 수 있습니다.</div>';}
 function toolCnt(role){return (asgHas('__loan',role)?1:0)+(asgHas('__dev',role)?1:0);}
 function asgAny(sid,role){var m=asgMap();for(var k in m){if(k.indexOf(sid+'.')===0&&m[k].indexOf(role)>=0)return true;}return false;}
 function asgRefresh(){ASGR.forEach(function(r){MODES['a_'+r[0]].steps=MODES.manual.steps.filter(function(x){return asgHas(x.id,r[0])||asgAny(x.id,r[0]);});});}
@@ -855,7 +857,7 @@ function asgChips(sid){
 function asgPanel(role){
   var lab=(ASGR.filter(function(r){return r[0]===role;})[0]||[0,''])[1];
   var n=MODES['a_'+role].steps.length+toolCnt(role),h='<details class="asgp"'+(n?'':' open')+'><summary><b>'+esc(lab)+'에게 줄 업무 고르기</b> <span class="sm2">('+n+'개 배정됨, 체크하면 담당자 화면에 나타납니다)</span></summary><div class="asgl">';
-  h+='<div class="sm2" style="margin:2px 0;font-weight:700">도구</div><label class="asgi"><input type="checkbox" data-asgc="__loan" data-asgr="'+role+'"'+(asgHas('__loan',role)?' checked':'')+'> 노트북 반출입 (반출·반납 기록 탭)</label><label class="asgi"><input type="checkbox" data-asgc="__dev" data-asgr="'+role+'"'+(asgHas('__dev',role)?' checked':'')+'> 기기 현황 (실별 PC·태블릿 탭)</label>';
+  h+='<div class="sm2" style="margin:2px 0;font-weight:700">도구</div><label class="asgi"><input type="checkbox" data-asgc="__loan" data-asgr="'+role+'"'+(asgHas('__loan',role)?' checked':'')+'> 노트북 반출입 (배정하면 기록·수정 가능, 아니면 확인만)</label><label class="asgi"><input type="checkbox" data-asgc="__dev" data-asgr="'+role+'"'+(asgHas('__dev',role)?' checked':'')+'> 기기 현황 (배정하면 입력·수정 가능, 아니면 확인만)</label>';
   var last='';
   MODES.manual.steps.forEach(function(x){if(x.part!==last){h+='<div class="sm2" style="margin:8px 0 2px;font-weight:700">'+esc(x.part)+'</div>';last=x.part;}
     h+='<label class="asgi"><input type="checkbox" data-asgc="'+x.id+'" data-asgr="'+role+'"'+(asgHas(x.id,role)?' checked':'')+'> '+esc(x.title)+'</label>';});
@@ -1433,26 +1435,27 @@ function loanTable(rows,html){
 
 /* ---------- 기기 현황(실별 PC·태블릿) ---------- */
 var devEdit=false;
-var DEVROOMS={pc:['교장실','교감실','교무실','행정실','컴퓨터실','과학실','도서실','방송실','돌봄교실'],tab:['교실(학급별)','과학실','도서실','컴퓨터실','돌봄교실','교무실'],stu:['컴퓨터실','교실(학급별)','도서실','돌봄교실','늘봄교실']};
+var DEVROOMS={pc:['교장실','교감실','교무실','행정실','컴퓨터실','과학실','도서실','방송실','돌봄교실'],tab:['교실(학급별)','과학실','도서실','컴퓨터실','돌봄교실','교무실'],tabw:['교장실','교무실','행정실'],stu:['컴퓨터실','교실(학급별)','도서실','돌봄교실','늘봄교실']};
 function devData(){
   if(!state.fld)state.fld={};
   var d=state.fld.__dev;
-  if(!d){if(!isHead())return {pc:[],tab:[]};d=state.fld.__dev={pc:[],tab:[]};['pc','tab'].forEach(function(k){DEVROOMS[k].forEach(function(r,i){d[k].push({id:k+i,room:r,owner:'',n:'',memo:''});});});save();}
+  if(!d){if(!isHead())return {pc:[],tab:[],stu:[],tabw:[]};d=state.fld.__dev={pc:[],tab:[]};['pc','tab'].forEach(function(k){DEVROOMS[k].forEach(function(r,i){d[k].push({id:k+i,room:r,owner:'',n:'',memo:''});});});save();}
   if(!d.pc)d.pc=[];if(!d.tab)d.tab=[];
   if(!d.kv){d.kv=1;var chg=false;['pc','stu'].forEach(function(k){var out=[];(d[k]||[]).forEach(function(x){if(!x.kind)x.kind='PC';out.push(x);if(x.nb!==undefined&&String(x.nb).trim()!==''){out.push({id:x.id+'_nb',room:x.room,owner:x.owner||'',n:String(x.nb),kind:'노트북',memo:''});chg=true;}delete x.nb;});if(d[k])d[k]=out;});if(chg||isHead())save();}
   if(!d.kv2){d.kv2=1;['pc','stu'].forEach(function(k){var out=[];(d[k]||[]).forEach(function(x){if(x.kind==='노트북'){var pv=out[out.length-1];if(pv&&/_nb$/.test(x.id)&&pv.room===x.room&&(pv.owner||'')===(x.owner||'')&&!pv.nb){pv.nb=x.n;return;}x.nb=x.n;x.n='';}delete x.kind;out.push(x);});if(d[k])d[k]=out;});save();}
+  if(!d.tabw){d.tabw=[];if(isHead()){DEVROOMS.tabw.forEach(function(r,i){d.tabw.push({id:'tabw'+i,room:r,owner:'',n:'',memo:''});});save();}}
   if(!d.stu){d.stu=[];if(isHead()){DEVROOMS.stu.forEach(function(r,i){d.stu.push({id:'stu'+i,room:r,owner:'',n:'',nb:'',memo:''});});save();}}
   return d;
 }
 function devSum(list,f){var t=0;list.forEach(function(x){var v=parseInt(x[f||'n'],10);if(!isNaN(v))t+=v;});return t;}
 function devSumK(list,kd){return devSum(list,kd==='PC'?'n':'nb');}
-function devSumTxt(d,k){return k==='tab'?'합계 '+devSum(d[k])+'대':'PC '+devSumK(d[k],'PC')+'대 · 노트북 '+devSumK(d[k],'노트북')+'대';}
-var DEVCOLS=['업무용 PC','업무용 노트북','학생용 PC','학생용 노트북','태블릿'];
+function devSumTxt(d,k){return (k==='tab'||k==='tabw')?'합계 '+devSum(d[k])+'대':'PC '+devSumK(d[k],'PC')+'대 · 노트북 '+devSumK(d[k],'노트북')+'대';}
+var DEVCOLS=['업무용 PC','업무용 노트북','업무용 태블릿','학생용 PC','학생용 노트북','학생용 태블릿'];
 function devMatrix(d){
   var order=[],map={};
-  function add(list,ci,kd){list.forEach(function(x){var r=(x.room||'').trim();if(!r)return;var v=parseInt(x[kd==='노트북'?'nb':'n'],10);if(isNaN(v)||v<=0)return;if(!map[r]){map[r]=[0,0,0,0,0];order.push(r);}map[r][ci]+=v;});}
-  add(d.pc,0,'PC');add(d.pc,1,'노트북');add(d.stu,2,'PC');add(d.stu,3,'노트북');add(d.tab,4,'');
-  var tot=[0,0,0,0,0];order.forEach(function(r){map[r].forEach(function(v,i){tot[i]+=v;});});
+  function add(list,ci,kd){list.forEach(function(x){var r=(x.room||'').trim();if(!r)return;var v=parseInt(x[kd==='노트북'?'nb':'n'],10);if(isNaN(v)||v<=0)return;if(!map[r]){map[r]=[0,0,0,0,0,0];order.push(r);}map[r][ci]+=v;});}
+  add(d.pc,0,'PC');add(d.pc,1,'노트북');add(d.tabw,2,'');add(d.stu,3,'PC');add(d.stu,4,'노트북');add(d.tab,5,'');
+  var tot=[0,0,0,0,0,0];order.forEach(function(r){map[r].forEach(function(v,i){tot[i]+=v;});});
   return {rows:order.map(function(r){return {room:r,c:map[r]};}),tot:tot};
 }
 function devMatrixTable(d,forCopy){
@@ -1462,45 +1465,45 @@ function devMatrixTable(d,forCopy){
   if(forCopy==='txt'){return ['실'].concat(DEVCOLS).concat(['합계']).join('\t')+'\n'+m.rows.map(function(r){return [r.room].concat(r.c.map(function(v){return v||'';})).concat([sum(r.c)]).join('\t');}).join('\n')+'\n'+['합계'].concat(m.tot).concat([sum(m.tot)]).join('\t');}
   var h='<table class="gt" style="border-collapse:collapse;width:100%"'+(forCopy?' border="1"':'')+'><tr><th style="'+th+'">실</th>'+DEVCOLS.map(function(c){return '<th style="'+th+'text-align:center">'+c+'</th>';}).join('')+'<th style="'+th+'text-align:center">합계</th></tr>';
   m.rows.forEach(function(r){h+='<tr><td style="'+td+'">'+esc(r.room)+'</td>'+r.c.map(function(v){return '<td style="'+tc+'">'+z(v)+'</td>';}).join('')+'<td style="'+tc+'font-weight:700">'+sum(r.c)+'</td></tr>';});
-  if(!m.rows.length)h+='<tr><td colspan="7" style="'+td+'">대수를 입력하면 여기에 표로 정리됩니다</td></tr>';
+  if(!m.rows.length)h+='<tr><td colspan="8" style="'+td+'">대수를 입력하면 여기에 표로 정리됩니다</td></tr>';
   else h+='<tr><td style="'+td+'font-weight:700;background:#f6f6f6">합계</td>'+m.tot.map(function(v){return '<td style="'+tc+'font-weight:700;background:#f6f6f6">'+v+'</td>';}).join('')+'<td style="'+tc+'font-weight:800;background:#f6f6f6">'+sum(m.tot)+'</td></tr>';
   return h+'</table>';
 }
 function devModels(d){
   var order=[],map={};
-  d.tab.forEach(function(x){var v=parseInt(x.n,10);if(isNaN(v)||v<=0)return;var raw=(x.memo||'').replace(/\s+/g,' ').trim(),key=raw?raw.toLowerCase():'(모델 미입력)';
-    if(!map[key]){map[key]={model:raw||'(모델 미입력)',n:0,rooms:[]};order.push(key);}
-    map[key].n+=v;var r=(x.room||'').trim();if(r&&map[key].rooms.indexOf(r)<0)map[key].rooms.push(r);});
+  [['업무용',d.tabw],['학생용',d.tab]].forEach(function(U){U[1].forEach(function(x){var v=parseInt(x.n,10);if(isNaN(v)||v<=0)return;var raw=(x.memo||'').replace(/\s+/g,' ').trim(),key=U[0]+'|'+(raw?raw.toLowerCase():'(모델 미입력)');
+    if(!map[key]){map[key]={use:U[0],model:raw||'(모델 미입력)',n:0,rooms:[]};order.push(key);}
+    map[key].n+=v;var r=(x.room||'').trim();if(r&&map[key].rooms.indexOf(r)<0)map[key].rooms.push(r);});});
   return order.map(function(k){return map[k];});
 }
 function devModelTable(d,mode){
   var L=devModels(d),tot=L.reduce(function(p,q){return p+q.n;},0);
-  if(mode==='txt')return ['모델명(비고)','대수','설치·보관 실'].join('\t')+'\n'+L.map(function(r){return [r.model,r.n,r.rooms.join(', ')].join('\t');}).join('\n')+(L.length?'\n합계\t'+tot+'\t':'');
+  if(mode==='txt')return ['모델명(비고)','구분','대수','설치·보관 실'].join('\t')+'\n'+L.map(function(r){return [r.model,r.use,r.n,r.rooms.join(', ')].join('\t');}).join('\n')+(L.length?'\n합계\t\t'+tot+'\t':'');
   var th='border:1px solid #999;padding:4px 8px;background:#eee;',td='border:1px solid #999;padding:4px 8px;',tc=td+'text-align:center;';
-  var h='<table class="gt" style="border-collapse:collapse;width:100%"'+(mode?' border="1"':'')+'><tr><th style="'+th+'">모델명(비고)</th><th style="'+th+'text-align:center;width:70px">대수</th><th style="'+th+'">설치·보관 실</th></tr>';
-  L.forEach(function(r){h+='<tr><td style="'+td+'">'+esc(r.model)+'</td><td style="'+tc+'font-weight:700">'+r.n+'</td><td style="'+td+'">'+esc(r.rooms.join(', '))+'</td></tr>';});
-  if(!L.length)h+='<tr><td colspan="3" style="'+td+'">태블릿 대수와 비고(모델명)를 입력하면 모델별로 정리됩니다</td></tr>';
-  else h+='<tr><td style="'+td+'font-weight:700;background:#f6f6f6">합계</td><td style="'+tc+'font-weight:800;background:#f6f6f6">'+tot+'</td><td style="'+td+'background:#f6f6f6"></td></tr>';
+  var h='<table class="gt" style="border-collapse:collapse;width:100%"'+(mode?' border="1"':'')+'><tr><th style="'+th+'">모델명(비고)</th><th style="'+th+'text-align:center;width:70px">구분</th><th style="'+th+'text-align:center;width:70px">대수</th><th style="'+th+'">설치·보관 실</th></tr>';
+  L.forEach(function(r){h+='<tr><td style="'+td+'">'+esc(r.model)+'</td><td style="'+tc+'">'+r.use+'</td><td style="'+tc+'font-weight:700">'+r.n+'</td><td style="'+td+'">'+esc(r.rooms.join(', '))+'</td></tr>';});
+  if(!L.length)h+='<tr><td colspan="4" style="'+td+'">태블릿 대수와 비고(모델명)를 입력하면 모델별로 정리됩니다</td></tr>';
+  else h+='<tr><td style="'+td+'font-weight:700;background:#f6f6f6">합계</td><td style="'+td+'background:#f6f6f6"></td><td style="'+tc+'font-weight:800;background:#f6f6f6">'+tot+'</td><td style="'+td+'background:#f6f6f6"></td></tr>';
   return h+'</table>';
 }
 function devTop(d){
-  var pc=devSumK(d.pc,'PC'),pn=devSumK(d.pc,'노트북'),sp=devSumK(d.stu,'PC'),sn=devSumK(d.stu,'노트북'),tb=devSum(d.tab);
+  var pc=devSumK(d.pc,'PC'),pn=devSumK(d.pc,'노트북'),sp=devSumK(d.stu,'PC'),sn=devSumK(d.stu,'노트북'),tw=devSum(d.tabw),tb=devSum(d.tab);
   function c(l,v){return '<div class="use col" style="flex:1;min-width:120px;text-align:center"><div class="sm2">'+l+'</div><div style="font-size:22px;font-weight:800">'+v+'<span class="sm2">대</span></div></div>';}
-  return '<div style="font-weight:700;margin-bottom:6px">전체 현황 <span class="sm2">총 '+(pc+pn+sp+sn+tb)+'대</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+c('업무용 PC',pc)+c('업무용 노트북',pn)+c('학생용 PC',sp)+c('학생용 노트북',sn)+c('태블릿',tb)+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px"><b>실별 현황표</b><button class="btn" type="button" data-dv-act="cp">표 복사(한글에 붙여넣기)</button></div><div style="overflow:auto">'+devMatrixTable(d,false)+'</div><div style="margin:12px 0 6px"><b>태블릿 모델별 현황</b> <span class="sm2">태블릿 표의 비고에 적은 모델명 기준</span></div><div style="overflow:auto">'+devModelTable(d,false)+'</div><div class="sm2" id="devCpMsg" style="margin-top:4px"></div>';
+  return '<div style="font-weight:700;margin-bottom:6px">전체 현황 <span class="sm2">총 '+(pc+pn+tw+sp+sn+tb)+'대</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+c('업무용 PC',pc)+c('업무용 노트북',pn)+c('업무용 태블릿',tw)+c('학생용 PC',sp)+c('학생용 노트북',sn)+c('학생용 태블릿',tb)+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px"><b>실별 현황표</b><button class="btn" type="button" data-dv-act="cp">표 복사(한글에 붙여넣기)</button></div><div style="overflow:auto">'+devMatrixTable(d,false)+'</div><div style="margin:12px 0 6px"><b>태블릿 모델별 현황</b> <span class="sm2">태블릿 표의 비고에 적은 모델명 기준</span></div><div style="overflow:auto">'+devModelTable(d,false)+'</div><div class="sm2" id="devCpMsg" style="margin-top:4px"></div>';
 }
 function renderDev(){
-  var d=devData(),hd=isHead();
-  var h='<div class="eyebrow">기기 현황</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">실별 PC·노트북·태블릿 현황</h2>'+(hd?'<button class="btn'+(devEdit?' primary':'')+'" type="button" data-dv-act="toggle">'+(devEdit?'편집 완료':'편집')+'</button>':'')+'</div><p class="lead">실마다 담당자를 1명씩 정하고, 그 실의 대수와 비고를 적습니다. 바뀌면 고쳐 두세요.'+(hd?' 실 이름 고치기, 추가, 삭제, 순서 바꾸기(☰를 끌어서)는 오른쪽 위 "편집"에서 합니다.':'')+'</p>';
+  var d=devData(),hd=isHead(),ed=toolEdit('dev'),dis=ed?'':' disabled';
+  var h='<div class="eyebrow">기기 현황</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">실별 PC·노트북·태블릿 현황</h2>'+(hd?'<button class="btn'+(devEdit?' primary':'')+'" type="button" data-dv-act="toggle">'+(devEdit?'편집 완료':'편집')+'</button>':'')+'</div>'+(ed?'':roNote())+'<p class="lead">실마다 담당자를 1명씩 정하고, 그 실의 대수와 비고를 적습니다. 바뀌면 고쳐 두세요.'+(hd?' 실 이름 고치기, 추가, 삭제, 순서 바꾸기(☰를 끌어서)는 오른쪽 위 "편집"에서 합니다.':'')+'</p>';
   h+='<section class="blk" id="devtop">'+devTop(d)+'</section>';
-  [['pc','업무용 PC·노트북 현황'],['stu','학생용 PC·노트북 현황'],['tab','태블릿 현황']].forEach(function(S){
-    var k=S[0],list=d[k],two=(k!=='tab');
+  [['pc','업무용 PC·노트북 현황'],['tabw','업무용 태블릿 현황'],['stu','학생용 PC·노트북 현황'],['tab','학생용 태블릿 현황']].forEach(function(S){
+    var k=S[0],list=d[k],two=(k==='pc'||k==='stu');
     h+='<section class="blk"><h3>'+S[1]+' <span class="cnt" id="devsum-'+k+'">'+devSumTxt(d,k)+'</span></h3><div class="gbox"><table class="gt dvt"><tr>'+(devEdit&&hd?'<th style="width:34px"></th>':'')+'<th style="width:26%">실</th><th style="width:20%">담당자(1명)</th>'+(two?'<th style="width:84px">PC(대)</th><th style="width:84px">노트북(대)</th>':'<th style="width:90px">대수</th>')+'<th>비고(모델, 보관 장소 등)</th>'+(devEdit&&hd?'<th style="width:56px"></th>':'')+'</tr>';
     list.forEach(function(x){
       h+='<tr data-drow="'+k+'" data-did="'+x.id+'">'+(devEdit&&hd?'<td class="dh" title="끌어서 순서 변경">☰</td>':'')+'<td>'+(devEdit&&hd?'<input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="room" value="'+esc(x.room)+'">':esc(x.room))+'</td>'
-       +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="owner" value="'+esc(x.owner||'')+'" placeholder="이름"></td>'
-       +'<td><input type="text" inputmode="numeric" autocomplete="off" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="n" value="'+esc(x.n===undefined?'':x.n)+'" placeholder="대"></td>'
-       +(two?'<td><input type="text" inputmode="numeric" autocomplete="off" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="nb" value="'+esc(x.nb===undefined?'':x.nb)+'" placeholder="대"></td>':'')
-       +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="memo" value="'+esc(x.memo||'')+'" placeholder="비고"></td>'
+       +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="owner" value="'+esc(x.owner||'')+'" placeholder="이름"'+dis+'></td>'
+       +'<td><input type="text" inputmode="numeric" autocomplete="off" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="n" value="'+esc(x.n===undefined?'':x.n)+'" placeholder="대"'+dis+'></td>'
+       +(two?'<td><input type="text" inputmode="numeric" autocomplete="off" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="nb" value="'+esc(x.nb===undefined?'':x.nb)+'" placeholder="대"'+dis+'></td>':'')
+       +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="memo" value="'+esc(x.memo||'')+'" placeholder="비고"'+dis+'></td>'
        +(devEdit&&hd?'<td><button class="btn" type="button" data-dv-act="del" data-dv="'+k+'" data-did="'+x.id+'">삭제</button></td>':'')+'</tr>';
     });
     if(!list.length)h+='<tr><td colspan="7" class="sm2">'+(hd?'편집을 눌러 실을 추가하세요.':'정보부장이 실을 정하면 나타납니다.')+'</td></tr>';
@@ -1510,6 +1513,7 @@ function renderDev(){
 }
 view.addEventListener('change',function(e){
   var t=e.target,k=t.getAttribute&&t.getAttribute('data-dv'),f=t.getAttribute&&t.getAttribute('data-df');if(!k||!f)return;
+  if(!toolEdit('dev'))return;
   var d=devData(),id=t.getAttribute('data-did');
   d[k].forEach(function(x){if(x.id===id){if(f==='room')x.room=t.value.trim()||x.room;else if(f==='n'||f==='nb'){var dg=t.value.replace(/[^0-9]/g,'');if(dg!==t.value.trim())t.value=dg;x[f]=dg;}else x[f]=t.value.trim();}});save();
   var sm=document.getElementById('devsum-'+k);if(sm)sm.textContent=devSumTxt(d,k);var tp=document.getElementById('devtop');if(tp)tp.innerHTML=devTop(d);
@@ -1554,23 +1558,25 @@ view.addEventListener('click',function(e){
   view.addEventListener('dragend',function(){dragId=null;dragK=null;clr();var o=view.querySelectorAll('tr[data-drow]');for(var i=0;i<o.length;i++){o[i].classList.remove('dragging');o[i].removeAttribute('draggable');}});
 })();
 function renderLoan(){
-  var L=loanList(),out=L.filter(function(x){return !x.inAt;}),back=L.filter(function(x){return x.inAt;});
+  var ed=toolEdit('loan'),L=loanList(),out=L.filter(function(x){return !x.inAt;}),back=L.filter(function(x){return x.inAt;});
   var h='<div class="eyebrow">반출입 대장</div><h2>노트북, USB 등 반출·반납 기록</h2><p class="lead">반출할 때 누가, 언제, 무엇을 가져가는지 적고, 돌아오면 "반납" 버튼을 누릅니다. 반납 시각은 자동으로 기록됩니다.</p>';
-  h+='<section class="blk"><h3>반출 기록하기</h3><div class="uses"><div class="use col">'
+  if(!ed)h+=roNote();
+  if(ed)h+='<section class="blk"><h3>반출 기록하기</h3><div class="uses"><div class="use col">'
    +'<div class="urlrow"><select class="url" id="loKind" style="flex:none;width:120px"><option>노트북</option><option>USB</option><option>외장하드</option><option>태블릿</option><option>기타</option></select><input type="text" class="url" id="loItem" placeholder="품명·자산번호(예: 교무실 노트북 123번)"></div>'
    +'<div class="urlrow"><input type="text" class="url" id="loWho" placeholder="반출하는 사람"><input type="datetime-local" class="url" id="loOut" value="'+nowLocal()+'" style="flex:none;width:210px"></div>'
    +'<div class="urlrow"><input type="text" class="url" id="loWhy" placeholder="용도·반출 장소(선택, 예: 현장체험학습)"><button class="btn primary" type="button" data-lo="add">반출</button></div></div></div></section>';
   function card(x){
-    return '<div class="use"><div><span class="tag">'+esc(x.kind)+'</span><b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div><div style="display:flex;gap:6px;flex:none"><button class="btn primary" type="button" data-lo="ret" data-id="'+x.id+'">반납</button><button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button></div></div>';
+    return '<div class="use"><div><span class="tag">'+esc(x.kind)+'</span><b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div>'+(ed?'<div style="display:flex;gap:6px;flex:none"><button class="btn primary" type="button" data-lo="ret" data-id="'+x.id+'">반납</button><button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button></div>':'')+'</div>';
   }
   h+='<section class="blk"><h3>지금 반출 중 <span class="cnt">'+out.length+'</span></h3><div class="uses">'+(out.length?out.map(card).join(''):'<div class="sm2">반출 중인 것이 없습니다.</div>')+'</div></section>';
-  h+='<section class="blk"><h3>반납 완료 <span class="cnt">'+back.length+'</span></h3><div class="uses">'+(back.length?back.map(function(x){return '<div class="use"><div><span class="tag">'+esc(x.kind)+'</span><b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출 → '+esc(fmtDT(x.inAt))+' 반납'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div><button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button></div>';}).join(''):'<div class="sm2">아직 없습니다.</div>')+'</div></section>';
+  h+='<section class="blk"><h3>반납 완료 <span class="cnt">'+back.length+'</span></h3><div class="uses">'+(back.length?back.map(function(x){return '<div class="use"><div><span class="tag">'+esc(x.kind)+'</span><b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출 → '+esc(fmtDT(x.inAt))+' 반납'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div>'+(ed?'<button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button>':'')+'</div>';}).join(''):'<div class="sm2">아직 없습니다.</div>')+'</div></section>';
   h+='<section class="blk"><h3>대장 표 복사</h3><div class="urlrow"><button class="btn primary" type="button" data-lo="cp">표 복사(한글에 붙여넣기)</button></div><div class="sm2" id="loMsg" style="margin-top:6px">반출 기록을 모두 표로 복사합니다. 월간 보고서의 "노트북, USB 등 반출·입" 항목에는 해당 달 건수를 적으면 됩니다.</div></section>';
   view.innerHTML=h;
 }
 view.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-lo]');if(!b)return;
   var a=b.getAttribute('data-lo'),id=b.getAttribute('data-id'),y=scY();
+  if(a!=='cp'&&!toolEdit('loan'))return;
   if(a==='add'){
     var item=document.getElementById('loItem').value.trim(),who=document.getElementById('loWho').value.trim();
     if(!item||!who){var m0=document.getElementById('loMsg');if(m0)m0.textContent='품명과 반출하는 사람을 적어 주세요.';return;}
