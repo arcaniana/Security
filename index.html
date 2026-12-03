@@ -1495,7 +1495,7 @@ function devModelCalc(d){
   return {regs:regs,un:un.map(function(k){return umap[k];}),work:work.map(function(k){return wmap[k];})};
 }
 function devDiffTxt(r){var df=r.cur-r.n;return df===0?'일치':(df>0?'+'+df:String(df));}
-var DEVOPEN={mx:true,md:true};
+var DEVOPEN={mx:true,md:true};try{var _o=JSON.parse(localStorage.getItem('devopen_v1')||'null');if(_o&&typeof _o==='object')DEVOPEN=_o;}catch(e){}
 function devWarn(d){var M=devModelCalc(d),n=0;M.regs.forEach(function(r){if(r.cur!==r.n)n++;});n+=M.un.length;return n?'<span style="color:#e05555;font-weight:700;font-size:12px">⚠ 확인 필요 '+n+'건</span>':'';}
 function devChk(d){
   var M=devModelCalc(d);if(!M.regs.length&&!M.un.length)return '';
@@ -1543,9 +1543,11 @@ function devTop(d){
    +'<details data-dvd="mx"'+(DEVOPEN.mx?' open':'')+' style="margin-top:12px"><summary style="cursor:pointer;padding:4px 0"><b>실별 현황표</b></summary><div style="text-align:right;margin:6px 0"><button class="btn" type="button" data-dv-act="cp">표 복사(한글에 붙여넣기)</button></div><div style="overflow:auto">'+devMatrixTable(d,false)+'</div></details>'
    +'<details data-dvd="md"'+(DEVOPEN.md?' open':'')+' style="margin-top:12px"><summary style="cursor:pointer;padding:4px 0"><b>태블릿 모델별 현황</b> <span class="sm2">비고에 적은 모델명 기준 · 학생용은 등록 수량과 비교</span> <span id="devwarn">'+devWarn(d)+'</span></summary><div id="devchk">'+devChk(d)+'</div><div style="overflow:auto">'+devModelTable(d,false)+'</div></details><div class="sm2" id="devCpMsg" style="margin-top:4px"></div>';
 }
+function devTouch(){var d=state.fld&&state.fld.__dev;if(!d)return;d.ts=Date.now();var w=document.getElementById('who');d.by=(w&&w.textContent||'').trim()||'정보부장';var e=document.getElementById('devstamp');if(e)e.textContent=devStampTxt(d);}
+function devStampTxt(d){if(!d||!d.ts)return '마지막 수정: 기록 없음 (다음 수정부터 표시)';var t=new Date(d.ts),p=function(n){return n<10?'0'+n:''+n;};return '마지막 수정: '+t.getFullYear()+'.'+p(t.getMonth()+1)+'.'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+(d.by?' · '+d.by:'');}
 function renderDev(){
   var d=devData(),hd=isHead(),ed=toolEdit('dev'),dis=ed?'':' disabled';
-  var h='<div class="eyebrow">기기 현황</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">실별 PC·노트북·태블릿 현황</h2>'+(hd?'<button class="btn'+(devEdit?' primary':'')+'" type="button" data-dv-act="toggle">'+(devEdit?'편집 완료':'편집')+'</button>':'')+'</div>'+(ed?'':roNote())+'<p class="lead">실마다 담당자를 1명씩 정하고, 그 실의 대수와 비고를 적습니다. 바뀌면 고쳐 두세요.'+(hd?' 실 이름 고치기, 추가, 삭제, 순서 바꾸기(☰를 끌어서)는 오른쪽 위 "편집"에서 합니다.':'')+'</p>';
+  var h='<div class="eyebrow">기기 현황</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">실별 PC·노트북·태블릿 현황</h2>'+(hd?'<button class="btn'+(devEdit?' primary':'')+'" type="button" data-dv-act="toggle">'+(devEdit?'편집 완료':'편집')+'</button>':'')+'</div>'+(ed?'':roNote())+'<p class="lead">실마다 담당자를 1명씩 정하고, 그 실의 대수와 비고를 적습니다. 바뀌면 고쳐 두세요.'+(hd?' 실 이름 고치기, 추가, 삭제, 순서 바꾸기(☰를 끌어서)는 오른쪽 위 "편집"에서 합니다.':'')+'</p><div class="sm2" id="devstamp" style="margin:-6px 0 10px">'+esc(devStampTxt(d))+'</div>';
   h+='<section class="blk" id="devtop">'+devTop(d)+'</section>';
   [['pc','업무용 PC·노트북 현황'],['tabw','업무용 태블릿 현황'],['stu','학생용 PC·노트북 현황'],['tab','학생용 태블릿 현황']].forEach(function(S){
     var k=S[0],list=d[k],two=(k==='pc'||k==='stu');
@@ -1563,19 +1565,19 @@ function renderDev(){
   });
   view.innerHTML=h;
 }
-view.addEventListener('toggle',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-dvd'))DEVOPEN[t.getAttribute('data-dvd')]=t.open;},true);
+view.addEventListener('toggle',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-dvd')){DEVOPEN[t.getAttribute('data-dvd')]=t.open;try{localStorage.setItem('devopen_v1',JSON.stringify(DEVOPEN));}catch(x){}}},true);
 view.addEventListener('change',function(e){
   var t=e.target;
   if(t.getAttribute&&t.getAttribute('data-dreg')){
     var rid=t.getAttribute('data-dreg'),rf=t.getAttribute('data-dregf'),dd=devData(),rr=null;(dd.reg||[]).forEach(function(r){if(r.id===rid)rr=r;});if(!rr)return;
-    if(rf==='n'){if(!toolEdit('dev'))return;var dg0=t.value.replace(/[^0-9]/g,'');if(dg0!==t.value.trim())t.value=dg0;rr.n=dg0;save();devRegRefresh();}
-    else if(rf==='model'){if(!isHead())return;rr.model=t.value.trim()||rr.model;save();var tp0=document.getElementById('devtop');if(tp0)tp0.innerHTML=devTop(dd);}
+    if(rf==='n'){if(!toolEdit('dev'))return;var dg0=t.value.replace(/[^0-9]/g,'');if(dg0!==t.value.trim())t.value=dg0;rr.n=dg0;devTouch();save();devRegRefresh();}
+    else if(rf==='model'){if(!isHead())return;rr.model=t.value.trim()||rr.model;devTouch();save();var tp0=document.getElementById('devtop');if(tp0)tp0.innerHTML=devTop(dd);}
     return;
   }
   var k=t.getAttribute&&t.getAttribute('data-dv'),f=t.getAttribute&&t.getAttribute('data-df');if(!k||!f)return;
   if(!toolEdit('dev'))return;
   var d=devData(),id=t.getAttribute('data-did');
-  d[k].forEach(function(x){if(x.id===id){if(f==='room')x.room=t.value.trim()||x.room;else if(f==='n'||f==='nb'){var dg=t.value.replace(/[^0-9]/g,'');if(dg!==t.value.trim())t.value=dg;x[f]=dg;}else x[f]=t.value.trim();}});save();
+  d[k].forEach(function(x){if(x.id===id){if(f==='room')x.room=t.value.trim()||x.room;else if(f==='n'||f==='nb'){var dg=t.value.replace(/[^0-9]/g,'');if(dg!==t.value.trim())t.value=dg;x[f]=dg;}else x[f]=t.value.trim();}});devTouch();save();
   var sm=document.getElementById('devsum-'+k);if(sm)sm.textContent=devSumTxt(d,k);var tp=document.getElementById('devtop');if(tp)tp.innerHTML=devTop(d);
 });
 view.addEventListener('click',function(e){
@@ -1591,10 +1593,10 @@ view.addEventListener('click',function(e){
     return;
   }
   if(!isHead())return;
-  if(a==='regadd'){var rn=document.getElementById('dvRegNew'),nm0=rn?rn.value.trim():'';if(!nm0)return;var dr=devData();dr.reg.push({id:'rg'+Date.now(),model:nm0,n:''});save();renderAll();scTo(0,y);return;}
-  if(a==='regdel'){var dr2=devData(),rid2=b.getAttribute('data-did');dr2.reg=dr2.reg.filter(function(r){return r.id!==rid2;});save();renderAll();scTo(0,y);return;}
+  if(a==='regadd'){var rn=document.getElementById('dvRegNew'),nm0=rn?rn.value.trim():'';if(!nm0)return;var dr=devData();dr.reg.push({id:'rg'+Date.now(),model:nm0,n:''});devTouch();save();renderAll();scTo(0,y);return;}
+  if(a==='regdel'){var dr2=devData(),rid2=b.getAttribute('data-did');dr2.reg=dr2.reg.filter(function(r){return r.id!==rid2;});devTouch();save();renderAll();scTo(0,y);return;}
   var d=devData(),k=b.getAttribute('data-dv');
-  if(a==='add'){var nm=document.getElementById('dvNew-'+k).value.trim();if(!nm)return;d[k].push({id:k+Date.now(),room:nm,owner:'',n:'',nb:'',memo:''});save();renderAll();scTo(0,y);}
+  if(a==='add'){var nm=document.getElementById('dvNew-'+k).value.trim();if(!nm)return;d[k].push({id:k+Date.now(),room:nm,owner:'',n:'',nb:'',memo:''});devTouch();save();renderAll();scTo(0,y);}
   else if(a==='bulk'){
     var tx=document.getElementById('dvBulk-'+k).value,msg=document.getElementById('dvBulkMsg-'+k),ls=tx.split(/\r?\n/).map(function(l){return l.trim();}).filter(function(l){return l;}),pairs=[];
     if(ls.some(function(l){return l.indexOf('\t')>=0;})){ls.forEach(function(l){var p=l.split('\t').map(function(z){return z.trim();}).filter(function(z){return z;});if(p.length>=2)pairs.push([p[0],p[1]]);});}
@@ -1602,10 +1604,10 @@ view.addEventListener('click',function(e){
     if(!pairs.length){if(msg)msg.textContent='직위와 이름이 짝으로 들어 있지 않습니다';return;}
     var n=0,sk=0,base=Date.now();
     pairs.forEach(function(p,i){if(d[k].some(function(x){return x.room===p[0]&&x.owner===p[1];})){sk++;return;}d[k].push({id:k+base+'_'+i,room:p[0],owner:p[1],n:'',nb:'',memo:''});n++;});
-    save();renderAll();scTo(0,y);
+    devTouch();save();renderAll();scTo(0,y);
     var m2=document.getElementById('dvBulkMsg-'+k);if(m2)m2.textContent=n+'명 추가'+(sk?' ('+sk+'명은 이미 있어 건너뜀)':'')+(ls.length%2&&ls.every(function(l){return l.indexOf('\t')<0;})?' · 줄 수가 홀수라 마지막 줄은 빠졌습니다':'');
   }
-  else if(a==='del'){var id=b.getAttribute('data-did');d[k]=d[k].filter(function(x){return x.id!==id;});save();renderAll();scTo(0,y);}
+  else if(a==='del'){var id=b.getAttribute('data-did');d[k]=d[k].filter(function(x){return x.id!==id;});devTouch();save();renderAll();scTo(0,y);}
 });
 (function(){
   var dragId=null,dragK=null;
@@ -1616,7 +1618,7 @@ view.addEventListener('click',function(e){
   view.addEventListener('dragover',function(e){if(!dragId)return;var tr=e.target.closest&&e.target.closest('tr[data-drow]');if(!tr||tr.getAttribute('data-drow')!==dragK)return;e.preventDefault();clr();if(tr.getAttribute('data-did')!==dragId)tr.classList.add('dover');});
   view.addEventListener('drop',function(e){if(!dragId)return;var tr=e.target.closest&&e.target.closest('tr[data-drow]');if(!tr||tr.getAttribute('data-drow')!==dragK)return;e.preventDefault();
     var tid=tr.getAttribute('data-did'),d=devData(),L=d[dragK],from=-1,to=-1;L.forEach(function(x,i){if(x.id===dragId)from=i;if(x.id===tid)to=i;});
-    if(from>=0&&to>=0&&from!==to){var it=L.splice(from,1)[0];L.splice(to,0,it);save();var y=scY();dragId=null;renderAll();scTo(0,y);}});
+    if(from>=0&&to>=0&&from!==to){var it=L.splice(from,1)[0];L.splice(to,0,it);devTouch();save();var y=scY();dragId=null;renderAll();scTo(0,y);}});
   view.addEventListener('dragend',function(){dragId=null;dragK=null;clr();var o=view.querySelectorAll('tr[data-drow]');for(var i=0;i<o.length;i++){o[i].classList.remove('dragging');o[i].removeAttribute('draggable');}});
 })();
 function kTag(k){var c=/태블릿/.test(k)?' tb':(/노트북/.test(k)?'':' ot');return '<span class="tag'+c+'">'+esc(k)+'</span>';}
