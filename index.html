@@ -124,7 +124,8 @@ pre.tree{background:var(--paper);border:1px solid var(--line);border-radius:10px
 @media (min-width:821px){html,body{height:100%}body{display:flex;flex-direction:column;height:100vh;overflow:hidden}header.top{position:relative;flex:none}main{flex:1;min-height:0;width:100%;grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden}nav.steps{position:static;max-height:none;height:100%;overflow:auto}article#view{min-height:0;height:100%;overflow:auto}}
 @media print{html,body{height:auto!important;overflow:visible!important;display:block!important}main,article#view{height:auto!important;overflow:visible!important;display:block!important}}
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
-.rel .relrow{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.rel .relrow .tag{flex:none;margin-top:2px}.rel ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6}.rel .btn{margin-top:6px}
+.rel .relrow{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.rel .relrow .tag{flex:none;margin-top:2px}
+.tag.hj{background:#a23fbf;color:#fff}.tag.tb{background:#3b82c4;color:#fff}.tag.ot{background:#6b7280;color:#fff}.hjbox{display:flex;align-items:center;gap:6px;flex-wrap:wrap;opacity:.95}.rel ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6}.rel .btn{margin-top:6px}
 .loc{margin:4px 0 2px 28px;padding:6px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13px;line-height:1.5}.loc b{color:var(--accent);margin-right:4px}.loc.mon{border-left-color:#c98a1b;background:rgba(201,138,27,.12)}.loc.mon b{color:#c98a1b}.loc .live{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}.loc .live li{display:flex;gap:8px;flex-wrap:wrap}.loc .live span{color:var(--muted)}.loc .live i{font-weight:400;color:var(--muted)}.loc .btn.sm{margin-left:6px;padding:2px 8px}
 .fld{margin:6px 0 2px 28px;display:grid;gap:6px}.fld b{font-size:13px;color:var(--muted)}.fld label{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px;align-items:center;font-size:13px}@media (max-width:820px){.fld label{grid-template-columns:1fr}}
 .uses{display:grid;gap:8px}.use{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper)}
@@ -833,6 +834,10 @@ function asgMap(){if(!state.fld)state.fld={};if(!state.fld.__asg)state.fld.__asg
 function asgHas(sid,role){var a=asgMap()[sid];return !!(a&&a.indexOf(role)>=0);}
 function asgToggle(sid,role){var m=asgMap(),a=m[sid]||[];var i=a.indexOf(role);if(i>=0)a.splice(i,1);else a.push(role);if(a.length)m[sid]=a;else delete m[sid];}
 function modeOK(k){if(isHead())return true;var r=window.SESS_ROLE;return k==='a_'+r||k==='loan'||k==='dev';}
+function hjHas(t){return /\s*\[행정실\]\s*$/.test(t||'');}
+function hjStrip(t){return String(t||'').replace(/\s*\[행정실\]\s*$/,'');}
+function hjTagHtml(){return '<span class="tag hj">행정실</span>';}
+function hjRender(t){return hjHas(t)?hjTagHtml()+esc(hjStrip(t)):esc(t);}
 function toolEdit(k){if(isHead())return true;return asgHas(k==='loan'?'__loan':'__dev',window.SESS_ROLE);}
 function roNote(){return '<div class="note" style="margin:6px 0">이 탭은 담당 업무로 배정되지 않아 <b>확인만</b> 할 수 있습니다.</div>';}
 function toolCnt(role){return (asgHas('__loan',role)?1:0)+(asgHas('__dev',role)?1:0);}
@@ -981,11 +986,11 @@ function group(title,list,cls,s){
     var on=!!state.checks[x.k];
     if(editMode&&!s.sitesStep){
       if(editKey===x.k){h+='<li><div class="edrow"><input type="text" class="url" data-etxt value="'+esc(x.txt)+'" style="width:100%"><input type="text" class="url" data-esm value="'+esc(x.sm||'')+'" placeholder="설명(선택)" style="width:100%;margin-top:6px"><div style="margin-top:6px"><button class="btn primary" type="button" data-esave="'+esc(x.k)+'">저장</button> <button class="btn" type="button" data-ecancel="1">취소</button></div></div></li>';return;}
-      h+='<li class="'+(x.hid?'hidn':'')+'"><div class="edit"><span style="flex:1;'+(x.hid?'text-decoration:line-through;opacity:.5':'')+'">'+(x.added?'<span class="tag">추가</span>':'')+esc(x.txt)+'</span>'+(x.hid?'<button class="btn" type="button" data-erestore="'+esc(x.k)+'">복원</button>':'<button class="btn" type="button" data-eedit="'+esc(x.k)+'">수정</button> <button class="btn" type="button" data-edel="'+esc(x.k)+'">삭제</button>')+'</div></li>';return;
+      h+='<li class="'+(x.hid?'hidn':'')+'"><div class="edit"><span style="flex:1;'+(x.hid?'text-decoration:line-through;opacity:.5':'')+'">'+(x.added?'<span class="tag">추가</span>':'')+hjRender(x.txt)+'</span>'+(x.hid?'<button class="btn" type="button" data-erestore="'+esc(x.k)+'">복원</button>':'<button class="btn" type="button" data-eedit="'+esc(x.k)+'">수정</button> <button class="btn" type="button" data-edel="'+esc(x.k)+'">삭제</button>')+'</div></li>';return;
     }
     h+='<li class="'+(on?'on':'')+'"><label><input type="checkbox" data-k="'+x.k+'"'+(on?' checked':'')+'><span class="tx"><span>'
       +(x.req?'<span class="tag req">필수</span>':'')+(x.aud?'<span class="tag aud">감사 증빙</span>':'')+(x.kind==='w'?'<span class="tag">확인</span>':'')
-      +esc(x.txt)+'</span>'+(x.sm?'<span class="sm">'+esc(x.sm)+'</span>':'')+(x.sum?'<span class="sm" data-sum="'+x.sum+'">'+esc(infoSum(x.sum))+'</span>':'')+'</span></label>'+locBlock(x.k)+fldBlock(x.k)+detBlock(x.k)+attBlock(x.k)+asgItemSel(x)+'</li>';
+      +hjRender(x.txt)+'</span>'+(x.sm?'<span class="sm">'+esc(x.sm)+'</span>':'')+(x.sum?'<span class="sm" data-sum="'+x.sum+'">'+esc(infoSum(x.sum))+'</span>':'')+'</span></label>'+locBlock(x.k)+fldBlock(x.k)+detBlock(x.k)+attBlock(x.k)+asgItemSel(x)+'</li>';
   });
   h+='</ul>';
   if(editMode&&!s.sitesStep){var kd=cls==='warn'?'w':(cls==='ev'?'e':'t');h+='<div class="addrow" data-addrow="'+kd+'"><input type="text" class="url" data-addtxt placeholder="새 항목 내용" style="flex:1;min-width:200px"> <input type="text" class="url" data-addsm placeholder="설명(선택)" style="flex:1;min-width:140px"> <button class="btn primary" type="button" data-addbtn="'+kd+'">추가</button></div>';}
@@ -1317,7 +1322,7 @@ function renderMonthly(){
   h+='<section class="blk"><h3>2. 점검 결과</h3><div class="uses">';
   m.rows.forEach(function(r){
     var v=md.res[r.id]||{},ef=effRes(ym,r),cur=ef.r,url=r.site?siteUrl(r.site):'';
-    h+='<div class="use col"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="flex:1;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="text" class="url" data-m="rcat" data-id="'+r.id+'" value="'+esc(r.cat)+'" style="flex:none;width:120px;font-size:12px" title="구분"><input type="text" class="url" data-m="rname" data-id="'+r.id+'" value="'+esc(r.name)+'" style="flex:1;min-width:180px;font-weight:700" title="점검 항목"></div><div style="display:flex;gap:6px;flex:none">'+(url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">열기</a>':'')+'<button class="btn" type="button" data-ma="delrow" data-id="'+r.id+'">삭제</button></div></div>'
+    h+='<div class="use col"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="flex:1;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="text" class="url" data-m="rcat" data-id="'+r.id+'" value="'+esc(r.cat)+'" style="flex:none;width:120px;font-size:12px" title="구분">'+(hjHas(r.name)?hjTagHtml():'')+'<input type="text" class="url" data-m="rname" data-id="'+r.id+'" value="'+esc(hjStrip(r.name))+'" style="flex:1;min-width:180px;font-weight:700" title="점검 항목"></div><div style="display:flex;gap:6px;flex:none">'+(url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">열기</a>':'')+'<button class="btn" type="button" data-ma="delrow" data-id="'+r.id+'">삭제</button></div></div>'
       +'<div class="urlrow"><select class="url" data-m="res" data-id="'+r.id+'" style="flex:none;width:130px">'+RESULTS.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+o+'</option>';}).join('')+'</select><input type="text" class="url" data-m="note" data-id="'+r.id+'" placeholder="비고(예: 3명 조치, 검출 파일 2건 암호화)" value="'+esc(v.n||'')+'"></div>'+(ef.auto?'<div class="sm2">'+(r.id==='r11'?'연중에 챙길 일에 적은 정비 날짜·내용 자동 반영: ':'정보기기 반출입 대장 자동 반영: ')+esc(ef.n)+'</div>':'')+'</div>';
   });
   h+='<div class="use col"><b>항목 추가</b><div class="urlrow"><input type="text" class="url" id="mrCat" placeholder="구분(예: 기타)" style="flex:none;width:130px"><input type="text" class="url" id="mrName" placeholder="점검 항목 이름"><button class="btn primary" type="button" data-ma="addrow">추가</button></div></div></div></section>';
@@ -1328,7 +1333,7 @@ function renderMonthly(){
     gmap[g].forEach(function(p){
       var mo=p.more||[],grpd=mo.length>0;
       var btns=(monEdit?'<button class="btn" type="button" data-ma="addmore" data-id="'+p.id+'" title="이 항목 아래에 현재 내용과 관련 문서를 한 줄 더 추가">+ 추가</button> <button class="btn" type="button" data-ma="delstaff" data-id="'+p.id+'">삭제</button>':'');
-      var roleIn='<input type="text" class="url" data-m="srole" data-id="'+p.id+'" value="'+esc(p.role||'')+'" placeholder="항목 이름"'+(monEdit?'':' disabled')+'>';
+      var roleIn=(!monEdit&&hjHas(p.role))?'<div class="url hjbox" style="font-weight:600">'+esc(hjStrip(p.role))+hjTagHtml()+'</div>':'<input type="text" class="url" data-m="srole" data-id="'+p.id+'" value="'+esc(p.role||'')+'" placeholder="항목 이름"'+(monEdit?'':' disabled')+'>';
       var mainIn='<input type="text" class="url" data-m="staff" data-id="'+p.id+'" placeholder="이름, 전화번호, 대수 등" value="'+esc(p.name||'')+'">'+(ch[p.id]?'<div class="sm2">변경됨 (전: '+esc(ch[p.id])+')</div>':'');
       var mainDoc='<input type="text" class="url" data-m="sdocs" data-id="'+p.id+'" value="'+esc(p.docs||'')+'" placeholder="관련 문서(쉼표로 구분)" style="font-size:12px"'+(monEdit?'':' disabled')+'>';
       if(!grpd){h+='<tr><td>'+roleIn+'</td><td>'+mainIn+'</td><td>'+mainDoc+'</td><td style="white-space:nowrap">'+btns+'</td></tr>';return;}
@@ -1355,7 +1360,7 @@ view.addEventListener('change',function(e){
   if(k==='mname'||k==='mdocs'){var ii=+t.getAttribute('data-i');m.staff.forEach(function(p){if(p.id===id&&p.more&&p.more[ii]){if(k==='mname')p.more[ii].name=t.value.trim();else p.more[ii].docs=t.value.trim();}});save();monPreview();return;}
   if(k==='srole'){m.staff.forEach(function(p){if(p.id===id)p.role=t.value.trim()||p.role;});save();monPreview();return;}
   if(k==='sdocs'){m.staff.forEach(function(p){if(p.id===id)p.docs=t.value.trim();});save();monPreview();return;}
-  if(k==='rname'){m.rows.forEach(function(r){if(r.id===id)r.name=t.value.trim()||r.name;});save();monPreview();return;}
+  if(k==='rname'){m.rows.forEach(function(r){if(r.id===id){var hj=hjHas(r.name);r.name=(t.value.trim()||hjStrip(r.name))+(hj?' [행정실]':'');}});save();monPreview();return;}
   if(k==='rcat'){m.rows.forEach(function(r){if(r.id===id)r.cat=t.value.trim()||r.cat;});save();monPreview();return;}
   if(k==='staff'){m.staff.forEach(function(p){if(p.id===id)p.name=t.value.trim();});save();var y=scY();renderAll();scTo(0,y);return;}
 });
@@ -1534,7 +1539,7 @@ function devRegRefresh(){
 function devTop(d){
   var pc=devSumK(d.pc,'PC'),pn=devSumK(d.pc,'노트북'),sp=devSumK(d.stu,'PC'),sn=devSumK(d.stu,'노트북'),tw=devSum(d.tabw),tb=devSum(d.tab);
   function c(l,v){return '<div class="use col" style="flex:1;min-width:120px;text-align:center"><div class="sm2">'+l+'</div><div style="font-size:22px;font-weight:800">'+v+'<span class="sm2">대</span></div></div>';}
-  return '<div style="font-weight:700;margin-bottom:6px">전체 현황 <span class="sm2">총 '+(pc+pn+tw+sp+sn+tb)+'대</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+c('업무용 PC',pc)+c('업무용 노트북',pn)+c('업무용 태블릿',tw)+c('학생용 PC',sp)+c('학생용 노트북',sn)+c('학생용 태블릿',tb)+'</div>'
+  return '<details data-dvd="sm"'+(DEVOPEN.sm!==false?' open':'')+'><summary style="cursor:pointer;padding:2px 0;font-weight:700">전체 현황 <span class="sm2">총 '+(pc+pn+tw+sp+sn+tb)+'대</span></summary><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'+c('업무용 PC',pc)+c('업무용 노트북',pn)+c('업무용 태블릿',tw)+c('학생용 PC',sp)+c('학생용 노트북',sn)+c('학생용 태블릿',tb)+'</div></details>'
    +'<details data-dvd="mx"'+(DEVOPEN.mx?' open':'')+' style="margin-top:12px"><summary style="cursor:pointer;padding:4px 0"><b>실별 현황표</b></summary><div style="text-align:right;margin:6px 0"><button class="btn" type="button" data-dv-act="cp">표 복사(한글에 붙여넣기)</button></div><div style="overflow:auto">'+devMatrixTable(d,false)+'</div></details>'
    +'<details data-dvd="md"'+(DEVOPEN.md?' open':'')+' style="margin-top:12px"><summary style="cursor:pointer;padding:4px 0"><b>태블릿 모델별 현황</b> <span class="sm2">비고에 적은 모델명 기준 · 학생용은 등록 수량과 비교</span> <span id="devwarn">'+devWarn(d)+'</span></summary><div id="devchk">'+devChk(d)+'</div><div style="overflow:auto">'+devModelTable(d,false)+'</div></details><div class="sm2" id="devCpMsg" style="margin-top:4px"></div>';
 }
@@ -1544,7 +1549,7 @@ function renderDev(){
   h+='<section class="blk" id="devtop">'+devTop(d)+'</section>';
   [['pc','업무용 PC·노트북 현황'],['tabw','업무용 태블릿 현황'],['stu','학생용 PC·노트북 현황'],['tab','학생용 태블릿 현황']].forEach(function(S){
     var k=S[0],list=d[k],two=(k==='pc'||k==='stu');
-    h+='<section class="blk"><h3>'+S[1]+' <span class="cnt" id="devsum-'+k+'">'+devSumTxt(d,k)+'</span></h3><div class="gbox"><table class="gt dvt"><tr>'+(devEdit&&hd?'<th style="width:34px"></th>':'')+'<th style="width:26%">실</th><th style="width:20%">담당자(1명)</th>'+(two?'<th style="width:84px">PC(대)</th><th style="width:84px">노트북(대)</th>':'<th style="width:90px">대수</th>')+'<th>비고(모델, 보관 장소 등)</th>'+(devEdit&&hd?'<th style="width:56px"></th>':'')+'</tr>';
+    h+='<section class="blk"><details data-dvd="'+k+'"'+(DEVOPEN[k]!==false?' open':'')+'><summary style="cursor:pointer;padding:2px 0"><h3 style="display:inline;margin:0">'+S[1]+' <span class="cnt" id="devsum-'+k+'">'+devSumTxt(d,k)+'</span></h3></summary><div class="gbox"><table class="gt dvt"><tr>'+(devEdit&&hd?'<th style="width:34px"></th>':'')+'<th style="width:26%">실</th><th style="width:20%">담당자(1명)</th>'+(two?'<th style="width:84px">PC(대)</th><th style="width:84px">노트북(대)</th>':'<th style="width:90px">대수</th>')+'<th>비고(모델, 보관 장소 등)</th>'+(devEdit&&hd?'<th style="width:56px"></th>':'')+'</tr>';
     list.forEach(function(x){
       h+='<tr data-drow="'+k+'" data-did="'+x.id+'">'+(devEdit&&hd?'<td class="dh" title="끌어서 순서 변경">☰</td>':'')+'<td>'+(devEdit&&hd?'<input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="room" value="'+esc(x.room)+'">':esc(x.room))+'</td>'
        +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="owner" value="'+esc(x.owner||'')+'" placeholder="이름"'+dis+'></td>'
@@ -1554,7 +1559,7 @@ function renderDev(){
        +(devEdit&&hd?'<td><button class="btn" type="button" data-dv-act="del" data-dv="'+k+'" data-did="'+x.id+'">삭제</button></td>':'')+'</tr>';
     });
     if(!list.length)h+='<tr><td colspan="7" class="sm2">'+(hd?'편집을 눌러 실을 추가하세요.':'정보부장이 실을 정하면 나타납니다.')+'</td></tr>';
-    h+='</table>'+(devEdit&&hd?'<div style="padding:6px 10px"><div class="urlrow"><input type="text" class="url" id="dvNew-'+k+'" placeholder="실 이름 (예: 3학년 1반, 음악실)"><button class="btn primary" type="button" data-dv-act="add" data-dv="'+k+'">+ 실 추가</button></div><details style="margin-top:8px"><summary class="sm2" style="cursor:pointer">명단 붙여 넣어 한꺼번에 추가</summary><div class="sm2" style="margin:6px 0">직위와 이름을 한 줄씩 번갈아(또는 탭으로 구분해) 붙여 넣으세요. 직위는 "실" 칸, 이름은 "담당자" 칸에 들어갑니다.</div><textarea class="url" id="dvBulk-'+k+'" rows="5" placeholder="교장&#10;박상혁&#10;교감&#10;정동영"></textarea><div class="urlrow"><button class="btn primary" type="button" data-dv-act="bulk" data-dv="'+k+'">붙여 넣은 명단 추가</button><span class="sm2" id="dvBulkMsg-'+k+'"></span></div></details></div>':'')+'</div></section>';
+    h+='</table>'+(devEdit&&hd?'<div style="padding:6px 10px"><div class="urlrow"><input type="text" class="url" id="dvNew-'+k+'" placeholder="실 이름 (예: 3학년 1반, 음악실)"><button class="btn primary" type="button" data-dv-act="add" data-dv="'+k+'">+ 실 추가</button></div><details style="margin-top:8px"><summary class="sm2" style="cursor:pointer">명단 붙여 넣어 한꺼번에 추가</summary><div class="sm2" style="margin:6px 0">직위와 이름을 한 줄씩 번갈아(또는 탭으로 구분해) 붙여 넣으세요. 직위는 "실" 칸, 이름은 "담당자" 칸에 들어갑니다.</div><textarea class="url" id="dvBulk-'+k+'" rows="5" placeholder="교장&#10;박상혁&#10;교감&#10;정동영"></textarea><div class="urlrow"><button class="btn primary" type="button" data-dv-act="bulk" data-dv="'+k+'">붙여 넣은 명단 추가</button><span class="sm2" id="dvBulkMsg-'+k+'"></span></div></details></div>':'')+'</div></details></section>';
   });
   view.innerHTML=h;
 }
@@ -1614,6 +1619,7 @@ view.addEventListener('click',function(e){
     if(from>=0&&to>=0&&from!==to){var it=L.splice(from,1)[0];L.splice(to,0,it);save();var y=scY();dragId=null;renderAll();scTo(0,y);}});
   view.addEventListener('dragend',function(){dragId=null;dragK=null;clr();var o=view.querySelectorAll('tr[data-drow]');for(var i=0;i<o.length;i++){o[i].classList.remove('dragging');o[i].removeAttribute('draggable');}});
 })();
+function kTag(k){var c=/태블릿/.test(k)?' tb':(/노트북/.test(k)?'':' ot');return '<span class="tag'+c+'">'+esc(k)+'</span>';}
 function loanRegDevs(){
   var d=devData(),L=[];
   function cnt(n){return parseInt(n,10)||0;}
@@ -1650,11 +1656,11 @@ function renderLoan(){
    +'<div class="urlrow"><input type="text" class="url" id="loWho" placeholder="반출하는 사람"><input type="datetime-local" class="url" id="loOut" value="'+nowLocal()+'" style="flex:none;width:210px"></div>'
    +'<div class="urlrow"><input type="text" class="url" id="loWhy" placeholder="용도·반출 장소(선택, 예: 현장체험학습)"><button class="btn primary" type="button" data-lo="add">반출</button></div><div class="sm2" id="loErr" style="color:#e05555;font-weight:700"></div></div></div></section>';
   function card(x){
-    return '<div class="use"><div><span class="tag">'+esc(x.kind)+'</span><b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div>'+(ed?'<div style="display:flex;gap:6px;flex:none"><button class="btn primary" type="button" data-lo="ret" data-id="'+x.id+'">반납</button><button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button></div>':'')+'</div>';
+    return '<div class="use"><div>'+kTag(x.kind)+'<b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div>'+(ed?'<div style="display:flex;gap:6px;flex:none"><button class="btn primary" type="button" data-lo="ret" data-id="'+x.id+'">반납</button><button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button></div>':'')+'</div>';
   }
-  h+='<section class="blk"><details'+(REG.length?'':' open')+'><summary><b>기기 현황에 등록된 업무용 노트북·태블릿</b> <span class="cnt">'+REG.length+'</span></summary><div class="uses" style="margin-top:6px">'+(REG.length?REG.map(function(r,i){var o=out.filter(function(x){return x.item.replace(/\s+/g,'')===r.label.replace(/\s+/g,'');}).length;return '<div class="use" data-lrow="'+esc(r.label)+'" data-lgrp="'+esc(r.grp)+'"><div>'+(ed?'<span class="lh" title="끌어서 순서 변경" style="cursor:grab;margin-right:8px;color:var(--mute);user-select:none">☰</span>':'')+'<span class="tag">'+esc(r.grp)+'</span><b>'+esc(r.label)+'</b>'+(o?' <span class="sm2" style="color:#e05555">반출 중</span>':'')+'</div>'+(ed?'<button class="btn" type="button" data-lo="pick" data-regi="'+i+'">반출 기록에 넣기</button>':'')+'</div>';}).join(''):'<div class="sm2">기기 현황에서 업무용 노트북이나 업무용 태블릿의 대수를 입력하면 여기에 나타납니다.</div>')+'</div></details></section>';
+  h+='<section class="blk"><details'+(REG.length?'':' open')+'><summary><b>기기 현황에 등록된 업무용 노트북·태블릿</b> <span class="cnt">'+REG.length+'</span></summary><div class="uses" style="margin-top:6px">'+(REG.length?REG.map(function(r,i){var o=out.filter(function(x){return x.item.replace(/\s+/g,'')===r.label.replace(/\s+/g,'');}).length;return '<div class="use" data-lrow="'+esc(r.label)+'" data-lgrp="'+esc(r.grp)+'"><div>'+(ed?'<span class="lh" title="끌어서 순서 변경" style="cursor:grab;margin-right:8px;color:var(--mute);user-select:none">☰</span>':'')+kTag(r.grp)+'<b>'+esc(r.label)+'</b>'+(o?' <span class="sm2" style="color:#e05555">반출 중</span>':'')+'</div>'+(ed?'<button class="btn" type="button" data-lo="pick" data-regi="'+i+'">반출 기록에 넣기</button>':'')+'</div>';}).join(''):'<div class="sm2">기기 현황에서 업무용 노트북이나 업무용 태블릿의 대수를 입력하면 여기에 나타납니다.</div>')+'</div></details></section>';
   h+='<section class="blk"><h3>지금 반출 중 <span class="cnt">'+out.length+'</span></h3><div class="uses">'+(out.length?out.map(card).join(''):'<div class="sm2">반출 중인 것이 없습니다.</div>')+'</div></section>';
-  h+='<section class="blk"><h3>반납 완료 <span class="cnt">'+back.length+'</span></h3><div class="uses">'+(back.length?back.map(function(x){return '<div class="use"><div><span class="tag">'+esc(x.kind)+'</span><b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출 → '+esc(fmtDT(x.inAt))+' 반납'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div>'+(ed?'<button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button>':'')+'</div>';}).join(''):'<div class="sm2">아직 없습니다.</div>')+'</div></section>';
+  h+='<section class="blk"><h3>반납 완료 <span class="cnt">'+back.length+'</span></h3><div class="uses">'+(back.length?back.map(function(x){return '<div class="use"><div>'+kTag(x.kind)+'<b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출 → '+esc(fmtDT(x.inAt))+' 반납'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div>'+(ed?'<button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button>':'')+'</div>';}).join(''):'<div class="sm2">아직 없습니다.</div>')+'</div></section>';
   h+='<section class="blk"><h3>대장 표 복사</h3><div class="urlrow"><button class="btn primary" type="button" data-lo="cp">표 복사(한글에 붙여넣기)</button></div><div class="sm2" id="loMsg" style="margin-top:6px">반출 기록을 모두 표로 복사합니다. 월간 보고서의 "노트북, USB 등 반출·입" 항목에는 해당 달 건수를 적으면 됩니다.</div></section>';
   view.innerHTML=h;
 }
