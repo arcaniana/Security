@@ -715,7 +715,7 @@ var MAN = [
    ['외부 업체에 수리·복구를 맡길 때 보안서약서를 받고 정보보안담당관 통제를 받았다','',false,true],
    ['디지털 복합기의 저장 작업을 정기적으로 삭제하고 교직원망, 학생망 공용을 막았다','',false,false],
    ['교육용 무선망은 업무망과 분리하고 사용자 인증 비밀번호를 설정했다','',false,false],
-   ['유지보수 업체가 노트북, USB를 반출·입할 때 악성코드와 자료 반출 여부를 확인하고 대장에 기록한다','노트북 반출입 탭에 반출과 반납을 적으면 월간 보고서에 자동으로 들어갑니다',false,true]
+   ['유지보수 업체가 노트북, USB를 반출·입할 때 악성코드와 자료 반출 여부를 확인하고 대장에 기록한다','정보기기 반출입 탭에 반출과 반납을 적으면 월간 보고서에 자동으로 들어갑니다',false,true]
   ],
   warn:[['Privacy-i 점검 누락, 취약 PC 미조치 사례가 많았다','2025년에 6개 학교가 지적받았습니다',6]], ev:[], evt:'감사 때 제출하는 문서', use:[['gpi','PC 점검 상태를 확인합니다.'],['privacyi','개인정보 파일 검출, 암호화를 확인합니다.']]},
 
@@ -823,7 +823,7 @@ var MODES={
 MODES.month={label:'월간 보고서',sub:'매달 기안 한 번으로 끝내는 점검 결과표 · 바뀐 것만 고치면 됩니다',monthly:true,steps:MODES.manual.steps};
 MODES.qa={label:'교육청 문의',sub:'궁금한 것을 적어 두고 답변을 기록합니다',monthly:true,qa:true,steps:MODES.manual.steps};
 MODES.dev={label:'기기 현황',sub:'실별 PC·노트북·태블릿 현황과 담당자',monthly:true,dev:true,steps:MODES.manual.steps};
-MODES.loan={label:'노트북 반출입',sub:'반출할 때 적고, 돌아오면 반납 버튼을 누릅니다',monthly:true,loan:true,steps:MODES.manual.steps};
+MODES.loan={label:'정보기기 반출입',sub:'반출할 때 적고, 돌아오면 반납 버튼을 누릅니다',monthly:true,loan:true,steps:MODES.manual.steps};
 var STEPS=MODES.manual.steps;
 /* ---------- 담당자 업무 배정 ---------- */
 var ASGR=[['s1','담당1'],['s2','담당2'],['s3','담당3']];
@@ -861,7 +861,7 @@ function asgChips(sid){
 function asgPanel(role){
   var lab=(ASGR.filter(function(r){return r[0]===role;})[0]||[0,''])[1];
   var n=MODES['a_'+role].steps.length+toolCnt(role),h='<details class="asgp"'+(n?'':' open')+'><summary><b>'+esc(lab)+'에게 줄 업무 고르기</b> <span class="sm2">('+n+'개 배정됨, 체크하면 담당자 화면에 나타납니다)</span></summary><div class="asgl">';
-  h+='<div class="sm2" style="margin:2px 0;font-weight:700">도구</div><label class="asgi"><input type="checkbox" data-asgc="__loan" data-asgr="'+role+'"'+(asgHas('__loan',role)?' checked':'')+'> 노트북 반출입 (배정하면 기록·수정 가능, 아니면 확인만)</label><label class="asgi"><input type="checkbox" data-asgc="__dev" data-asgr="'+role+'"'+(asgHas('__dev',role)?' checked':'')+'> 기기 현황 (배정하면 입력·수정 가능, 아니면 확인만)</label>';
+  h+='<div class="sm2" style="margin:2px 0;font-weight:700">도구</div><label class="asgi"><input type="checkbox" data-asgc="__loan" data-asgr="'+role+'"'+(asgHas('__loan',role)?' checked':'')+'> 정보기기 반출입 (배정하면 기록·수정 가능, 아니면 확인만)</label><label class="asgi"><input type="checkbox" data-asgc="__dev" data-asgr="'+role+'"'+(asgHas('__dev',role)?' checked':'')+'> 기기 현황 (배정하면 입력·수정 가능, 아니면 확인만)</label>';
   var last='';
   MODES.manual.steps.forEach(function(x){if(x.part!==last){h+='<div class="sm2" style="margin:8px 0 2px;font-weight:700">'+esc(x.part)+'</div>';last=x.part;}
     h+='<label class="asgi"><input type="checkbox" data-asgc="'+x.id+'" data-asgr="'+role+'"'+(asgHas(x.id,role)?' checked':'')+'> '+esc(x.title)+'</label>';});
@@ -946,7 +946,7 @@ var MONLOC={
 'm7.t5':'현행화 항목 > 홈페이지: 통합메신저 관리자, 기관인증서(GPKI) 관리자',
 'm2.t5':'현행화 항목 > 정보보안: 업무 시스템별 담당자',
 'm2.t7':'현행화 항목 > 담당자가 바뀐 시스템 권한 전체',
-'m5.t7':'점검 결과 > 노트북, USB 등 반출·입(노트북 반출입 탭 내용이 자동 반영)',"m1.t1": "현행화 항목 > 정보보안: 정보보안담당관, 부서별 관리자, 상시출입인가자, 시스템·장비별 관리책임자", "m1.t6": "현행화 항목 > 개인정보 보호: 책임자, 담당자, 시행일과 개정 이력", "m1.t7": "현행화 항목 > 개인정보 보호: 개인정보 처리 위탁 업체, 고충처리·열람청구 부서, 시행일", "m2.t0": "현행화 항목 > 정보보안: 정보보안담당관", "m2.t1": "현행화 항목 > 개인정보 보호: 개인정보 보호책임자 성명과 연락처", "m2.t2": "현행화 항목 > 정보보안: 시스템·장비별 관리책임자", "m2.t3": "현행화 항목 > 정보보안: 상시출입인가자(통제구역)", "m2.t4": "현행화 항목 > 홈페이지: 홈페이지 관리자, 홈페이지 게시판 관리자", "m4.t0": "점검 결과 > 내PC지키미 개인별 PC 보안 점검", "m4.t1": "점검 결과 > 내PC지키미 개인별 PC 보안 점검(조치 내용은 비고에)", "m4.t2": "월간 보고서 기안 자체가 진단 결과 보고입니다(매달 첫째 주에 지난달 것을 한 번에)", "m4.t3": "점검 결과 > 개인정보처리시스템(홈페이지 등) 접속기록 점검", "m4.t4": "점검 결과 > 게시판별 비공개 자료 노출 여부", "m4.t6": "월간 보고서 기안(매달 첫째 주, 지난달 진단 결과를 한 번에 결재)", "m5.t1": "점검 결과 > Privacy-i 점검, 검출 항목 암호화 등 안전조치", "m5.t3": "점검 결과 > 정보시스템, 저장매체 불용·폐기 처리", "m5.t4": "점검 결과 > 정보시스템, 저장매체 불용·폐기 처리(비고에 업체와 조치)", "m6.t0": "점검 결과 > 통제구역(서버실) 출입 기록", "m6.t1": "점검 결과 > 통제구역(서버실) 출입 기록 / 현행화 항목 > 정보보안: 상시출입인가자", "m6.t2": "현행화 항목 > 정보보안: 시스템·장비별 관리책임자", "m6.t3": "현행화 항목 > 정보보안: 네트워크 구성도·IP 현황 보관 위치", "m6.t4": "현행화 항목 > 정보보안: 시스템 접근 로그 보관 위치와 보관 기간", "m6.t5": "현행화 항목 > 정보보안: 네트워크·시스템 유지보수 업체와 담당자 연락처", "m7.t0": "현행화 항목 > 홈페이지: 홈페이지 관리자", "m7.t1": "현행화 항목 > 홈페이지: 홈페이지 게시판 관리자", "m7.t2": "점검 결과 > 게시판별 비공개 자료 노출 여부", "m7.t3": "점검 결과 > 불법 폰트 사용 여부(홈페이지 점검과 같이)", "m8.t4": "점검 결과 > 위탁업체 개인정보 처리 점검 (보안서약서, 교육 확인서, 동의서 등)", "m8.t5": "현행화 항목 > 개인정보 보호: 개인정보 처리 위탁 업체", "m10.t0": "현행화 항목 > CCTV: 설치 대수, 설치 위치와 촬영범위", "m10.t1": "현행화 항목 > CCTV: 관리책임자, 접근권한자, 시설 책임자와 연락처", "m11.t0": "현행화 항목 전체(담당자 이름이 바뀌었는지 같이 확인)", "m12.t0": "점검 결과 > 보안사고, 침해 발생", "m12.t5": "점검 결과 > 보안사고, 침해 발생(조치 내용은 비고에)"};
+'m5.t7':'점검 결과 > 노트북, USB 등 반출·입(정보기기 반출입 탭 내용이 자동 반영)',"m1.t1": "현행화 항목 > 정보보안: 정보보안담당관, 부서별 관리자, 상시출입인가자, 시스템·장비별 관리책임자", "m1.t6": "현행화 항목 > 개인정보 보호: 책임자, 담당자, 시행일과 개정 이력", "m1.t7": "현행화 항목 > 개인정보 보호: 개인정보 처리 위탁 업체, 고충처리·열람청구 부서, 시행일", "m2.t0": "현행화 항목 > 정보보안: 정보보안담당관", "m2.t1": "현행화 항목 > 개인정보 보호: 개인정보 보호책임자 성명과 연락처", "m2.t2": "현행화 항목 > 정보보안: 시스템·장비별 관리책임자", "m2.t3": "현행화 항목 > 정보보안: 상시출입인가자(통제구역)", "m2.t4": "현행화 항목 > 홈페이지: 홈페이지 관리자, 홈페이지 게시판 관리자", "m4.t0": "점검 결과 > 내PC지키미 개인별 PC 보안 점검", "m4.t1": "점검 결과 > 내PC지키미 개인별 PC 보안 점검(조치 내용은 비고에)", "m4.t2": "월간 보고서 기안 자체가 진단 결과 보고입니다(매달 첫째 주에 지난달 것을 한 번에)", "m4.t3": "점검 결과 > 개인정보처리시스템(홈페이지 등) 접속기록 점검", "m4.t4": "점검 결과 > 게시판별 비공개 자료 노출 여부", "m4.t6": "월간 보고서 기안(매달 첫째 주, 지난달 진단 결과를 한 번에 결재)", "m5.t1": "점검 결과 > Privacy-i 점검, 검출 항목 암호화 등 안전조치", "m5.t3": "점검 결과 > 정보시스템, 저장매체 불용·폐기 처리", "m5.t4": "점검 결과 > 정보시스템, 저장매체 불용·폐기 처리(비고에 업체와 조치)", "m6.t0": "점검 결과 > 통제구역(서버실) 출입 기록", "m6.t1": "점검 결과 > 통제구역(서버실) 출입 기록 / 현행화 항목 > 정보보안: 상시출입인가자", "m6.t2": "현행화 항목 > 정보보안: 시스템·장비별 관리책임자", "m6.t3": "현행화 항목 > 정보보안: 네트워크 구성도·IP 현황 보관 위치", "m6.t4": "현행화 항목 > 정보보안: 시스템 접근 로그 보관 위치와 보관 기간", "m6.t5": "현행화 항목 > 정보보안: 네트워크·시스템 유지보수 업체와 담당자 연락처", "m7.t0": "현행화 항목 > 홈페이지: 홈페이지 관리자", "m7.t1": "현행화 항목 > 홈페이지: 홈페이지 게시판 관리자", "m7.t2": "점검 결과 > 게시판별 비공개 자료 노출 여부", "m7.t3": "점검 결과 > 불법 폰트 사용 여부(홈페이지 점검과 같이)", "m8.t4": "점검 결과 > 위탁업체 개인정보 처리 점검 (보안서약서, 교육 확인서, 동의서 등)", "m8.t5": "현행화 항목 > 개인정보 보호: 개인정보 처리 위탁 업체", "m10.t0": "현행화 항목 > CCTV: 설치 대수, 설치 위치와 촬영범위", "m10.t1": "현행화 항목 > CCTV: 관리책임자, 접근권한자, 시설 책임자와 연락처", "m11.t0": "현행화 항목 전체(담당자 이름이 바뀌었는지 같이 확인)", "m12.t0": "점검 결과 > 보안사고, 침해 발생", "m12.t5": "점검 결과 > 보안사고, 침해 발생(조치 내용은 비고에)"};
 var MONREF={"m1.t1": {"s": ["정보보안담당관", "부서별 정보보안 관리자(교무)", "부서별 정보보안 관리자(행정)", "상시출입인가자(통제구역)", "시스템·장비별 관리책임자"]}, "m1.t6": {"s": ["개인정보 보호책임자 성명과 연락처", "개인정보 보호담당자와 담당부서 연락처", "개인정보 처리방침·개인정보 내부 관리계획 시행일과 개정 이력"]}, "m1.t7": {"s": ["개인정보 처리 위탁 업체", "고충처리·열람청구 부서와 전화", "개인정보 보호책임자 성명과 연락처"]}, "m2.t0": {"s": ["정보보안담당관"]}, "m2.t1": {"s": ["개인정보 보호책임자 성명과 연락처"]}, "m2.t2": {"s": ["시스템·장비별 관리책임자"]}, "m2.t3": {"s": ["상시출입인가자(통제구역)"]}, "m2.t4": {"s": ["홈페이지 관리자", "홈페이지 게시판 관리자"]}, "m4.t0": {"r": ["r1"]}, "m4.t1": {"r": ["r1"]}, "m4.t3": {"r": ["r5"]}, "m4.t4": {"r": ["r3"]}, "m5.t1": {"r": ["r2"]}, "m5.t3": {"r": ["r8"]}, "m5.t4": {"r": ["r8"]}, "m5.t7": {"r": ["r7"]}, "m6.t0": {"r": ["r6"]}, "m6.t1": {"s": ["상시출입인가자(통제구역)"], "r": ["r6"]}, "m6.t2": {"s": ["시스템·장비별 관리책임자"]}, "m6.t3": {"s": ["네트워크 구성도·IP 현황 보관 위치"]}, "m6.t4": {"s": ["시스템 접근 로그 보관 위치와 보관 기간(1년 이상)"]}, "m6.t5": {"s": ["네트워크·시스템 유지보수 업체와 담당자 연락처"]}, "m7.t0": {"s": ["홈페이지 관리자"]}, "m7.t1": {"s": ["홈페이지 게시판 관리자"]}, "m7.t2": {"r": ["r3"]}, "m7.t3": {"r": ["r4"]}, "m8.t4": {"r": ["r9"]}, "m8.t5": {"s": ["개인정보 처리 위탁 업체"]}, "m10.t0": {"s": ["CCTV 설치 대수", "CCTV 설치 위치와 촬영범위"]}, "m10.t1": {"s": ["개인영상정보 관리책임자", "CCTV 접근권한자(교감, 안전담당, 정보담당)", "CCTV 시설 책임자와 연락처", "CCTV 촬영시간, 보관기간, 보관장소"]}, "m10.t3": {"s": ["개인영상정보 관리책임자"]}, "m11.t0": {"s": ["정보보안담당관", "개인정보 보호책임자 성명과 연락처", "개인정보 보호담당자와 담당부서 연락처"]}, "m12.t0": {"r": ["r10"]}, "m12.t5": {"r": ["r10"]}};
 var MONREF2={'m7.t4':{s:['홈페이지 관리용 단말기(지정 PC와 IP)']},'m7.t5':{s:['통합메신저 관리자','기관인증서(GPKI) 관리자']},'m2.t5':{s:['업무 시스템별 담당자(내PC지키미, Privacy-i, 종합지원시스템, 업무관리시스템)']},'m2.t7':{s:['홈페이지 관리자','홈페이지 게시판 관리자','업무 시스템별 담당자(내PC지키미, Privacy-i, 종합지원시스템, 업무관리시스템)']}};
 for(var _k in MONREF2)MONREF[_k]=MONREF2[_k];
@@ -1317,7 +1317,7 @@ function renderMonthly(){
   m.rows.forEach(function(r){
     var v=md.res[r.id]||{},ef=effRes(ym,r),cur=ef.r,url=r.site?siteUrl(r.site):'';
     h+='<div class="use col"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="flex:1;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="text" class="url" data-m="rcat" data-id="'+r.id+'" value="'+esc(r.cat)+'" style="flex:none;width:120px;font-size:12px" title="구분"><input type="text" class="url" data-m="rname" data-id="'+r.id+'" value="'+esc(r.name)+'" style="flex:1;min-width:180px;font-weight:700" title="점검 항목"></div><div style="display:flex;gap:6px;flex:none">'+(url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">열기</a>':'')+'<button class="btn" type="button" data-ma="delrow" data-id="'+r.id+'">삭제</button></div></div>'
-      +'<div class="urlrow"><select class="url" data-m="res" data-id="'+r.id+'" style="flex:none;width:130px">'+RESULTS.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+o+'</option>';}).join('')+'</select><input type="text" class="url" data-m="note" data-id="'+r.id+'" placeholder="비고(예: 3명 조치, 검출 파일 2건 암호화)" value="'+esc(v.n||'')+'"></div>'+(ef.auto?'<div class="sm2">'+(r.id==='r11'?'연중에 챙길 일에 적은 정비 날짜·내용 자동 반영: ':'노트북 반출입 대장 자동 반영: ')+esc(ef.n)+'</div>':'')+'</div>';
+      +'<div class="urlrow"><select class="url" data-m="res" data-id="'+r.id+'" style="flex:none;width:130px">'+RESULTS.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+o+'</option>';}).join('')+'</select><input type="text" class="url" data-m="note" data-id="'+r.id+'" placeholder="비고(예: 3명 조치, 검출 파일 2건 암호화)" value="'+esc(v.n||'')+'"></div>'+(ef.auto?'<div class="sm2">'+(r.id==='r11'?'연중에 챙길 일에 적은 정비 날짜·내용 자동 반영: ':'정보기기 반출입 대장 자동 반영: ')+esc(ef.n)+'</div>':'')+'</div>';
   });
   h+='<div class="use col"><b>항목 추가</b><div class="urlrow"><input type="text" class="url" id="mrCat" placeholder="구분(예: 기타)" style="flex:none;width:130px"><input type="text" class="url" id="mrName" placeholder="점검 항목 이름"><button class="btn primary" type="button" data-ma="addrow">추가</button></div></div></div></section>';
   h+='<section class="blk"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">3. 현행화 항목 <span class="cnt">변경이 있으면 표에 자동 표시</span></h3><button class="btn'+(monEdit?' primary':'')+'" type="button" data-ma="toggleedit">'+(monEdit?'편집 완료':'편집')+'</button></div><div class="sm2" style="margin-bottom:8px">6개 문서에 들어 있는 담당자, 연락처, CCTV 정보입니다. 바뀐 것만 "현재 내용"을 고치면 됩니다. 바뀐 항목의 관련 문서도 같이 고쳐야 합니다.</div>';
@@ -1608,26 +1608,42 @@ view.addEventListener('click',function(e){
     if(from>=0&&to>=0&&from!==to){var it=L.splice(from,1)[0];L.splice(to,0,it);save();var y=scY();dragId=null;renderAll();scTo(0,y);}});
   view.addEventListener('dragend',function(){dragId=null;dragK=null;clr();var o=view.querySelectorAll('tr[data-drow]');for(var i=0;i<o.length;i++){o[i].classList.remove('dragging');o[i].removeAttribute('draggable');}});
 })();
+function loanRegDevs(){
+  var d=devData(),L=[];
+  function cnt(n){return parseInt(n,10)||0;}
+  (d.pc||[]).forEach(function(x){var n=cnt(x.nb);if(n>0)L.push({kind:'노트북',grp:'업무용 노트북',label:(x.room||'')+(x.owner?' '+x.owner:'')+' 노트북'+(n>1?' ('+n+'대 중, 번호 추가)':'')});});
+  (d.tabw||[]).forEach(function(x){var n=cnt(x.n);if(n>0)L.push({kind:'태블릿',grp:'업무용 태블릿',label:(x.room||'')+(x.owner?' '+x.owner:'')+' 태블릿'+(x.memo?' ('+x.memo+')':'')+(n>1?' ('+n+'대 중, 번호 추가)':'')});});
+  (d.tab||[]).forEach(function(x){var n=cnt(x.n);if(n>0)L.push({kind:'태블릿',grp:'학생용 태블릿',label:(x.room||'')+' 학생용 태블릿'+(x.memo?' ('+x.memo+')':'')+(n>1?' ('+n+'대 중, 번호 추가)':'')});});
+  return L;
+}
 function renderLoan(){
-  var ed=toolEdit('loan'),L=loanList(),out=L.filter(function(x){return !x.inAt;}),back=L.filter(function(x){return x.inAt;});
+  var REG=loanRegDevs(),ed=toolEdit('loan'),L=loanList(),out=L.filter(function(x){return !x.inAt;}),back=L.filter(function(x){return x.inAt;});
   var h='<div class="eyebrow">반출입 대장</div><h2>노트북, USB 등 반출·반납 기록</h2><p class="lead">반출할 때 누가, 언제, 무엇을 가져가는지 적고, 돌아오면 "반납" 버튼을 누릅니다. 반납 시각은 자동으로 기록됩니다.</p>';
   if(!ed)h+=roNote();
   if(ed)h+='<section class="blk"><h3>반출 기록하기</h3><div class="uses"><div class="use col">'
    +'<div class="urlrow"><select class="url" id="loKind" style="flex:none;width:120px"><option>노트북</option><option>USB</option><option>외장하드</option><option>태블릿</option><option>기타</option></select><input type="text" class="url" id="loItem" placeholder="품명·자산번호(예: 교무실 노트북 123번)"></div>'
+   +'<div class="urlrow"><select class="url" id="loReg"><option value="">기기 현황에 등록된 노트북·태블릿에서 고르기</option>'+['업무용 노트북','업무용 태블릿','학생용 태블릿'].map(function(g){var it=REG.map(function(r,i){return r.grp===g?'<option value="'+i+'">'+esc(r.label)+'</option>':'';}).join('');return it?'<optgroup label="'+g+'">'+it+'</optgroup>':'';}).join('')+'</select></div>'
    +'<div class="urlrow"><input type="text" class="url" id="loWho" placeholder="반출하는 사람"><input type="datetime-local" class="url" id="loOut" value="'+nowLocal()+'" style="flex:none;width:210px"></div>'
    +'<div class="urlrow"><input type="text" class="url" id="loWhy" placeholder="용도·반출 장소(선택, 예: 현장체험학습)"><button class="btn primary" type="button" data-lo="add">반출</button></div></div></div></section>';
   function card(x){
     return '<div class="use"><div><span class="tag">'+esc(x.kind)+'</span><b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div>'+(ed?'<div style="display:flex;gap:6px;flex:none"><button class="btn primary" type="button" data-lo="ret" data-id="'+x.id+'">반납</button><button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button></div>':'')+'</div>';
   }
+  h+='<section class="blk"><details'+(REG.length?'':' open')+'><summary><b>기기 현황에 등록된 노트북·태블릿</b> <span class="cnt">'+REG.length+'</span></summary><div class="uses" style="margin-top:6px">'+(REG.length?REG.map(function(r,i){var o=out.filter(function(x){return x.item.indexOf(r.label.replace(/ \(\d+대 중, 번호 추가\)$/,''))===0;}).length;return '<div class="use"><div><span class="tag">'+esc(r.grp)+'</span><b>'+esc(r.label)+'</b>'+(o?' <span class="sm2" style="color:#e05555">반출 중 '+o+'건</span>':'')+'</div>'+(ed?'<button class="btn" type="button" data-lo="pick" data-regi="'+i+'">반출 기록에 넣기</button>':'')+'</div>';}).join(''):'<div class="sm2">기기 현황에서 업무용 노트북이나 태블릿의 대수를 입력하면 여기에 나타납니다.</div>')+'</div></details></section>';
   h+='<section class="blk"><h3>지금 반출 중 <span class="cnt">'+out.length+'</span></h3><div class="uses">'+(out.length?out.map(card).join(''):'<div class="sm2">반출 중인 것이 없습니다.</div>')+'</div></section>';
   h+='<section class="blk"><h3>반납 완료 <span class="cnt">'+back.length+'</span></h3><div class="uses">'+(back.length?back.map(function(x){return '<div class="use"><div><span class="tag">'+esc(x.kind)+'</span><b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출 → '+esc(fmtDT(x.inAt))+' 반납'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div>'+(ed?'<button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button>':'')+'</div>';}).join(''):'<div class="sm2">아직 없습니다.</div>')+'</div></section>';
   h+='<section class="blk"><h3>대장 표 복사</h3><div class="urlrow"><button class="btn primary" type="button" data-lo="cp">표 복사(한글에 붙여넣기)</button></div><div class="sm2" id="loMsg" style="margin-top:6px">반출 기록을 모두 표로 복사합니다. 월간 보고서의 "노트북, USB 등 반출·입" 항목에는 해당 달 건수를 적으면 됩니다.</div></section>';
   view.innerHTML=h;
 }
+view.addEventListener('change',function(e){
+  var t=e.target;if(!t||t.id!=='loReg')return;if(!toolEdit('loan'))return;
+  var rg=loanRegDevs()[+t.value];if(!rg)return;
+  var kk=document.getElementById('loKind'),ii=document.getElementById('loItem');if(kk)kk.value=rg.kind;if(ii){ii.value=rg.label.replace(/ \(\d+대 중, 번호 추가\)$/,'');ii.focus();}
+});
 view.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-lo]');if(!b)return;
   var a=b.getAttribute('data-lo'),id=b.getAttribute('data-id'),y=scY();
   if(a!=='cp'&&!toolEdit('loan'))return;
+  if(a==='pick'){var rg=loanRegDevs()[+b.getAttribute('data-regi')];if(!rg)return;var kk=document.getElementById('loKind'),ii=document.getElementById('loItem');if(kk)kk.value=rg.kind;if(ii){ii.value=rg.label.replace(/ \(\d+대 중, 번호 추가\)$/,'');ii.focus();}return;}
   if(a==='add'){
     var item=document.getElementById('loItem').value.trim(),who=document.getElementById('loWho').value.trim();
     if(!item||!who){var m0=document.getElementById('loMsg');if(m0)m0.textContent='품명과 반출하는 사람을 적어 주세요.';return;}
