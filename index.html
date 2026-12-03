@@ -140,7 +140,7 @@ select.url{padding:6px 8px}
 .asgit{margin:4px 0 0 26px;font-size:12px}.asgit select{font-size:12px;padding:2px 4px}.asgrow{margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--accent-soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.asgp{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}.asgp summary{cursor:pointer}.asgl{margin-top:6px;columns:2;column-gap:20px}.asgi{display:block;padding:3px 0;font-size:14px;break-inside:avoid}@media(max-width:700px){.asgl{columns:1}}
 .gbox{margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.gtitle{background:var(--accent-soft);color:var(--accent);font-weight:700;padding:6px 12px}
 div.use.dover{border-top:3px solid var(--accent)}table.gt.dvt td.dh{cursor:grab;text-align:center;color:var(--mute);user-select:none;font-size:16px}table.gt.dvt tr.dragging{opacity:.4}table.gt.dvt tr.dover td{border-top:3px solid var(--accent)}table.gt td,table.gt th{vertical-align:middle!important}table.gt input,table.gt select,table.gt .btn{margin:0;box-sizing:border-box}table.gt .btn,.urlrow .btn,.use .btn,.asgrow .btn{margin-top:0}.urlrow{align-items:center}table.gt tr.sub td,table.gt tr.hd td{vertical-align:middle}
-table.gt tr.hd td{background:var(--paper);border-top:2px solid var(--line);padding:8px 10px}table.gt tr.hd input{font-size:15px;font-weight:800}table.gt tr.sub td:first-child{text-align:right;color:var(--mute);font-size:12px;padding-right:8px}
+table.gt tr.hd td{background:var(--paper);border-top:2px solid var(--line);padding:8px 10px}table.gt tr.hd input{font-size:15px;font-weight:800}table.gt td.big{background:var(--paper);border-right:2px solid var(--line)}
 table.gt{width:100%;border-collapse:collapse;font-size:14px}table.gt th{text-align:left;background:var(--paper);padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}table.gt td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}table.gt input{width:100%}
 @media print{@page{size:A4;margin:15mm}body.pm :not(.keep):not(#monPrev *){display:none!important}body.pm .keep{display:block!important;height:auto!important;overflow:visible!important;position:static!important;padding:0!important;margin:0!important;border:0!important;width:auto!important;max-width:none!important}#monPrev{position:static!important;width:100%;border:0!important;padding:0!important;background:#fff}#monPrev tr{page-break-inside:avoid}#monPrev thead{display:table-header-group}}
 
@@ -846,9 +846,18 @@ function asgRefresh(){ASGR.forEach(function(r){MODES['a_'+r[0]].steps=MODES.manu
 /* 2025 지적 표시 제거 */
 ALL.concat(MAN).forEach(function(s){if(s.warn)s.warn=s.warn.filter(function(t){return !(t[2]||/지적받|2025/.test(t[0]+' '+(t[1]||'')));});});
 /* 행정실 업무 기본 배정(처음 한 번만, 이후 정보부장이 수정) */
+var HJKEYS=['m10','plan.t4','m4.t5','m5.t2','m6.t0','m6.t1','m8.t4','m11.t1'];
+function hjRole(){var v=state.fld&&state.fld.__hjRole;return v===undefined?'s1':v;}
+function hjSet(nr){
+  var m=asgMap(),old=hjRole();
+  HJKEYS.forEach(function(k){var a=m[k]||[];var mine=!a.length||(a.length===1&&a[0]===old);
+    if(!mine)return;if(nr)m[k]=[nr];else delete m[k];});
+  state.fld.__hjRole=nr;state.fld.__asgSeed=1;
+}
 function asgSeed(){
   if(!isHead())return;var m=asgMap();if(state.fld.__asgSeed)return;state.fld.__asgSeed=1;
-  ['m10','plan.t4','m4.t5','m5.t2','m6.t0','m6.t1','m8.t4','m11.t1'].forEach(function(k){if(!m[k])m[k]=['s1'];});
+  HJKEYS.forEach(function(k){if(!m[k])m[k]=['s1'];});
+  state.fld.__hjRole='s1';
   save();
 }
 function asgItemSel(x){
@@ -866,12 +875,14 @@ function asgChips(sid){
 }
 function asgPanel(role){
   var lab=(ASGR.filter(function(r){return r[0]===role;})[0]||[0,''])[1];
-  var n=MODES['a_'+role].steps.length+toolCnt(role),h='<details class="asgp"'+(n?'':' open')+'><summary><b>'+esc(lab)+'에게 줄 업무 고르기</b> <span class="sm2">('+n+'개 배정됨, 체크하면 담당자 화면에 나타납니다)</span></summary><div class="asgl">';
+  var hr=hjRole(),hm=asgMap(),hn=HJKEYS.filter(function(k){return asgHas(k,hr);}).length;
+  var hjSel='<div class="asgrow" style="margin-bottom:6px"><b>행정실 업무 담당</b> <select data-hjrole="1"><option value="">지정 안 함</option>'+ASGR.map(function(r){return '<option value="'+r[0]+'"'+(hr===r[0]?' selected':'')+'>'+r[1]+'</option>';}).join('')+'</select> <span class="sm2">고르면 행정실 업무 '+HJKEYS.length+'개가 그 담당자에게 한꺼번에 배정됩니다'+(hr?' (지금 '+hn+'개). ':'. ')+'이미 직접 바꾼 업무는 건드리지 않고, 이후 아래 체크나 업무별 "담당"에서 더하거나 뺄 수 있습니다.</span></div>';
+  var n=MODES['a_'+role].steps.length+toolCnt(role),h='<div>'+hjSel+'<details class="asgp"'+(n?'':' open')+'><summary><b>'+esc(lab)+'에게 줄 업무 고르기</b> <span class="sm2">('+n+'개 배정됨, 체크하면 담당자 화면에 나타납니다)</span></summary><div class="asgl">';
   h+='<div class="sm2" style="margin:2px 0;font-weight:700">도구</div><label class="asgi"><input type="checkbox" data-asgc="__loan" data-asgr="'+role+'"'+(asgHas('__loan',role)?' checked':'')+'> 정보기기 반출입 (배정하면 기록·수정 가능, 아니면 확인만)</label><label class="asgi"><input type="checkbox" data-asgc="__dev" data-asgr="'+role+'"'+(asgHas('__dev',role)?' checked':'')+'> 기기 현황 (배정하면 입력·수정 가능, 아니면 확인만)</label>';
   var last='';
   MODES.manual.steps.forEach(function(x){if(x.part!==last){h+='<div class="sm2" style="margin:8px 0 2px;font-weight:700">'+esc(x.part)+'</div>';last=x.part;}
     h+='<label class="asgi"><input type="checkbox" data-asgc="'+x.id+'" data-asgr="'+role+'"'+(asgHas(x.id,role)?' checked':'')+'> '+esc(x.title)+'</label>';});
-  return h+'</div></details>';
+  return h+'</div></details></div>';
 }
 /* ---------- 상태 ---------- */
 var DEVKEY='suip_dev_v1';
@@ -1101,6 +1112,7 @@ view.addEventListener('click',function(e){var b=e.target.closest&&e.target.close
 document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('button.tab');if(b)setMode(b.getAttribute('data-mode'));});
 view.addEventListener('change',function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-asgc');if(!c||!isHead())return;asgToggle(c,e.target.getAttribute('data-asgr'));save();var y=scY();renderAll();scTo(0,y);});
 view.addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-asgi');if(!k||!isHead())return;var m=asgMap();if(e.target.value)m[k]=[e.target.value];else delete m[k];save();var y=scY();renderAll();scTo(0,y);});
+view.addEventListener('change',function(e){if(!e.target.getAttribute||!e.target.getAttribute('data-hjrole')||!isHead())return;hjSet(e.target.value);save();var y=scY();renderAll();scTo(0,y);});
 view.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-asgt]');if(!b||!isHead())return;asgToggle(b.getAttribute('data-asgt'),b.getAttribute('data-asgr'));save();var y=scY();renderAll();scTo(0,y);});
 function go(i){
   if(i<0||i>=STEPS.length)return;
@@ -1296,9 +1308,9 @@ function monReport(ym,asHtml){
   grpList(st).forEach(function(g){if(!grp[g])return;
     h+='<tr style="page-break-inside:avoid;page-break-after:avoid"><td colspan="4" style="'+tg+'">'+esc(g)+'</td></tr>';
     grp[g].forEach(function(p){var c=ch[p.id],mo=p.more||[];
-      if(mo.length){h+='<tr style="page-break-inside:avoid;page-break-after:avoid"><td colspan="4" style="'+td+'font-weight:700;background:#f3f3f3;">'+esc(p.role)+'</td></tr>';
-        var all=[{name:p.name||'(미입력)',docs:p.docs||'',main:1}].concat(mo);
-        all.forEach(function(x,k){h+='<tr style="page-break-inside:avoid"><td style="'+td+'color:#666;text-align:right;">'+(k+1)+'</td><td style="'+td+'">'+esc(x.name||'')+'</td><td style="'+td+'font-size:8.5pt;">'+esc(x.docs||'')+'</td><td style="'+tc+(x.main&&c?'font-weight:700;':'')+'">'+(x.main?(c?'변경':'없음'):'')+'</td></tr>';});
+      if(mo.length){
+        var all=[{name:p.name||'(미입력)',docs:p.docs||'',main:1}].concat(mo),N=all.length;
+        all.forEach(function(x,k){h+='<tr style="page-break-inside:avoid">'+(k===0?'<td rowspan="'+N+'" style="'+td+'font-weight:700;background:#f3f3f3;vertical-align:middle;">'+esc(p.role)+'</td>':'')+'<td style="'+td+'">'+esc(x.name||'')+'</td><td style="'+td+'font-size:8.5pt;">'+esc(x.docs||'')+'</td>'+(k===0?'<td rowspan="'+N+'" style="'+tc+'vertical-align:middle;'+(c?'font-weight:700;':'')+'">'+(c?'변경':'없음')+'</td>':'')+'</tr>';});
         if(c)h+='<tr style="page-break-inside:avoid"><td colspan="4" style="'+td+'font-size:8.5pt;color:#444;">변경 전: '+esc(c)+'</td></tr>';
         return;}
       h+='<tr style="page-break-inside:avoid"><td style="'+td+'">'+esc(p.role)+'</td><td style="'+td+'">'+esc(p.name||'(미입력)')+'</td><td style="'+td+'font-size:8.5pt;">'+esc(p.docs||'')+'</td><td style="'+tc+(c?'font-weight:700;':'')+'">'+(c?'변경':'없음')+'</td></tr>';
@@ -1337,9 +1349,9 @@ function renderMonthly(){
       var mainIn='<input type="text" class="url" data-m="staff" data-id="'+p.id+'" placeholder="이름, 전화번호, 대수 등" value="'+esc(p.name||'')+'">'+(ch[p.id]?'<div class="sm2">변경됨 (전: '+esc(ch[p.id])+')</div>':'');
       var mainDoc='<input type="text" class="url" data-m="sdocs" data-id="'+p.id+'" value="'+esc(p.docs||'')+'" placeholder="관련 문서(쉼표로 구분)" style="font-size:12px"'+(monEdit?'':' disabled')+'>';
       if(!grpd){h+='<tr><td>'+roleIn+'</td><td>'+mainIn+'</td><td>'+mainDoc+'</td><td style="white-space:nowrap">'+btns+'</td></tr>';return;}
-      h+='<tr class="hd"><td colspan="3">'+roleIn+'</td><td style="white-space:nowrap">'+btns+'</td></tr>';
-      h+='<tr class="sub"><td>1</td><td>'+mainIn+'</td><td>'+mainDoc+'</td><td></td></tr>';
-      mo.forEach(function(x,i){h+='<tr class="sub"><td>'+(i+2)+'</td><td><input type="text" class="url" data-m="mname" data-id="'+p.id+'" data-i="'+i+'" value="'+esc(x.name||'')+'" placeholder="현재 내용"></td><td><input type="text" class="url" data-m="mdocs" data-id="'+p.id+'" data-i="'+i+'" value="'+esc(x.docs||'')+'" placeholder="관련 문서" style="font-size:12px"></td><td>'+(monEdit?'<button class="btn" type="button" data-ma="delmore" data-id="'+p.id+'" data-i="'+i+'">삭제</button>':'')+'</td></tr>';});
+      var span=mo.length+1;
+      h+='<tr class="sub"><td rowspan="'+span+'" class="big" style="vertical-align:middle">'+roleIn+(btns?'<div style="margin-top:6px;white-space:nowrap">'+btns+'</div>':'')+'</td><td>'+mainIn+'</td><td>'+mainDoc+'</td><td></td></tr>';
+      mo.forEach(function(x,i){h+='<tr class="sub"><td><input type="text" class="url" data-m="mname" data-id="'+p.id+'" data-i="'+i+'" value="'+esc(x.name||'')+'" placeholder="현재 내용"></td><td><input type="text" class="url" data-m="mdocs" data-id="'+p.id+'" data-i="'+i+'" value="'+esc(x.docs||'')+'" placeholder="관련 문서" style="font-size:12px"></td><td>'+(monEdit?'<button class="btn" type="button" data-ma="delmore" data-id="'+p.id+'" data-i="'+i+'">삭제</button>':'')+'</td></tr>';});
     });
     h+='</table>'+(monEdit?'<div style="padding:6px 10px"><button class="btn" type="button" data-ma="addstaffg" data-g="'+esc(g)+'">+ 이 구분에 칸 추가</button></div>':'')+'</div>';
   });
