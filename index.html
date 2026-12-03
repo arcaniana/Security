@@ -1611,8 +1611,8 @@ view.addEventListener('click',function(e){
 function loanRegDevs(){
   var d=devData(),L=[];
   function cnt(n){return parseInt(n,10)||0;}
-  (d.pc||[]).forEach(function(x){var n=cnt(x.nb);if(n>0)L.push({kind:'노트북',grp:'업무용 노트북',label:(x.room||'')+(x.owner?' '+x.owner:'')+' 노트북'+(n>1?' ('+n+'대 중, 번호 추가)':'')});});
-  (d.tabw||[]).forEach(function(x){var n=cnt(x.n);if(n>0)L.push({kind:'태블릿',grp:'업무용 태블릿',label:(x.room||'')+(x.owner?' '+x.owner:'')+' 태블릿'+(x.memo?' ('+x.memo+')':'')+(n>1?' ('+n+'대 중, 번호 추가)':'')});});
+  (d.pc||[]).forEach(function(x){var n=cnt(x.nb);if(n>0)L.push({kind:'노트북',grp:'업무용 노트북',n:n,base:(x.room||'')+(x.owner?' '+x.owner:'')+' 노트북',label:(x.room||'')+(x.owner?' '+x.owner:'')+' 노트북'+(n>1?' ('+n+'대 중, 번호 추가)':'')});});
+  (d.tabw||[]).forEach(function(x){var n=cnt(x.n);if(n>0)L.push({kind:'태블릿',grp:'업무용 태블릿',n:n,base:(x.room||'')+(x.owner?' '+x.owner:'')+' 태블릿'+(x.memo?' ('+x.memo+')':''),label:(x.room||'')+(x.owner?' '+x.owner:'')+' 태블릿'+(x.memo?' ('+x.memo+')':'')+(n>1?' ('+n+'대 중, 번호 추가)':'')});});
   return L;
 }
 function renderLoan(){
@@ -1623,7 +1623,7 @@ function renderLoan(){
    +'<div class="urlrow"><select class="url" id="loKind" style="flex:none;width:120px"><option>노트북</option><option>USB</option><option>외장하드</option><option>태블릿</option><option>기타</option></select><input type="text" class="url" id="loItem" placeholder="품명·자산번호(예: 교무실 노트북 123번)"></div>'
    +'<div class="urlrow"><select class="url" id="loReg"><option value="">기기 현황에 등록된 업무용 노트북·태블릿에서 고르기</option>'+['업무용 노트북','업무용 태블릿'].map(function(g){var it=REG.map(function(r,i){return r.grp===g?'<option value="'+i+'">'+esc(r.label)+'</option>':'';}).join('');return it?'<optgroup label="'+g+'">'+it+'</optgroup>':'';}).join('')+'</select></div>'
    +'<div class="urlrow"><input type="text" class="url" id="loWho" placeholder="반출하는 사람"><input type="datetime-local" class="url" id="loOut" value="'+nowLocal()+'" style="flex:none;width:210px"></div>'
-   +'<div class="urlrow"><input type="text" class="url" id="loWhy" placeholder="용도·반출 장소(선택, 예: 현장체험학습)"><button class="btn primary" type="button" data-lo="add">반출</button></div></div></div></section>';
+   +'<div class="urlrow"><input type="text" class="url" id="loWhy" placeholder="용도·반출 장소(선택, 예: 현장체험학습)"><button class="btn primary" type="button" data-lo="add">반출</button></div><div class="sm2" id="loErr" style="color:#e05555;font-weight:700"></div></div></div></section>';
   function card(x){
     return '<div class="use"><div><span class="tag">'+esc(x.kind)+'</span><b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div>'+(ed?'<div style="display:flex;gap:6px;flex:none"><button class="btn primary" type="button" data-lo="ret" data-id="'+x.id+'">반납</button><button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button></div>':'')+'</div>';
   }
@@ -1645,7 +1645,14 @@ view.addEventListener('click',function(e){
   if(a==='pick'){var rg=loanRegDevs()[+b.getAttribute('data-regi')];if(!rg)return;var kk=document.getElementById('loKind'),ii=document.getElementById('loItem');if(kk)kk.value=rg.kind;if(ii){ii.value=rg.label.replace(/ \(\d+대 중, 번호 추가\)$/,'');ii.focus();}return;}
   if(a==='add'){
     var item=document.getElementById('loItem').value.trim(),who=document.getElementById('loWho').value.trim();
-    if(!item||!who){var m0=document.getElementById('loMsg');if(m0)m0.textContent='품명과 반출하는 사람을 적어 주세요.';return;}
+    var er=document.getElementById('loErr');function lerr(t){if(er)er.textContent=t;}
+    if(!item||!who){lerr('품명과 반출하는 사람을 적어 주세요.');return;}
+    var nk=function(t){return String(t||'').replace(/\s+/g,'').toLowerCase();},outs=loanList().filter(function(x){return !x.inAt;});
+    var rgd=null;loanRegDevs().forEach(function(r){if(nk(r.base)===nk(item))rgd=r;});
+    var same=outs.filter(function(x){return nk(x.item)===nk(item);});
+    if(rgd&&rgd.n>1){if(same.length>=rgd.n){lerr('"'+item+'"은(는) 등록된 '+rgd.n+'대가 모두 반출 중입니다. ('+same.map(function(x){return x.who;}).join(', ')+') 반납 후 기록하거나 품명에 번호를 붙여 구분해 주세요.');return;}}
+    else if(same.length){lerr('"'+item+'"은(는) 이미 '+same[0].who+'님이 반출 중입니다. 반납 처리 후에 기록해 주세요.');return;}
+    lerr('');
     loanList().unshift({id:'l'+Date.now(),kind:document.getElementById('loKind').value,item:item,who:who,outAt:document.getElementById('loOut').value||nowLocal(),purpose:document.getElementById('loWhy').value.trim(),inAt:''});
     save();renderAll();scTo(0,y);
   }
