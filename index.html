@@ -138,7 +138,7 @@ body.monthly .ctrl,body.monthly #reset{visibility:hidden}body.monthly .mnav{disp
 select.url{padding:6px 8px}
 .asgit{margin:4px 0 0 26px;font-size:12px}.asgit select{font-size:12px;padding:2px 4px}.asgrow{margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--accent-soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.asgp{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}.asgp summary{cursor:pointer}.asgl{margin-top:6px;columns:2;column-gap:20px}.asgi{display:block;padding:3px 0;font-size:14px;break-inside:avoid}@media(max-width:700px){.asgl{columns:1}}
 .gbox{margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.gtitle{background:var(--accent-soft);color:var(--accent);font-weight:700;padding:6px 12px}
-table.gt.dvt td.dh{cursor:grab;text-align:center;color:var(--mute);user-select:none;font-size:16px}table.gt.dvt tr.dragging{opacity:.4}table.gt.dvt tr.dover td{border-top:3px solid var(--accent)}table.gt tr.hd td{background:var(--paper);border-top:2px solid var(--line);padding:8px 10px}table.gt tr.hd input{font-size:15px;font-weight:800}table.gt tr.sub td:first-child{text-align:right;color:var(--mute);font-size:12px;padding-right:8px}
+div.use.dover{border-top:3px solid var(--accent)}table.gt.dvt td.dh{cursor:grab;text-align:center;color:var(--mute);user-select:none;font-size:16px}table.gt.dvt tr.dragging{opacity:.4}table.gt.dvt tr.dover td{border-top:3px solid var(--accent)}table.gt tr.hd td{background:var(--paper);border-top:2px solid var(--line);padding:8px 10px}table.gt tr.hd input{font-size:15px;font-weight:800}table.gt tr.sub td:first-child{text-align:right;color:var(--mute);font-size:12px;padding-right:8px}
 table.gt{width:100%;border-collapse:collapse;font-size:14px}table.gt th{text-align:left;background:var(--paper);padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}table.gt td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}table.gt input{width:100%}
 @media print{@page{size:A4;margin:15mm}body.pm :not(.keep):not(#monPrev *){display:none!important}body.pm .keep{display:block!important;height:auto!important;overflow:visible!important;position:static!important;padding:0!important;margin:0!important;border:0!important;width:auto!important;max-width:none!important}#monPrev{position:static!important;width:100%;border:0!important;padding:0!important;background:#fff}#monPrev tr{page-break-inside:avoid}#monPrev thead{display:table-header-group}}
 
@@ -1611,10 +1611,29 @@ view.addEventListener('click',function(e){
 function loanRegDevs(){
   var d=devData(),L=[];
   function cnt(n){return parseInt(n,10)||0;}
-  (d.pc||[]).forEach(function(x){var n=cnt(x.nb);if(n>0)L.push({kind:'노트북',grp:'업무용 노트북',n:n,base:(x.room||'')+(x.owner?' '+x.owner:'')+' 노트북',label:(x.room||'')+(x.owner?' '+x.owner:'')+' 노트북'+(n>1?' ('+n+'대 중, 번호 추가)':'')});});
-  (d.tabw||[]).forEach(function(x){var n=cnt(x.n);if(n>0)L.push({kind:'태블릿',grp:'업무용 태블릿',n:n,base:(x.room||'')+(x.owner?' '+x.owner:'')+' 태블릿'+(x.memo?' ('+x.memo+')':''),label:(x.room||'')+(x.owner?' '+x.owner:'')+' 태블릿'+(x.memo?' ('+x.memo+')':'')+(n>1?' ('+n+'대 중, 번호 추가)':'')});});
+  function add(grp,kind,x,n,word,memo){
+    var base=(x.room||'')+(x.owner?' '+x.owner:'')+' '+word;
+    for(var i=1;i<=n;i++)L.push({kind:kind,grp:grp,label:base+(n>1?i:'')+(memo?' ('+memo+')':'')});
+  }
+  (d.pc||[]).forEach(function(x){var n=cnt(x.nb);if(n>0)add('업무용 노트북','노트북',x,n,'노트북','');});
+  (d.tabw||[]).forEach(function(x){var n=cnt(x.n);if(n>0)add('업무용 태블릿','태블릿',x,n,'태블릿',(x.memo||'').trim());});
+  var ord=(state.fld&&state.fld.__lord)||[],ix={};ord.forEach(function(l,i){ix[l]=i;});
+  L.forEach(function(r,i){r.o=i;});
+  L.sort(function(a,b){if(a.grp!==b.grp)return a.grp<b.grp?-1:1;var pa=ix[a.label]===undefined?1e6+a.o:ix[a.label],pb=ix[b.label]===undefined?1e6+b.o:ix[b.label];return pa-pb;});
   return L;
 }
+(function(){
+  var dr=null,dg=null;
+  function clr(){var o=view.querySelectorAll('.use.dover');for(var i=0;i<o.length;i++)o[i].classList.remove('dover');}
+  view.addEventListener('mousedown',function(e){var h=e.target.closest&&e.target.closest('.lh');if(!h)return;h.parentNode.parentNode.setAttribute('draggable','true');});
+  view.addEventListener('mouseup',function(){var o=view.querySelectorAll('[data-lrow][draggable]');for(var i=0;i<o.length;i++)o[i].removeAttribute('draggable');});
+  view.addEventListener('dragstart',function(e){var r=e.target.closest&&e.target.closest('[data-lrow]');if(!r||!toolEdit('loan'))return;dr=r.getAttribute('data-lrow');dg=r.getAttribute('data-lgrp');r.style.opacity='.4';try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dr);}catch(x){}});
+  view.addEventListener('dragover',function(e){if(dr===null)return;var r=e.target.closest&&e.target.closest('[data-lrow]');if(!r||r.getAttribute('data-lgrp')!==dg)return;e.preventDefault();clr();if(r.getAttribute('data-lrow')!==dr)r.classList.add('dover');});
+  view.addEventListener('drop',function(e){if(dr===null)return;var r=e.target.closest&&e.target.closest('[data-lrow]');if(!r||r.getAttribute('data-lgrp')!==dg)return;e.preventDefault();
+    var tl=r.getAttribute('data-lrow'),L=loanRegDevs(),labs=L.map(function(x){return x.label;}),from=labs.indexOf(dr),to=labs.indexOf(tl);
+    if(from>=0&&to>=0&&from!==to){var it=labs.splice(from,1)[0];labs.splice(to,0,it);if(!state.fld)state.fld={};state.fld.__lord=labs;save();var y=scY();dr=null;renderAll();scTo(0,y);}});
+  view.addEventListener('dragend',function(){dr=null;dg=null;clr();var o=view.querySelectorAll('[data-lrow]');for(var i=0;i<o.length;i++){o[i].style.opacity='';o[i].removeAttribute('draggable');}});
+})();
 function renderLoan(){
   var REG=loanRegDevs(),ed=toolEdit('loan'),L=loanList(),out=L.filter(function(x){return !x.inAt;}),back=L.filter(function(x){return x.inAt;});
   var h='<div class="eyebrow">반출입 대장</div><h2>노트북, USB 등 반출·반납 기록</h2><p class="lead">반출할 때 누가, 언제, 무엇을 가져가는지 적고, 돌아오면 "반납" 버튼을 누릅니다. 반납 시각은 자동으로 기록됩니다.</p>';
@@ -1627,7 +1646,7 @@ function renderLoan(){
   function card(x){
     return '<div class="use"><div><span class="tag">'+esc(x.kind)+'</span><b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div>'+(ed?'<div style="display:flex;gap:6px;flex:none"><button class="btn primary" type="button" data-lo="ret" data-id="'+x.id+'">반납</button><button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button></div>':'')+'</div>';
   }
-  h+='<section class="blk"><details'+(REG.length?'':' open')+'><summary><b>기기 현황에 등록된 업무용 노트북·태블릿</b> <span class="cnt">'+REG.length+'</span></summary><div class="uses" style="margin-top:6px">'+(REG.length?REG.map(function(r,i){var o=out.filter(function(x){return x.item.indexOf(r.label.replace(/ \(\d+대 중, 번호 추가\)$/,''))===0;}).length;return '<div class="use"><div><span class="tag">'+esc(r.grp)+'</span><b>'+esc(r.label)+'</b>'+(o?' <span class="sm2" style="color:#e05555">반출 중 '+o+'건</span>':'')+'</div>'+(ed?'<button class="btn" type="button" data-lo="pick" data-regi="'+i+'">반출 기록에 넣기</button>':'')+'</div>';}).join(''):'<div class="sm2">기기 현황에서 업무용 노트북이나 업무용 태블릿의 대수를 입력하면 여기에 나타납니다.</div>')+'</div></details></section>';
+  h+='<section class="blk"><details'+(REG.length?'':' open')+'><summary><b>기기 현황에 등록된 업무용 노트북·태블릿</b> <span class="cnt">'+REG.length+'</span></summary><div class="uses" style="margin-top:6px">'+(REG.length?REG.map(function(r,i){var o=out.filter(function(x){return x.item.replace(/\s+/g,'')===r.label.replace(/\s+/g,'');}).length;return '<div class="use" data-lrow="'+esc(r.label)+'" data-lgrp="'+esc(r.grp)+'"><div>'+(ed?'<span class="lh" title="끌어서 순서 변경" style="cursor:grab;margin-right:8px;color:var(--mute);user-select:none">☰</span>':'')+'<span class="tag">'+esc(r.grp)+'</span><b>'+esc(r.label)+'</b>'+(o?' <span class="sm2" style="color:#e05555">반출 중</span>':'')+'</div>'+(ed?'<button class="btn" type="button" data-lo="pick" data-regi="'+i+'">반출 기록에 넣기</button>':'')+'</div>';}).join(''):'<div class="sm2">기기 현황에서 업무용 노트북이나 업무용 태블릿의 대수를 입력하면 여기에 나타납니다.</div>')+'</div></details></section>';
   h+='<section class="blk"><h3>지금 반출 중 <span class="cnt">'+out.length+'</span></h3><div class="uses">'+(out.length?out.map(card).join(''):'<div class="sm2">반출 중인 것이 없습니다.</div>')+'</div></section>';
   h+='<section class="blk"><h3>반납 완료 <span class="cnt">'+back.length+'</span></h3><div class="uses">'+(back.length?back.map(function(x){return '<div class="use"><div><span class="tag">'+esc(x.kind)+'</span><b>'+esc(x.item)+'</b><div class="sm2">'+esc(x.who)+' · '+esc(fmtDT(x.outAt))+' 반출 → '+esc(fmtDT(x.inAt))+' 반납'+(x.purpose?' · '+esc(x.purpose):'')+'</div></div>'+(ed?'<button class="btn" type="button" data-lo="del" data-id="'+x.id+'">삭제</button>':'')+'</div>';}).join(''):'<div class="sm2">아직 없습니다.</div>')+'</div></section>';
   h+='<section class="blk"><h3>대장 표 복사</h3><div class="urlrow"><button class="btn primary" type="button" data-lo="cp">표 복사(한글에 붙여넣기)</button></div><div class="sm2" id="loMsg" style="margin-top:6px">반출 기록을 모두 표로 복사합니다. 월간 보고서의 "노트북, USB 등 반출·입" 항목에는 해당 달 건수를 적으면 됩니다.</div></section>';
@@ -1648,10 +1667,8 @@ view.addEventListener('click',function(e){
     var er=document.getElementById('loErr');function lerr(t){if(er)er.textContent=t;}
     if(!item||!who){lerr('품명과 반출하는 사람을 적어 주세요.');return;}
     var nk=function(t){return String(t||'').replace(/\s+/g,'').toLowerCase();},outs=loanList().filter(function(x){return !x.inAt;});
-    var rgd=null;loanRegDevs().forEach(function(r){if(nk(r.base)===nk(item))rgd=r;});
     var same=outs.filter(function(x){return nk(x.item)===nk(item);});
-    if(rgd&&rgd.n>1){if(same.length>=rgd.n){lerr('"'+item+'"은(는) 등록된 '+rgd.n+'대가 모두 반출 중입니다. ('+same.map(function(x){return x.who;}).join(', ')+') 반납 후 기록하거나 품명에 번호를 붙여 구분해 주세요.');return;}}
-    else if(same.length){lerr('"'+item+'"은(는) 이미 '+same[0].who+'님이 반출 중입니다. 반납 처리 후에 기록해 주세요.');return;}
+    if(same.length){lerr('"'+item+'"은(는) 이미 '+same[0].who+'님이 반출 중입니다. 반납 처리 후에 기록해 주세요.');return;}
     lerr('');
     loanList().unshift({id:'l'+Date.now(),kind:document.getElementById('loKind').value,item:item,who:who,outAt:document.getElementById('loOut').value||nowLocal(),purpose:document.getElementById('loWhy').value.trim(),inAt:''});
     save();renderAll();scTo(0,y);
