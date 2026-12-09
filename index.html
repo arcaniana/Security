@@ -178,7 +178,7 @@ body.locked #lock{display:flex}
 <div id="roleBtns" class="rolebtns"></div>
 <form id="lockForm" autocomplete="off" style="display:none"><input type="text" id="nm" autocomplete="off" aria-label="이름" placeholder="이름" style="display:none;letter-spacing:normal"><input type="password" id="pw1" autocomplete="off" aria-label="암호"><input type="password" id="pw2" autocomplete="off" aria-label="새 암호 확인" style="display:none"><button class="btn primary" type="submit" id="lockBtn">들어가기</button><button class="btn" type="button" id="lockBack" style="display:none;margin-top:8px">다른 사람으로 들어가기</button><button class="btn" type="button" id="lockCancel" style="display:none;margin-top:8px">취소</button></form>
 <div id="lockMsg" role="status"></div></div></div>
-<div id="adm" hidden><div class="admbox"><h2>담당자 관리</h2><p class="sm2">담당자를 바꾸거나 1년이 지났을 때 초기화합니다. 초기화하면 이름과 암호가 지워지고(암호 6120), 새 담당자가 첫 접속 때 이름과 새 암호를 정합니다.</p><div id="admBody"></div><h3>저장 위치</h3><p class="sm2">데이터가 저장되는 구글 드라이브 폴더입니다. 다른 폴더(공유 드라이브 포함)로 바꾸려면 그 폴더의 링크를 붙여 넣고 옮기기를 누르세요. 몇 번이든 다시 바꿀 수 있습니다.</p><div id="fldNow" class="sm2"></div><input id="fldLink" type="text" placeholder="https://drive.google.com/drive/folders/..."><div class="admrow"><button class="btn" type="button" id="fldGo">옮기기</button></div><h3>기존 데이터 가져오기</h3><p class="sm2">Claude 화면의 매뉴얼에서 "데이터 복사"로 복사한 내용을 붙여 넣습니다. 서버의 체크·입력 내용이 덮어써집니다. 사진·PDF는 가져오지 않으니 다시 올려야 합니다.</p><textarea id="impTxt" rows="3" placeholder="여기에 붙여 넣기"></textarea><div class="admrow"><button class="btn" type="button" id="impGo">가져오기</button><span id="admMsg" class="sm2"></span></div><div class="admrow"><button class="btn primary" type="button" id="admClose">닫기</button></div></div></div>
+<div id="adm" hidden><div class="admbox"><h2>담당자 관리</h2><p class="sm2">담당자를 바꾸거나 1년이 지났을 때 초기화합니다. 초기화하면 이름과 암호가 지워지고(암호 6120), 새 담당자가 첫 접속 때 이름과 새 암호를 정합니다.</p><div id="admBody"></div><h3>월간 백업 (PDF, 보기 전용)</h3><p class="sm2">매달 첫 접속 때 한 번 자동으로 저장되고, 계속 쌓입니다. 이 목록에서는 열어 보기만 할 수 있습니다(고치기·지우기 없음). 지금 바로 저장하려면 아래 버튼을 누르세요.</p><div class="admrow"><button class="btn" type="button" id="bkNow">지금 백업하기</button><span id="bkMsg" class="sm2"></span></div><div id="bkBody" class="sm2"></div><h3>저장 위치</h3><p class="sm2">데이터가 저장되는 구글 드라이브 폴더입니다. 다른 폴더(공유 드라이브 포함)로 바꾸려면 그 폴더의 링크를 붙여 넣고 옮기기를 누르세요. 몇 번이든 다시 바꿀 수 있습니다.</p><div id="fldNow" class="sm2"></div><input id="fldLink" type="text" placeholder="https://drive.google.com/drive/folders/..."><div class="admrow"><button class="btn" type="button" id="fldGo">옮기기</button></div><h3>기존 데이터 가져오기</h3><p class="sm2">Claude 화면의 매뉴얼에서 "데이터 복사"로 복사한 내용을 붙여 넣습니다. 서버의 체크·입력 내용이 덮어써집니다. 사진·PDF는 가져오지 않으니 다시 올려야 합니다.</p><textarea id="impTxt" rows="3" placeholder="여기에 붙여 넣기"></textarea><div class="admrow"><button class="btn" type="button" id="impGo">가져오기</button><span id="admMsg" class="sm2"></span></div><div class="admrow"><button class="btn primary" type="button" id="admClose">닫기</button></div></div></div>
 <header class="top">
   <div class="top-in">
     <div class="t-title">
@@ -499,7 +499,28 @@ var ALL = [
 var SITES=[
  {id:'home',name:'학교 홈페이지 관리자',use:'개인정보 처리방침, 영상정보처리기기 운영·관리 방침, 위탁 사항 게시, 게시판 담당자와 권한, 접속기록',url:'https://websupport.goeyp.kr/apple/main.do',todo:'월 1회 접속기록 점검, 게시판 개인정보 노출 점검'},
  {id:'gpi',name:'내PC지키미(GPI) 관리자 페이지',use:'전 PC 보안 점검 결과, IP 대장',todo:'매월 진단의 날에 점검 누락 PC와 취약 PC 확인'},
- {id:'privacyi',name:'Privacy-i(개인정보 보호솔루션)',use:'업무용 PC 개인정보 파일 검출, 삭제, 암호화',todo:'연 1회 이상 전 PC 점검과 조치 결과 제출'},
+ {id:'privacyi',name:'Privacy-i(개인정보 보호솔루션)',use:'업무용 PC 개인정보 파일 검출, 삭제, 암호화',url:'http://10.169.1.24/DLPCenter',todo:'연 1회 이상 전 PC 점검과 조치 결과 제출',guide:{
+  src:'붙임2 Privacy-i 점검 확인 방법(학교 관리자용) v.20260622',
+  links:[
+   ['관리자 페이지 접속','http://10.169.1.24/DLPCenter','로그인 아이디는 학교별 관리자 계정입니다. 계정은 ★학교 정보화업무 꾸러미 > 0_각종 정보시스템 이용안내(목차 4번)에서 찾습니다. 비밀번호를 잃어버리면 교육지원청 정보화팀에 연락해 초기화합니다.'],
+   ['설치 사이트 (업체 관리자용 동영상 매뉴얼 내려받기)','http://10.169.1.24','업체가 만든 관리자용 동영상 매뉴얼을 여기서 내려받습니다. 교직원 PC에 설치파일을 받을 때도 이 주소입니다.'],
+   ['양평교육지원청 관리자용 동영상 매뉴얼','https://gdp-drive.goe.go.kr/link/177857857034830968_AMRMiGmXlI','★학교 정보화업무 꾸러미 > 7.마이크로러닝 > Privacy-i 관리자']],
+  menus:[
+   ['교직원 PC에 에이전트가 설치되어 있고 정상 로그인되는지','관리 > 사용자','업무포털 사용자 정보와 연계해 만들어진 ID 목록입니다(연계 주기 현재 1개월). 컴퓨터 모양이 파란색이면 그 ID로 로그인한 PC가 켜져 정상인 것입니다. 모양에 마우스를 올리면 IP, 로그인 주소, 버전이 보입니다.'],
+   ['설치·미설치·미접속 PC 목록','리포트 > 데이터 검사 > PC > 에이전트 현황','필터로 설치/미설치/미접속일 조건을 걸어 봅니다. 항목 이름을 누르면 정렬되고, 사용자 이름이나 에이전트 IP 순으로 정렬하면 보기 쉽습니다. 오른쪽 위 엑셀 아이콘으로 내려받습니다.'],
+   ['점검 결과 (가장 중요)','리포트 > 데이터 검사 > PC > 보유 에이전트 순위','조회 기준 일자를 넣어 사용자명, IP, 최근 검사 일시를 봅니다. 항목 이름을 누르면 그 순서로 정렬되고 엑셀로 내려받을 수 있습니다.'],
+   ['사용자별 검출 파일 상세','로그조회 > 데이터 검사 > PC > 파일검사','검출된 개별 파일의 분석 정보를 봅니다. 개인정보를 너무 많이 가진 사용자에게 삭제를 권하거나, 어떤 파일에 주민번호가 저장되는지 파악할 때 씁니다.'],
+   ['사용자별 검사 실시 이력','로그조회 > 데이터 검사 > PC > 파일검사 이력','누가 언제 검사했는지 봅니다. 필터와 엑셀 내려받기가 됩니다.']],
+  tips:['사용자 정보가 잘 정리되어 있어야 점검 현황을 파악하기 쉽습니다. 쓰지 않는 사용자와 에이전트는 비활성화합니다.','PC를 교체했으면 컴퓨터 모양이 2개(구PC, 신PC) 나오고 하나는 회색입니다. 구PC는 사용자 이름을 눌러 에이전트 목록에서 [비활성화]합니다. 최종 로그인 날짜로 구PC를 가려냅니다.','회색 컴퓨터 모양이어도 \'최종 오프라인 일시\'가 최근 날짜가 아니면 비정상입니다.','에이전트가 설치되지 않았거나 PC 사용자가 바뀌었는데 이전 사용자 ID로 로그인된 경우에는 관리자 화면에서 알아내기 어렵습니다. 사용자 PC에서 로그인 정보를 확인하게 합니다.'],
+  faq:[
+   ['검사가 너무 오래 걸려요','Privacy-i를 설치하고 처음 검사할 때는 PC 안 파일 양에 따라 몇 시간씩 걸릴 수 있습니다. 압축 파일 같은 큰 파일을 검사하는 중이라 멈춘 것처럼 보일 뿐입니다. 두 번째 검사부터는 빨라집니다.'],
+   ['검사했는데 관리자 페이지에 결과가 안 보여요','서버 통신 상태에 따라 반영에 최대 몇 시간 걸립니다. 먼저 로그인된 사용자가 본인인지 봅니다(에이전트 정보 보기에서 본인 ID인지). 다른 사람이면 로그아웃하고 본인 ID로 로그인한 뒤 [교육청보고]로 검사합니다. 다른 PC에 본인 ID가 로그인되어 있는지도 봅니다. 몇 시간이 지나도 안 되면 재검사합니다.'],
+   ['같은 사용자 이름이 여러 개 보여요 (결과 미반영 확인)','[보유 에이전트 순위]에 같은 이름이 여러 개면 1개 ID로 여러 PC에 로그인된 것입니다. 모두 본인 PC면 모든 PC에서 보호조치를 마칩니다. 본인 PC가 아니면 그 PC에서 사용자 ID를 바꾸고 재검사합니다(IP 확인). 안 쓰는 PC면 [관리]-[사용자]에서 사용자를 찾아 [에이전트 목록]에서 해당 PC를 [에이전트 제외]합니다.'],
+   ['검사 결과에서 파일 삭제 시 \'파일 삭제 실패\'가 떠요','대부분 USB가 연결된 상태로 검사해서 생깁니다. USB를 뺀 뒤 [교육청보고] 버튼으로 다시 검사합니다.'],
+   ['에이전트를 지우고 싶어요 (삭제 인증코드)','사용자: [제어판]-[프로그램 제거]-[Privacy-i 6.0]-[제거]에서 나오는 식별코드를 관리자에게 보냅니다. 관리자: 관리자 페이지 [관리]-[설정]-[에이전트 인증코드 생성]에서 식별코드를 넣고 [생성하기]를 눌러 인증코드를 사용자에게 전달합니다. 사용자는 받은 인증코드를 넣고 [다음]을 누릅니다.'],
+   ['로그인할 때 \'비활성화된 사용자\'라고 나와요 / 사용자 조회가 안 돼요','비활성화된 사용자일 수 있습니다. 관리자 페이지 왼쪽 레이어의 사용자를 \'전체사용자\'로 바꾸고, 이름을 검색해 눌러서 사용자 상태를 활성으로 바꾼 뒤 저장합니다. 그래도 조회가 안 되면 조직정보 연동 오류일 수 있어 지역 교육지원청 관리자에게 문의합니다. K-에듀파인 등에서 가상 조직(부서)을 만든 경우는 본청 관리자에게 문의합니다.'],
+   ['사용자를 직접 추가하고 싶어요','[관리]-[사용자]-[사용자추가]에서 사용자 이름과 ID를 넣고 저장합니다.'],
+   ['다른 지역 설치파일로 깔았더니 로그인이 안 돼요','우리 지역(양평) 설치파일로 다시 설치합니다. Privacy-i 아이콘을 오른쪽 클릭해 [에이전트 정보 보기]에서 접속서버 IP가 양평 서버 IP(10.169.1.24)가 아니면 다시 설치해야 합니다.']]}},
  {id:'ppo',name:'개인정보보호 종합지원시스템(종합포털)',use:'개인정보파일 등록, 일제정비, 파기 시 등재 삭제',todo:'일제정비 후 개인정보 처리방침의 파일 목록과 일치 확인'},
 ];
 /* ---------- 항목별 자세한 설명. 키 = 단계id.t번호. [소제목, 내용(문장 또는 문장 배열)] ---------- */
@@ -1009,7 +1030,12 @@ function group(title,list,cls,s){
   return h+'</section>';
 }
 
-function allSites(){return SITES.concat(state.custom||[]);}
+function allSites(){
+  var a=SITES.concat(state.custom||[]),o=state.fld&&state.fld.__sord;
+  if(!o||!o.length)return a;
+  var ix={};o.forEach(function(id,i){ix[id]=i;});
+  return a.map(function(x,i){return [x,i,ix[x.id]===undefined?1e6+i:ix[x.id]];}).sort(function(p,q){return p[2]-q[2];}).map(function(p){return p[0];});
+}
 function infoSum(id){
   var i=(state.info||{})[id]||{},a=[];
   if(i.owner)a.push('담당자 '+i.owner);if(i.uid)a.push('아이디 '+i.uid);if(i.memo)a.push('비밀번호 위치 '+i.memo);
@@ -1027,14 +1053,25 @@ function useBlock(s){
   });
   return h+'</div></section>';
 }
+function siteGuide(d){
+  var g=d.guide;if(!g)return '';var k='sg_'+d.id;
+  var h='<details data-dvd="'+k+'"'+(DEVOPEN[k]?' open':'')+' style="margin:6px 0"><summary style="cursor:pointer"><b>사용 안내 · 주소 · 자주 묻는 질문</b></summary>';
+  h+='<div class="sm2" style="margin:4px 0">출처: '+esc(g.src)+'. 아래 내부망 주소는 학교 안 네트워크에서만 열립니다.</div>';
+  h+=g.links.map(function(l){return '<div class="use col"><div><b>'+esc(l[0])+'</b></div><div class="urlrow"><a class="btn" href="'+esc(l[1])+'" target="_blank" rel="noopener">열기</a><code style="word-break:break-all">'+esc(l[1])+'</code></div><div class="sm2">'+esc(l[2])+'</div></div>';}).join('');
+  h+='<div style="font-weight:700;margin:8px 0 4px">어디서 무엇을 확인하나</div>'+g.menus.map(function(m){return '<div class="use col"><div><b>'+esc(m[0])+'</b></div><div class="sm2" style="font-family:monospace">'+esc(m[1])+'</div><div style="font-size:14px">'+esc(m[2])+'</div></div>';}).join('');
+  h+='<div style="font-weight:700;margin:8px 0 4px">알아 두면 좋은 점</div><ul style="margin:0 0 6px 20px;padding:0;font-size:14px">'+g.tips.map(function(t){return '<li style="margin:2px 0">'+esc(t)+'</li>';}).join('')+'</ul>';
+  h+='<div style="font-weight:700;margin:8px 0 4px">자주 묻는 질문</div>'+g.faq.map(function(q){return '<details class="use col"><summary style="cursor:pointer"><b>'+esc(q[0])+'</b></summary><div style="font-size:14px;margin-top:4px">'+esc(q[1])+'</div></details>';}).join('');
+  return h+'</details>';
+}
 function sitesBlock(){
   var h='<section class="blk"><h3>관리 사이트 목록 <span class="cnt">'+allSites().length+'곳</span></h3><div class="uses">';
   allSites().forEach(function(d){
     var url=siteUrl(d.id);
-    h+='<div class="use col"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>'+esc(d.name)+'</b><div class="sm2">'+esc(d.use||'')+'</div></div>'+(d.custom?'<button class="btn" type="button" data-del="'+d.id+'">삭제</button>':'')+'</div>'
+    h+='<div class="use col"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>'+esc(d.name)+'</b><div class="sm2">'+esc(d.use||'')+'</div></div>'+'<div style="display:flex;gap:4px;align-items:flex-start;flex:none">'+(isHead()?'<button class="btn sm" type="button" data-smv="up" data-sid="'+d.id+'" aria-label="위로">▲</button><button class="btn sm" type="button" data-smv="dn" data-sid="'+d.id+'" aria-label="아래로">▼</button>':'')+(d.custom?'<button class="btn" type="button" data-del="'+d.id+'">삭제</button>':'')+'</div></div>'
       +'<div class="urlrow"><input type="url" class="url" data-url="'+d.id+'" id="url-'+d.id+'" placeholder="주소를 붙여넣으세요" value="'+esc(url)+'" aria-label="'+esc(d.name)+' 주소">'
       +(url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">열기</a>':'')+'</div>'
       +'<div class="urlrow"><input type="text" class="url" data-info="'+d.id+'" data-f="owner" id="owner-'+d.id+'" placeholder="관리 담당자(예: 행정실장, 업체 담당자 이름·연락처)" autocomplete="off" value="'+esc(((state.info||{})[d.id]||{}).owner||'')+'" aria-label="'+esc(d.name)+' 관리 담당자"></div>'
+      +siteGuide(d)
       +'<div class="urlrow"><input type="text" class="url" data-info="'+d.id+'" data-f="uid" id="uid-'+d.id+'" placeholder="아이디(선택)" autocomplete="off" value="'+esc(((state.info||{})[d.id]||{}).uid||'')+'" aria-label="'+esc(d.name)+' 아이디">'
       +'<input type="text" class="url" data-info="'+d.id+'" data-f="memo" id="memo-'+d.id+'" placeholder="비밀번호는 어디에 있는지(예: 전임자, 행정실장, 보안 메모)" autocomplete="off" value="'+esc(((state.info||{})[d.id]||{}).memo||'')+'" aria-label="'+esc(d.name)+' 메모"></div></div>';
   });
@@ -1140,6 +1177,10 @@ view.addEventListener('change',function(e){
 view.addEventListener('click',function(e){
   var t=e.target;
   if(t.id==='addSite'){var nm=document.getElementById('newName').value.trim();if(!nm)return;state.custom.push({id:'c'+Date.now(),name:nm,use:document.getElementById('newUse').value.trim(),todo:'',custom:true});save();var y1=scY();renderAll();scTo(0,y1);return;}
+  var sm=t.closest&&t.closest('[data-smv]');
+  if(sm&&isHead()){var ids=allSites().map(function(x){return x.id;}),i0=ids.indexOf(sm.getAttribute('data-sid')),j0=i0+(sm.getAttribute('data-smv')==='up'?-1:1);
+    if(i0>=0&&j0>=0&&j0<ids.length){var tmp=ids[i0];ids[i0]=ids[j0];ids[j0]=tmp;if(!state.fld)state.fld={};state.fld.__sord=ids;save();var ys=scY();renderAll();scTo(0,ys);}
+    return;}
   var dl=t.getAttribute&&t.getAttribute('data-del');if(dl){state.custom=state.custom.filter(function(c){return c.id!==dl;});delete state.checks['site.'+dl];save();var y2=scY();renderAll();scTo(0,y2);return;}
   if(t.id==='next')go(state.cur+1);
   else if(t.id==='prev')go(state.cur-1);
@@ -1968,6 +2009,76 @@ STEPS=MODES[state.mode].steps;
 if(state.cur<0||state.cur>=STEPS.length||!unlockedStrict(state.cur))state.cur=0;
 renderAll();
 
+/* ---------- 정보 백업: PDF로 저장할 보고서(읽기용) ---------- */
+function backupHtml(){
+  var TH='border:1px solid #555;padding:3px 6px;background:#e9edf0;font-weight:700;',TD='border:1px solid #555;padding:3px 6px;',out=[],lab={};
+  function tb(head,rows,wd){
+    var h='<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:4px 0 8px">';
+    if(wd)h+='<colgroup>'+wd.map(function(w){return '<col style="width:'+w+'">';}).join('')+'</colgroup>';
+    h+='<tr>'+head.map(function(t){return '<th style="'+TH+'">'+esc(t)+'</th>';}).join('')+'</tr>';
+    rows.forEach(function(r){h+='<tr>'+r.map(function(t){return '<td style="'+TD+'">'+esc(t==null?'':t)+'</td>';}).join('')+'</tr>';});
+    return h+'</table>';
+  }
+  function sec(t,fn){var h='';try{h=fn();}catch(e){h='<p>(이 부분은 저장하지 못했습니다)</p>';}if(h)out.push('<h2>'+esc(t)+'</h2>'+h);}
+  var d0=new Date(),pad=function(n){return ('0'+n).slice(-2);};
+  var when=d0.getFullYear()+'-'+pad(d0.getMonth()+1)+'-'+pad(d0.getDate())+' '+pad(d0.getHours())+':'+pad(d0.getMinutes());
+  var KL={t:'할 일',w:'주의',e:'증빙'},tot=0,dn=0;
+  var body1='';
+  sec('1. 업무 체크 현황',function(){
+    var h='';
+    ['manual','audit'].forEach(function(mk){
+      var M=MODES[mk];if(!M)return;h+='<h3>'+esc(M.label)+'</h3>';
+      M.steps.forEach(function(s){
+        var it=itemsRaw(s),d=0;it.forEach(function(x){lab[x.k]=x.txt;if(state.checks[x.k])d++;});
+        if(mk==='manual'){tot+=it.length;dn+=d;}
+        h+='<p style="margin:8px 0 2px"><b>'+esc(s.title)+'</b> <span style="color:#444">('+d+'/'+it.length+' 완료)</span></p>';
+        if(it.length)h+=tb(['상태','구분','내용'],it.map(function(x){return [state.checks[x.k]?'완료':'미완료',KL[x.kind]||x.kind||'',x.txt];}),['15%','12%','73%']);
+      });
+    });
+    return '<p>업무매뉴얼 전체 '+dn+'/'+tot+' 완료</p>'+h;
+  });
+  sec('2. 관리 사이트 정보',function(){
+    return tb(['사이트','주소','담당자','아이디','비밀번호 위치'],allSites().map(function(x){var i=(state.info||{})[x.id]||{};return [x.name,siteUrl(x.id),i.owner||'',i.uid||'',i.memo||''];}),['16%','30%','16%','16%','22%']);
+  });
+  sec('3. 올려 둔 증빙 파일 목록',function(){
+    var rows=[];Object.keys(state.att||{}).forEach(function(k){(state.att[k]||[]).forEach(function(f){rows.push([lab[k]||k,f.name||'',f.date||'']);});});
+    return rows.length?tb(['항목','파일 이름','올린 날'],rows,['58%','28%','14%']):'<p>올려 둔 파일이 없습니다.</p>';
+  });
+  sec('4. 담당 배정',function(){
+    var m=asgMap(),rows=[];Object.keys(m).forEach(function(k){var t=k,all=MODES.manual.steps.concat(MODES.audit.steps);all.forEach(function(s){if(s.id===k)t=s.title;});if(k==='__loan')t='정보기기 반출입(도구)';if(k==='__dev')t='기기 현황(도구)';if(lab[k])t=lab[k];rows.push([t,m[k].map(function(r){var q=ASGR.filter(function(a){return a[0]===r;})[0];return q?q[1]:r;}).join(', ')]);});
+    return rows.length?tb(['업무','담당'],rows,['70%','30%']):'<p>배정한 내용이 없습니다.</p>';
+  });
+  sec('5. 월간 보고서',function(){
+    var m=monInit(),ks=Object.keys(m.months||{}).sort().reverse(),h='';
+    if(ks.length)h+=tb(['월','점검일','확정'],ks.slice(0,24).map(function(k){return [k,m.months[k].date||'',m.months[k].confirmed?'확정':'작성 중'];}),['30%','40%','30%']);
+    h+='<h3>'+esc(monTitle(m.ym))+' 보고서(현재 선택된 달)</h3>'+monReport(m.ym,true);
+    return h;
+  });
+  sec('6. 교육청 문의',function(){
+    var L=qaList();return L.length?tb(['날짜','문의','상태','답변'],L.map(function(x){return [x.date,x.q,x.done?'해결':'대기',x.a||''];}),['13%','37%','8%','42%']):'<p>등록한 문의가 없습니다.</p>';
+  });
+  sec('7. 정보기기 반출입',function(){
+    var L=loanList();return L.length?loanTable(L,true):'<p>반출입 기록이 없습니다.</p>';
+  });
+  sec('8. 기기 현황',function(){
+    var d=state.fld&&state.fld.__dev;if(!d)return '<p>입력한 내용이 없습니다.</p>';
+    var h='<p>마지막 수정: '+(d.ts?esc(new Date(d.ts).toLocaleString('ko-KR'))+(d.by?' · '+esc(d.by):''):'기록 없음')+'</p>'+devMatrixTable(d,true);
+    [['pc','업무용 PC·노트북'],['tabw','업무용 태블릿'],['stu','학생용 PC·노트북'],['tab','학생용 태블릿']].forEach(function(g){
+      var L=d[g[0]]||[];if(!L.length)return;
+      h+='<h3>'+g[1]+'</h3>'+tb(['실','담당','수량','노트북','메모'],L.map(function(x){return [x.room,x.owner||'',x.n||'',x.nb||'',x.memo||''];}),['20%','18%','10%','10%','42%']);
+    });
+    if((d.reg||[]).length)h+='<h3>모델별 등록 대수</h3>'+tb(['모델','등록 대수'],d.reg.map(function(x){return [x.model,x.n];}),['60%','40%']);
+    return h;
+  });
+  sec('9. 나이스 업무',function(){
+    var f=state.fld||{},nd=f.__neis||{},A=f.__neisAud||[],c=Object.keys(nd).filter(function(k){return nd[k];}).length;
+    var h='<p>순서 따라하기 완료 표시 '+c+'개</p>';
+    h+=A.length?tb(['점검일','점검한 사람','메모'],A.map(function(a){return [a.d,a.by||'',a.m||''];}),['20%','20%','60%']):'<p>권한 점검 기록이 없습니다.</p>';
+    return h+(f.__neisPdf?'<p>나이스 매뉴얼 PDF 링크: '+esc(f.__neisPdf)+'</p>':'');
+  });
+  return '<h1>정보부장 업무 백업</h1><p>수입초등학교 · 저장한 때 '+esc(when)+'</p><p style="font-size:9pt;color:#444">앱에 들어 있는 체크·입력 내용을 그대로 옮겨 적은 보기용 파일입니다. 이 파일은 앱에서 고치거나 지울 수 없고 매월 계속 쌓입니다.</p>'+out.join('');
+}
+window.backupHtml=backupHtml;
 /* ---------- 로그인, 서버 저장(Apps Script) ---------- */
 var GAS_URL='https://script.google.com/macros/s/AKfycbygoBlCl2TjbH3VzR83oj4PDFJMln0Ya1ArQeIDMhJfGt836ePT32LsS8E80PRcxbUA/exec';
 function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res,rej){
@@ -2080,8 +2191,20 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
       showWho();msg('');document.body.classList.remove('locked');
       renderAll();scTo(0,0);stat('저장됨');
       SYNC.dirty();SYNC.start();
+      setTimeout(autoBackup,5000);
     }).catch(function(e){if(expired(e))relogin();else msg('불러오지 못했습니다. 다시 시도하세요.');});
   }
+  /* 월간 백업: 이번 달 백업이 없으면 로그인한 사람 화면에서 한 번 PDF로 저장 */
+  var bkTried={};
+  function autoBackup(){
+    if(!sess||!loaded||rev<=0||!window.backupHtml)return;
+    var key=sess.role+'|'+(new Date().getMonth());if(bkTried[key])return;bkTried[key]=1;
+    gs('backupStatus',sess.token).then(function(r){
+      if(!r||!r.need)return;
+      return gs('backupSave',sess.token,window.backupHtml(),'auto');
+    }).catch(function(e){if(expired(e))return;bkTried[key]=0;});
+  }
+  window.autoBackup=autoBackup;
   window.NEISAPI={load:function(){return gs('neisManual',sess.token);},save:function(t){return gs('adminNeisSave',sess.token,t);}};
   var SYNC=window.SYNC={
     dirty:function(){if(!sess||!loaded)return;stat('저장 중...');clearTimeout(timer);timer=setTimeout(SYNC.push,1500);},
@@ -2162,7 +2285,38 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
     }).catch(function(e){if(expired(e)){el('adm').hidden=true;relogin();}else admMsg('불러오지 못했습니다');});
   }
   function fldDraw(){gs('adminFolderInfo',sess.token).then(function(r){el('fldNow').innerHTML='현재: <a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.name)+'</a>';}).catch(function(){el('fldNow').textContent='';});}
-  el('adm_open').addEventListener('click',function(){el('adm').hidden=false;admMsg('');admDraw();fldDraw();});
+  function bkMsg(t){var e=el('bkMsg');if(e)e.textContent=t||'';}
+  function bkDraw(){
+    var b=el('bkBody');if(!b)return;b.textContent='불러오는 중...';
+    gs('backupList',sess.token).then(function(r){
+      var L=r.list||[];
+      if(!L.length){b.innerHTML='아직 저장된 백업이 없습니다. 이번 달 첫 접속 때 자동으로 저장됩니다.';return;}
+      var h='<table class="admt"><tr><th>저장한 때</th><th>종류</th><th>저장한 사람</th><th>크기</th><th></th></tr>';
+      L.forEach(function(x){var d=new Date(x.at);h+='<tr><td>'+fmt(x.at)+' '+d.toTimeString().slice(0,5)+'</td><td>'+(x.kind==='auto'?'월 1회 자동':'수동')+'</td><td>'+esc(x.by||'')+'</td><td>'+Math.max(1,Math.round((x.size||0)/1024))+'KB</td><td><button class="btn sm" type="button" data-bkid="'+esc(x.id)+'">PDF 보기</button></td></tr>';});
+      h+='</table>';
+      if(r.url)h+='<div style="margin-top:6px"><a href="'+esc(r.url)+'" target="_blank" rel="noopener">구글 드라이브 폴더에서 보기</a></div>';
+      b.innerHTML=h;
+    }).catch(function(e){if(expired(e)){el('adm').hidden=true;relogin();}else b.textContent='목록을 불러오지 못했습니다';});
+  }
+  var bkBody=el('bkBody');
+  if(bkBody)bkBody.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-bkid]');if(!b)return;
+    b.disabled=true;bkMsg('PDF를 불러오는 중입니다');
+    gs('backupGet',sess.token,b.getAttribute('data-bkid')).then(function(r){
+      b.disabled=false;if(r.err)return bkMsg(r.err);bkMsg('');
+      openBlobUrl({url:URL.createObjectURL(toBlob(r.b64,'application/pdf')),name:r.name},r.name);
+    }).catch(function(){b.disabled=false;bkMsg('PDF를 불러오지 못했습니다');});
+  });
+  var bkNow=el('bkNow');
+  if(bkNow)bkNow.addEventListener('click',function(){
+    if(!window.backupHtml)return;
+    bkNow.disabled=true;bkMsg('PDF를 만드는 중입니다. 잠시 기다려 주세요');
+    SYNC.push();
+    gs('backupSave',sess.token,window.backupHtml(),'manual').then(function(r){
+      bkNow.disabled=false;if(r.err)return bkMsg(r.err);bkMsg('저장했습니다: '+r.name);bkDraw();
+    }).catch(function(e){bkNow.disabled=false;bkMsg('저장하지 못했습니다. 잠시 후 다시 시도하세요');});
+  });
+  el('adm_open').addEventListener('click',function(){el('adm').hidden=false;admMsg('');bkMsg('');admDraw();fldDraw();bkDraw();});
   el('fldGo').addEventListener('click',function(){
     var v=el('fldLink').value.trim();if(!v)return admMsg('폴더 링크를 붙여 넣어 주세요');
     var b=el('fldGo');
@@ -2205,7 +2359,7 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
   function tRows(mine){var ks=Object.keys(mine||{}).sort().reverse();if(!ks.length)return '<tr><td colspan="4" class="sm2">아직 입력한 기록이 없습니다</td></tr>';return ks.map(function(k){var r=mine[k];return '<tr><td>'+esc(k.slice(0,4)+'년 '+(+k.slice(5,7))+'월')+'</td><td>'+(r.s)+'점'+(r.s<100?' <span class="sm2">(100점 아님)</span>':'')+'</td><td>'+(r.p==null?'<span class="sm2">-</span>':r.p+'점'+(r.p<100?' <span class="sm2">(100점 아님)</span>':''))+'</td><td class="sm2">'+esc(r.d||'')+'</td></tr>';}).join('');}
   function tMain(n){
     var ym=ymNow();
-    tch.innerHTML='<div class="tbox"><h2>'+esc(n)+' 선생님, 안녕하세요</h2><p class="sm2">매월 사이버보안진단의 날(세 번째 수요일)에 내PC지키미 점수와 Privacy-i 점검 결과 점수를 입력합니다.</p><ol><li>내 PC에서 <b>내PC지키미</b>를 실행해 점검합니다.<span id="tgl"></span></li><li>점검 결과 점수가 100점이 되도록 조치합니다.</li><li><b>Privacy-i</b> 점검 결과를 확인하고, 검출된 개인정보 파일은 삭제하거나 암호화해서 조치한 뒤 점수를 확인합니다.</li><li>아래에 두 점수를 입력하고 저장합니다.</li></ol><div class="trow"><input type="month" id="tym" value="'+ym+'"> <input type="number" id="tsc" min="0" max="100" step="1" placeholder="내PC지키미 점수" style="width:140px"> <input type="number" id="tpi" min="0" max="100" step="1" placeholder="Privacy-i 점수" style="width:140px"> <button class="btn primary" id="tsv" type="button">저장</button></div><div class="sm2" id="tdd"></div><div class="tmsg" id="tmsg"></div><h3 style="margin:14px 0 4px;font-size:15px">내가 입력한 기록</h3><table><tr><th>월</th><th>내PC지키미</th><th>Privacy-i</th><th>입력일</th></tr><tbody id="trw"><tr><td colspan="4" class="sm2">불러오는 중...</td></tr></tbody></table><div class="trow" style="margin-top:14px"><button class="btn" id="tchg" type="button">내 이름이 아니에요</button> <button class="btn" id="tbk" type="button">정보부장·담당자 로그인</button></div></div>';
+    tch.innerHTML='<div class="tbox"><h2>'+esc(n)+' 선생님, 안녕하세요</h2><p class="sm2">매월 사이버보안진단의 날(세 번째 수요일)에 내PC지키미 점수와 Privacy-i 점검 결과 점수를 입력합니다.</p><ol><li>내 PC에서 <b>내PC지키미</b>를 실행해 점검합니다.<span id="tgl"></span></li><li>점검 결과 점수가 100점이 되도록 조치합니다.</li><li><b>Privacy-i</b>가 설치되어 있지 않거나 실행이 안 되면 <a href="http://10.169.1.24/" target="_blank" rel="noopener"><b>Privacy-i 다운로드 사이트 열기</b></a>(학교 내부망에서만 열립니다)에서 바로 내려받아 설치합니다. 점검 결과를 확인하고, 검출된 개인정보 파일은 삭제하거나 암호화해서 조치한 뒤 점수를 확인합니다.</li><li>아래에 두 점수를 입력하고 저장합니다.</li></ol><div class="trow"><input type="month" id="tym" value="'+ym+'"> <input type="number" id="tsc" min="0" max="100" step="1" placeholder="내PC지키미 점수" style="width:140px"> <input type="number" id="tpi" min="0" max="100" step="1" placeholder="Privacy-i 점수" style="width:140px"> <button class="btn primary" id="tsv" type="button">저장</button></div><div class="sm2" id="tdd"></div><div class="tmsg" id="tmsg"></div><h3 style="margin:14px 0 4px;font-size:15px">내가 입력한 기록</h3><table><tr><th>월</th><th>내PC지키미</th><th>Privacy-i</th><th>입력일</th></tr><tbody id="trw"><tr><td colspan="4" class="sm2">불러오는 중...</td></tr></tbody></table><div class="trow" style="margin-top:14px"><button class="btn" id="tchg" type="button">내 이름이 아니에요</button> <button class="btn" id="tbk" type="button">정보부장·담당자 로그인</button></div></div>';
     var q=function(i){return tch.querySelector(i);};
     function dd(){var v=q('#tym').value;q('#tdd').textContent=v?(v.slice(0,4)+'년 '+(+v.slice(5,7))+'월 진단의 날: '+thirdWed(v)):'';}
     dd();q('#tym').addEventListener('change',dd);
