@@ -88,6 +88,14 @@ ul.chk input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--
 ul.chk .tx{flex:1;min-width:0}
 ul.chk li.on label{background:var(--ok-bg);border-color:transparent}
 ul.chk li.on .tx>span:first-child{text-decoration:line-through;text-decoration-color:var(--muted);color:var(--muted)}
+ul.chk summary{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--card);list-style:none}
+ul.chk summary::-webkit-details-marker{display:none}
+ul.chk summary:hover{border-color:var(--accent)}
+ul.chk summary .chev{flex:none;color:var(--muted);font-size:13px;margin-top:2px;transition:transform .15s;transform:rotate(-90deg)}
+ul.chk details[open]>summary .chev{transform:none}
+ul.chk li.on summary{background:var(--ok-bg);border-color:transparent}
+ul.warn li.on summary{background:var(--ok-bg);border-color:transparent}
+ul.chk .itb{padding:6px 4px 4px 14px}
 ul.chk .sm{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 ul.warn label{background:var(--warn-bg);border-color:var(--warn-line)}
 ul.warn li.on label{background:var(--ok-bg);border-color:transparent}
@@ -166,7 +174,7 @@ body.locked #lock{display:flex}
 #adm{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
 #adm[hidden]{display:none}
 .admbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:640px;width:100%;max-height:90vh;overflow:auto}
-.admbox h2{margin:0 0 6px;font-size:18px}.admbox h3{margin:14px 0 4px;font-size:15px}
+.admd{border-top:1px solid var(--line);margin-top:12px;padding-top:6px}.admd>summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}.admbox h2{margin:0 0 6px;font-size:18px}.admbox h3{margin:14px 0 4px;font-size:15px}
 .admt{width:100%;border-collapse:collapse;font-size:14px}.admt th,.admt td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
 .admbox textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:var(--paper);color:var(--ink)}
 .admrow{margin-top:8px;display:flex;gap:10px;align-items:center}
@@ -178,7 +186,7 @@ body.locked #lock{display:flex}
 <div id="roleBtns" class="rolebtns"></div>
 <form id="lockForm" autocomplete="off" style="display:none"><input type="text" id="nm" autocomplete="off" aria-label="이름" placeholder="이름" style="display:none;letter-spacing:normal"><input type="password" id="pw1" autocomplete="off" aria-label="암호"><input type="password" id="pw2" autocomplete="off" aria-label="새 암호 확인" style="display:none"><button class="btn primary" type="submit" id="lockBtn">들어가기</button><button class="btn" type="button" id="lockBack" style="display:none;margin-top:8px">다른 사람으로 들어가기</button><button class="btn" type="button" id="lockCancel" style="display:none;margin-top:8px">취소</button></form>
 <div id="lockMsg" role="status"></div></div></div>
-<div id="adm" hidden><div class="admbox"><h2>담당자 관리</h2><p class="sm2">담당자를 바꾸거나 1년이 지났을 때 초기화합니다. 초기화하면 이름과 암호가 지워지고(암호 6120), 새 담당자가 첫 접속 때 이름과 새 암호를 정합니다.</p><div id="admBody"></div><h3>월간 백업 (PDF, 보기 전용)</h3><p class="sm2">매달 첫 접속 때 한 번 자동으로 저장되고, 계속 쌓입니다. 이 목록에서는 열어 보기만 할 수 있습니다(고치기·지우기 없음). 지금 바로 저장하려면 아래 버튼을 누르세요.</p><div class="admrow"><button class="btn" type="button" id="bkNow">지금 백업하기</button><span id="bkMsg" class="sm2"></span></div><div id="bkBody" class="sm2"></div><h3>저장 위치</h3><p class="sm2">데이터가 저장되는 구글 드라이브 폴더입니다. 다른 폴더(공유 드라이브 포함)로 바꾸려면 그 폴더의 링크를 붙여 넣고 옮기기를 누르세요. 몇 번이든 다시 바꿀 수 있습니다.</p><div id="fldNow" class="sm2"></div><input id="fldLink" type="text" placeholder="https://drive.google.com/drive/folders/..."><div class="admrow"><button class="btn" type="button" id="fldGo">옮기기</button></div><h3>기존 데이터 가져오기</h3><p class="sm2">Claude 화면의 매뉴얼에서 "데이터 복사"로 복사한 내용을 붙여 넣습니다. 서버의 체크·입력 내용이 덮어써집니다. 사진·PDF는 가져오지 않으니 다시 올려야 합니다.</p><textarea id="impTxt" rows="3" placeholder="여기에 붙여 넣기"></textarea><div class="admrow"><button class="btn" type="button" id="impGo">가져오기</button><span id="admMsg" class="sm2"></span></div><div class="admrow"><button class="btn primary" type="button" id="admClose">닫기</button></div></div></div>
+<div id="adm" hidden><div class="admbox"><h2>담당자 관리</h2><p class="sm2">담당자를 바꾸거나 1년이 지났을 때 초기화합니다. 초기화하면 이름과 암호가 지워지고(암호 6120), 새 담당자가 첫 접속 때 이름과 새 암호를 정합니다.</p><div id="admBody"></div><details class="admd" id="bkD"><summary>월간 백업 <span class="sm2" id="bkSum">마지막 백업: 불러오는 중...</span></summary><p class="sm2">매달 첫 접속 때 한 번 자동으로 저장되고, 계속 쌓입니다. 이 목록에서는 열어 보기만 할 수 있습니다(고치기·지우기 없음). 지금 바로 저장하려면 아래 버튼을 누르세요.</p><div class="admrow"><button class="btn" type="button" id="bkNow">지금 백업하기</button><span id="bkMsg" class="sm2"></span></div><div id="bkBody" class="sm2"></div></details><details class="admd" id="fldD"><summary>데이터 저장위치</summary><p class="sm2">데이터가 저장되는 구글 드라이브 폴더입니다. 다른 폴더(공유 드라이브 포함)로 바꾸려면 그 폴더의 링크를 붙여 넣고 옮기기를 누르세요. 몇 번이든 다시 바꿀 수 있습니다.</p><div id="fldNow" class="sm2"></div><input id="fldLink" type="text" placeholder="https://drive.google.com/drive/folders/..."><div class="admrow"><button class="btn" type="button" id="fldGo">옮기기</button></div></details><details class="admd" id="impD"><summary>기존 데이터 가져오기</summary><p class="sm2">Claude 화면의 매뉴얼에서 "데이터 복사"로 복사한 내용을 붙여 넣습니다. 서버의 체크·입력 내용이 덮어써집니다. 사진·PDF는 가져오지 않으니 다시 올려야 합니다.</p><textarea id="impTxt" rows="3" placeholder="여기에 붙여 넣기"></textarea><div class="admrow"><button class="btn" type="button" id="impGo">가져오기</button></div></details><details class="admd" id="logD"><summary>최근 저장 기록</summary><div id="admLog"></div></details><div class="admrow"><span id="admMsg" class="sm2"></span><button class="btn primary" type="button" id="admClose">닫기</button></div></div></div>
 <header class="top">
   <div class="top-in">
     <div class="t-title">
@@ -1011,6 +1019,7 @@ function fldBlock(k){
   return '<div class="fld"><b>적어 두기</b>'+FLD[k].map(function(l,i){return '<label><span>'+esc(l)+'</span><input type="text" class="url" data-fld="'+esc(k)+'" data-fi="'+i+'" value="'+esc(v[i]||'')+'" placeholder="여기에 적어 두세요"></label>';}).join('')+'</div>';
 }
 view.addEventListener('input',function(e){var t=e.target,k=t.getAttribute&&t.getAttribute('data-fld');if(!k)return;if(!state.fld)state.fld={};if(!state.fld[k])state.fld[k]={};state.fld[k][t.getAttribute('data-fi')]=t.value;save();});
+var ITO={};
 function group(title,list,cls,s){
   if(!list.length&&!(editMode&&!s.sitesStep))return '';
   var d=0,nn=0;list.forEach(function(x){if(x.hid)return;nn++;if(state.checks[x.k])d++;});
@@ -1021,9 +1030,13 @@ function group(title,list,cls,s){
       if(editKey===x.k){h+='<li><div class="edrow"><input type="text" class="url" data-etxt value="'+esc(x.txt)+'" style="width:100%"><input type="text" class="url" data-esm value="'+esc(x.sm||'')+'" placeholder="설명(선택)" style="width:100%;margin-top:6px"><div style="margin-top:6px"><button class="btn primary" type="button" data-esave="'+esc(x.k)+'">저장</button> <button class="btn" type="button" data-ecancel="1">취소</button></div></div></li>';return;}
       h+='<li class="'+(x.hid?'hidn':'')+'"><div class="edit"><span style="flex:1;'+(x.hid?'text-decoration:line-through;opacity:.5':'')+'">'+(x.added?'<span class="tag">추가</span>':'')+hjRender(x.txt)+'</span>'+(x.hid?'<button class="btn" type="button" data-erestore="'+esc(x.k)+'">복원</button>':'<button class="btn" type="button" data-eedit="'+esc(x.k)+'">수정</button> <button class="btn" type="button" data-edel="'+esc(x.k)+'">삭제</button>')+'</div></li>';return;
     }
-    h+='<li class="'+(on?'on':'')+'"><label><input type="checkbox" data-k="'+x.k+'"'+(on?' checked':'')+'><span class="tx"><span>'
+    var head='<input type="checkbox" data-k="'+x.k+'"'+(on?' checked':'')+'><span class="tx"><span>'
       +(x.req?'<span class="tag req">필수</span>':'')+(x.aud?'<span class="tag aud">감사 증빙</span>':'')+(x.kind==='w'?'<span class="tag">확인</span>':'')
-      +hjRender(x.txt)+'</span>'+(x.sm?'<span class="sm">'+esc(x.sm)+'</span>':'')+(x.sum?'<span class="sm" data-sum="'+x.sum+'">'+esc(infoSum(x.sum))+'</span>':'')+'</span></label>'+locBlock(x.k)+fldBlock(x.k)+detBlock(x.k)+attBlock(x.k)+asgItemSel(x)+'</li>';
+      +hjRender(x.txt)+'</span></span>';
+    var smh=(x.sm?'<span class="sm">'+esc(x.sm)+'</span>':'')+(x.sum?'<span class="sm" data-sum="'+x.sum+'">'+esc(infoSum(x.sum))+'</span>':'');
+    var bodyh=locBlock(x.k)+fldBlock(x.k)+detBlock(x.k)+attBlock(x.k)+asgItemSel(x);
+    if(!smh&&!bodyh){h+='<li class="'+(on?'on':'')+'"><label>'+head+'</label></li>';return;}
+    h+='<li class="'+(on?'on':'')+'"><details class="it" data-ito="'+esc(x.k)+'"'+(ITO[x.k]?' open':'')+'><summary>'+head+'<span class="chev" aria-hidden="true">▾</span></summary><div class="itb">'+smh+bodyh+'</div></details></li>';
   });
   h+='</ul>';
   if(editMode&&!s.sitesStep){var kd=cls==='warn'?'w':(cls==='ev'?'e':'t');h+='<div class="addrow" data-addrow="'+kd+'"><input type="text" class="url" data-addtxt placeholder="새 항목 내용" style="flex:1;min-width:200px"> <input type="text" class="url" data-addsm placeholder="설명(선택)" style="flex:1;min-width:140px"> <button class="btn primary" type="button" data-addbtn="'+kd+'">추가</button></div>';}
@@ -1067,13 +1080,14 @@ function sitesBlock(){
   var h='<section class="blk"><h3>관리 사이트 목록 <span class="cnt">'+allSites().length+'곳</span></h3><div class="uses">';
   allSites().forEach(function(d){
     var url=siteUrl(d.id);
-    h+='<div class="use col"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>'+esc(d.name)+'</b><div class="sm2">'+esc(d.use||'')+'</div></div>'+'<div style="display:flex;gap:4px;align-items:flex-start;flex:none">'+(isHead()?'<button class="btn sm" type="button" data-smv="up" data-sid="'+d.id+'" aria-label="위로">▲</button><button class="btn sm" type="button" data-smv="dn" data-sid="'+d.id+'" aria-label="아래로">▼</button>':'')+(d.custom?'<button class="btn" type="button" data-del="'+d.id+'">삭제</button>':'')+'</div></div>'
+    var own=((state.info||{})[d.id]||{}).owner||'',sk='st_'+d.id;
+    h+='<details class="use col" data-dvd="'+sk+'"'+(DEVOPEN[sk]?' open':'')+'><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:8px;list-style-position:inside"><span><b>'+esc(d.name)+'</b>'+(own?' <span class="sm2">· 담당 '+esc(own)+'</span>':'')+'<span class="sm2" style="display:block">'+esc(d.use||'')+'</span></span>'+'<span style="display:flex;gap:4px;align-items:flex-start;flex:none">'+(isHead()?'<button class="btn sm" type="button" data-smv="up" data-sid="'+d.id+'" aria-label="위로">▲</button><button class="btn sm" type="button" data-smv="dn" data-sid="'+d.id+'" aria-label="아래로">▼</button>':'')+(d.custom?'<button class="btn" type="button" data-del="'+d.id+'">삭제</button>':'')+'</span></summary>'
       +'<div class="urlrow"><input type="url" class="url" data-url="'+d.id+'" id="url-'+d.id+'" placeholder="주소를 붙여넣으세요" value="'+esc(url)+'" aria-label="'+esc(d.name)+' 주소">'
       +(url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">열기</a>':'')+'</div>'
       +'<div class="urlrow"><input type="text" class="url" data-info="'+d.id+'" data-f="owner" id="owner-'+d.id+'" placeholder="관리 담당자(예: 행정실장, 업체 담당자 이름·연락처)" autocomplete="off" value="'+esc(((state.info||{})[d.id]||{}).owner||'')+'" aria-label="'+esc(d.name)+' 관리 담당자"></div>'
       +siteGuide(d)
       +'<div class="urlrow"><input type="text" class="url" data-info="'+d.id+'" data-f="uid" id="uid-'+d.id+'" placeholder="아이디(선택)" autocomplete="off" value="'+esc(((state.info||{})[d.id]||{}).uid||'')+'" aria-label="'+esc(d.name)+' 아이디">'
-      +'<input type="text" class="url" data-info="'+d.id+'" data-f="memo" id="memo-'+d.id+'" placeholder="비밀번호는 어디에 있는지(예: 전임자, 행정실장, 보안 메모)" autocomplete="off" value="'+esc(((state.info||{})[d.id]||{}).memo||'')+'" aria-label="'+esc(d.name)+' 메모"></div></div>';
+      +'<input type="text" class="url" data-info="'+d.id+'" data-f="memo" id="memo-'+d.id+'" placeholder="비밀번호는 어디에 있는지(예: 전임자, 행정실장, 보안 메모)" autocomplete="off" value="'+esc(((state.info||{})[d.id]||{}).memo||'')+'" aria-label="'+esc(d.name)+' 메모"></div></details>';
   });
   h+='<div class="use col"><b>사이트 추가</b><div class="urlrow"><input type="text" class="url" id="newName" placeholder="사이트 이름"><input type="text" class="url" id="newUse" placeholder="용도(선택)"><button class="btn primary" id="addSite" type="button">추가</button></div></div>';
   return h+'<div class="sm2">비밀번호 자체는 이 페이지에 적지 마세요. 이 브라우저에 그대로 저장되어 보안 점검에서 지적될 수 있습니다. 대신 어디에 보관되어 있는지만 적어 두세요.</div></div></section>';
@@ -1178,10 +1192,11 @@ view.addEventListener('click',function(e){
   var t=e.target;
   if(t.id==='addSite'){var nm=document.getElementById('newName').value.trim();if(!nm)return;state.custom.push({id:'c'+Date.now(),name:nm,use:document.getElementById('newUse').value.trim(),todo:'',custom:true});save();var y1=scY();renderAll();scTo(0,y1);return;}
   var sm=t.closest&&t.closest('[data-smv]');
+  if(sm){e.preventDefault();}
   if(sm&&isHead()){var ids=allSites().map(function(x){return x.id;}),i0=ids.indexOf(sm.getAttribute('data-sid')),j0=i0+(sm.getAttribute('data-smv')==='up'?-1:1);
     if(i0>=0&&j0>=0&&j0<ids.length){var tmp=ids[i0];ids[i0]=ids[j0];ids[j0]=tmp;if(!state.fld)state.fld={};state.fld.__sord=ids;save();var ys=scY();renderAll();scTo(0,ys);}
     return;}
-  var dl=t.getAttribute&&t.getAttribute('data-del');if(dl){state.custom=state.custom.filter(function(c){return c.id!==dl;});delete state.checks['site.'+dl];save();var y2=scY();renderAll();scTo(0,y2);return;}
+  var dl=t.getAttribute&&t.getAttribute('data-del');if(dl){e.preventDefault();state.custom=state.custom.filter(function(c){return c.id!==dl;});delete state.checks['site.'+dl];save();var y2=scY();renderAll();scTo(0,y2);return;}
   if(t.id==='next')go(state.cur+1);
   else if(t.id==='prev')go(state.cur-1);
   else if(t.id==='cpTree'){
@@ -1895,6 +1910,7 @@ function isHead(){return !window.SESS_ROLE||window.SESS_ROLE==='head';}
 function attYear(f){var m=/^(\d{4})/.exec(f.date||'');return m?m[1]:'연도 미상';}
 function linkLi(f,k){return '<li>🔗 <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a> <span class="sm2">'+esc(f.date||'')+'</span>'+(isHead()?' <button class="btn" type="button" data-attdel="'+esc(k)+'" data-id="'+esc(f.id)+'">삭제</button>':'')+'</li>';}
 view.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.hasAttribute('data-atto'))ATTO[d.getAttribute('data-atto')]=d.open;},true);
+view.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.hasAttribute('data-ito'))ITO[d.getAttribute('data-ito')]=d.open;},true);
 function lnkBlock(k){
   if(!isHead())return '';
   return '<div class="lnkrow" data-lnkrow="'+esc(k)+'"><input type="text" class="url" data-lnkname placeholder="이름(선택)" style="max-width:160px"> <input type="text" class="url" data-lnkurl placeholder="드라이브 폴더 링크 붙여넣기" style="flex:1;min-width:180px"> <button class="btn" type="button" data-lnkadd="'+esc(k)+'">링크 추가</button> <span class="sm2" data-lnkmsg></span></div>';
@@ -2280,8 +2296,8 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
         h+='<tr><td>'+esc(x.label)+'</td><td>'+esc(x.name)+'</td><td>'+fmt(x.changed)+' ('+x.days+'일 전)'+(old&&x.role!=='head'?' <b class="warnb">1년 경과</b>':'')+'</td><td>'+(x.first?'첫 접속 대기':'사용 중')+'</td><td>'+(x.role==='head'?'':'<button class="btn sm" type="button" data-admreset="'+x.role+'">초기화</button>')+'</td></tr>';
       });
       h+='</table>';
-      h+='<h3>최근 저장 기록</h3><ul class="sm2">'+(r.log.length?r.log.map(function(l){return '<li>'+fmt(l.at)+' '+new Date(l.at).toTimeString().slice(0,5)+' '+esc(l.by)+' · '+esc((l.keys||[]).join(', '))+'</li>';}).join(''):'<li>아직 없습니다</li>')+'</ul>';
-      el('admBody').innerHTML=h;
+      var lg='<ul class="sm2">'+(r.log.length?r.log.map(function(l){return '<li>'+fmt(l.at)+' '+new Date(l.at).toTimeString().slice(0,5)+' '+esc(l.by)+' · '+esc((l.keys||[]).join(', '))+'</li>';}).join(''):'<li>아직 없습니다</li>')+'</ul>';
+      el('admBody').innerHTML=h;el('admLog').innerHTML=lg;
     }).catch(function(e){if(expired(e)){el('adm').hidden=true;relogin();}else admMsg('불러오지 못했습니다');});
   }
   function fldDraw(){gs('adminFolderInfo',sess.token).then(function(r){el('fldNow').innerHTML='현재: <a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.name)+'</a>';}).catch(function(){el('fldNow').textContent='';});}
@@ -2290,13 +2306,14 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
     var b=el('bkBody');if(!b)return;b.textContent='불러오는 중...';
     gs('backupList',sess.token).then(function(r){
       var L=r.list||[];
+      var sm=el('bkSum');if(sm)sm.textContent=L.length?'마지막 백업: '+fmt(L[0].at)+' '+new Date(L[0].at).toTimeString().slice(0,5):'마지막 백업: 아직 없음';
       if(!L.length){b.innerHTML='아직 저장된 백업이 없습니다. 이번 달 첫 접속 때 자동으로 저장됩니다.';return;}
       var h='<table class="admt"><tr><th>저장한 때</th><th>종류</th><th>저장한 사람</th><th>크기</th><th></th></tr>';
       L.forEach(function(x){var d=new Date(x.at);h+='<tr><td>'+fmt(x.at)+' '+d.toTimeString().slice(0,5)+'</td><td>'+(x.kind==='auto'?'월 1회 자동':'수동')+'</td><td>'+esc(x.by||'')+'</td><td>'+Math.max(1,Math.round((x.size||0)/1024))+'KB</td><td><button class="btn sm" type="button" data-bkid="'+esc(x.id)+'">PDF 보기</button></td></tr>';});
       h+='</table>';
       if(r.url)h+='<div style="margin-top:6px"><a href="'+esc(r.url)+'" target="_blank" rel="noopener">구글 드라이브 폴더에서 보기</a></div>';
       b.innerHTML=h;
-    }).catch(function(e){if(expired(e)){el('adm').hidden=true;relogin();}else b.textContent='목록을 불러오지 못했습니다';});
+    }).catch(function(e){if(expired(e)){el('adm').hidden=true;relogin();}else {b.textContent='목록을 불러오지 못했습니다';var sm2=el('bkSum');if(sm2)sm2.textContent='마지막 백업: 확인하지 못함';}});
   }
   var bkBody=el('bkBody');
   if(bkBody)bkBody.addEventListener('click',function(e){
@@ -2316,7 +2333,7 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
       bkNow.disabled=false;if(r.err)return bkMsg(r.err);bkMsg('저장했습니다: '+r.name);bkDraw();
     }).catch(function(e){bkNow.disabled=false;bkMsg('저장하지 못했습니다. 잠시 후 다시 시도하세요');});
   });
-  el('adm_open').addEventListener('click',function(){el('adm').hidden=false;admMsg('');bkMsg('');admDraw();fldDraw();bkDraw();});
+  el('adm_open').addEventListener('click',function(){[].forEach.call(document.querySelectorAll('#adm details.admd'),function(x){x.open=false;});el('adm').hidden=false;admMsg('');bkMsg('');admDraw();fldDraw();bkDraw();});
   el('fldGo').addEventListener('click',function(){
     var v=el('fldLink').value.trim();if(!v)return admMsg('폴더 링크를 붙여 넣어 주세요');
     var b=el('fldGo');
@@ -2325,6 +2342,10 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
     gs('adminMoveFolder',sess.token,v).then(function(r){b.disabled=false;b.textContent='옮기기';if(r.err)return admMsg(r.err);el('fldLink').value='';admMsg(r.moved+'개 파일을 "'+r.name+'" 폴더로 옮겼습니다');fldDraw();}).catch(function(){b.disabled=false;b.textContent='옮기기';admMsg('옮기지 못했습니다. 잠시 후 다시 시도하세요');});
   });
   el('admClose').addEventListener('click',function(){el('adm').hidden=true;});
+  /* 창 바깥(어두운 부분)을 누르면 팝업 닫기: 누르기와 떼기가 모두 바깥일 때만 */
+  var ovDown=null;
+  document.addEventListener('mousedown',function(e){var t=e.target;ovDown=(t&&(t.id==='adm'||t.id==='stfp'))?t:null;},true);
+  document.addEventListener('click',function(e){var t=e.target;if(ovDown&&t===ovDown&&(t.id==='adm'||t.id==='stfp'))t.hidden=true;ovDown=null;});
   el('admBody').addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-admreset]');if(!b)return;
     if(b.getAttribute('data-arm')!=='1'){b.setAttribute('data-arm','1');b.textContent='이름과 암호가 지워집니다. 한 번 더';setTimeout(function(){b.removeAttribute('data-arm');b.textContent='초기화';},4000);return;}
