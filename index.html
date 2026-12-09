@@ -95,6 +95,7 @@ ul.chk summary .chev{flex:none;color:var(--muted);font-size:13px;margin-top:2px;
 ul.chk details[open]>summary .chev{transform:none}
 ul.chk li.on summary{background:var(--ok-bg);border-color:transparent}
 ul.warn li.on summary{background:var(--ok-bg);border-color:transparent}
+ul.chk li.pend summary,ul.chk li.pend label{border-color:#e08a1e;background:rgba(224,138,30,.14)}.pendbar{border-left:4px solid #e08a1e}
 ul.chk .itb{padding:6px 4px 4px 14px}
 ul.chk .sm{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 ul.warn label{background:var(--warn-bg);border-color:var(--warn-line)}
@@ -1035,8 +1036,10 @@ function group(title,list,cls,s){
       +hjRender(x.txt)+'</span></span>';
     var smh=(x.sm?'<span class="sm">'+esc(x.sm)+'</span>':'')+(x.sum?'<span class="sm" data-sum="'+x.sum+'">'+esc(infoSum(x.sum))+'</span>':'');
     var bodyh=locBlock(x.k)+fldBlock(x.k)+detBlock(x.k)+attBlock(x.k)+asgItemSel(x);
-    if(!smh&&!bodyh){h+='<li class="'+(on?'on':'')+'"><label>'+head+'</label></li>';return;}
-    h+='<li class="'+(on?'on':'')+'"><details class="it" data-ito="'+esc(x.k)+'"'+(ITO[x.k]?' open':'')+'><summary>'+head+'<span class="chev" aria-hidden="true">▾</span></summary><div class="itb">'+smh+bodyh+'</div></details></li>';
+    var pcls0=(s.id==='m4'&&monPend()&&!on&&state.mode==='manual')?' pend':'';
+    if(!smh&&!bodyh){h+='<li class="'+(on?'on':'')+pcls0+'"><label>'+head+'</label></li>';return;}
+    var pcls=(s.id==='m4'&&monPend()&&!on&&state.mode==='manual')?' pend':'';
+    h+='<li class="'+(on?'on':'')+pcls+'"><details class="it" data-ito="'+esc(x.k)+'"'+(ITO[x.k]?' open':'')+'><summary>'+head+'<span class="chev" aria-hidden="true">▾</span></summary><div class="itb">'+smh+bodyh+'</div></details></li>';
   });
   h+='</ul>';
   if(editMode&&!s.sitesStep){var kd=cls==='warn'?'w':(cls==='ev'?'e':'t');h+='<div class="addrow" data-addrow="'+kd+'"><input type="text" class="url" data-addtxt placeholder="새 항목 내용" style="flex:1;min-width:200px"> <input type="text" class="url" data-addsm placeholder="설명(선택)" style="flex:1;min-width:140px"> <button class="btn primary" type="button" data-addbtn="'+kd+'">추가</button></div>';}
@@ -1121,6 +1124,7 @@ function renderView(){
   var h='<div class="eyebrow">'+esc(s.part)+(s.cov?' · 점검표 '+esc(s.cov):'')+' · '+(i)+' / '+(STEPS.length-1)+'</div>';
   h+='<h2>'+esc(s.title)+(s.sitesStep||!isHead()?'':' <button class="btn" type="button" data-edtoggle="1" style="font-size:12px;vertical-align:middle">'+(editMode?'편집 끝내기':'항목 편집')+'</button>')+'</h2><div class="chips"><span class="chip">근거 <b>'+esc(s.basis)+'</b></span><span class="chip">시기 <b>'+esc(s.when)+'</b></span></div>';
   h+='<p class="lead">'+esc(s.lead)+'</p>';
+  if(s.id==='m4'&&monPend()&&state.mode==='manual'){var po=m4Open().length;h+='<div class="note pendbar"><b>📌 '+esc(monTitle(monPend()))+' 점검 완료 대기</b> '+(po?'— 아직 체크 안 된 항목 <b>'+po+'개</b>가 주황색으로 표시돼 있습니다. 모두 체크하면 완료 버튼이 눌러집니다.':'— 모든 항목이 체크됐습니다.')+'<div style="margin-top:8px"><button class="btn primary" type="button" data-monfin="1"'+(po?' disabled':'')+'>'+esc(monTitle(monPend()))+' 완료하기 (다음 달로 넘어가고 체크 해제)</button> <button class="btn" type="button" data-moncancel="1">대기 취소</button></div></div>';}
   h+=useBlock(s);
   h+=relBlock(s);
   if(s.tree){h+='<section class="blk"><h3>구글 드라이브 증빙 폴더 구조 <button class="btn" id="cpTree" type="button" style="margin-left:auto">복사</button></h3><pre class="tree" id="tree">'+esc(s.tree)+'</pre></section>';}
@@ -1415,8 +1419,30 @@ function renderMonthly(){
   var chDocs={};m.staff.forEach(function(p){if(ch[p.id])(p.docs||'').split(',').forEach(function(d){d=d.trim();if(d)chDocs[d]=1;});});
   if(Object.keys(chDocs).length)h+='<div class="note">이번 달 변경으로 고쳐야 할 문서: <b>'+esc(Object.keys(chDocs).join(', '))+'</b></div>';
   if(monEdit)h+='<div class="use col" style="margin-top:8px"><b>항목 추가</b><div class="urlrow"><input type="text" class="url" id="msName" placeholder="항목 이름"><select class="url" id="msGrp" style="flex:none;width:130px">'+grpList(m.staff).map(function(g){return '<option>'+esc(g)+'</option>';}).join('')+'</select><input type="text" class="url" id="msGrpNew" placeholder="새 구분 이름(선택)" style="flex:none;width:140px"><button class="btn primary" type="button" data-ma="addstaff">추가</button></div></div>';h+='</section>';
-  h+='<section class="blk"><h3>4. 기안문 본문과 첨부 표</h3><textarea id="monBody" class="url" rows="6" style="width:100%" readonly></textarea><div class="urlrow" style="margin-top:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-ma="cpbody">본문 복사</button><button class="btn primary" type="button" data-ma="cptable">첨부 표 복사</button><button class="btn primary" type="button" data-ma="print">PDF로 인쇄</button><button class="btn" type="button" data-ma="savehtml">인쇄용 파일 저장(.html)</button><button class="btn" type="button" data-ma="confirm">'+(md.confirmed?'확정 취소':'이 달 확정(담당자 기록 저장)')+'</button></div><div class="sm2" id="monMsg" style="margin-top:6px">표를 복사해서 한글 문서에 붙여 넣고 저장한 뒤 기안의 붙임으로 올리세요.</div><div id="monPrev" class="prevbox"></div></section>';
+  h+='<section class="blk"><h3>4. 기안문 본문과 첨부 표</h3><textarea id="monBody" class="url" rows="6" style="width:100%" readonly></textarea><div class="urlrow" style="margin-top:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-ma="cpbody">본문 복사</button><button class="btn primary" type="button" data-ma="cptable">첨부 표 복사</button><button class="btn primary" type="button" data-ma="print">PDF로 인쇄</button><button class="btn" type="button" data-ma="savehtml">인쇄용 파일 저장(.html)</button><button class="btn" type="button" data-ma="confirm">'+(md.confirmed?'확정 취소':'이 달 확정(담당자 기록 저장)')+'</button><button class="btn primary" type="button" data-ma="finish">'+esc(monTitle(ym))+' 점검 완료 → 다음 달</button></div>'+(md.done?'<div class="sm2" style="margin-top:6px">✓ 이 달은 완료 처리됐습니다('+esc(new Date(md.doneAt||0).toLocaleDateString('ko-KR'))+')</div>':'')+'<div class="sm2" style="margin-top:4px">"완료"를 누르면 업무매뉴얼 "매월 점검 업무"에서 빠진 항목이 있는지 확인합니다. 모두 체크돼 있으면 바로 완료되고 다음 달로 넘어가며 체크가 해제됩니다.</div><div class="sm2" id="monMsg" style="margin-top:6px">표를 복사해서 한글 문서에 붙여 넣고 저장한 뒤 기안의 붙임으로 올리세요.</div><div id="monPrev" class="prevbox"></div></section>';
   view.innerHTML=h;monPreview();
+}
+function m4Step(){return MODES.manual.steps.filter(function(x){return x.id==='m4';})[0];}
+function m4Items(){var st=m4Step();return st?itemsRaw(st).filter(function(x){return !x.hid;}):[];}
+function m4Open(){return m4Items().filter(function(x){return !state.checks[x.k];});}
+function ymNext(ym){var y=+ym.slice(0,4),mo=+ym.slice(5,7)+1;if(mo>12){mo=1;y++;}return y+'-'+('0'+mo).slice(-2);}
+function monPend(){return (state.fld&&state.fld.__monPend)||'';}
+function monFinish(){
+  var m=monInit(),ym=m.ym,md=monData(ym);
+  if(!md.confirmed){md.confirmed=true;md.staff=JSON.parse(JSON.stringify(m.staff));}
+  md.done=true;md.doneAt=Date.now();
+  m4Items().forEach(function(x){delete state.checks[x.k];});
+  m.ym=ymNext(ym);
+  if(state.fld)delete state.fld.__monPend;
+  save();return ym;
+}
+function monFinishFlow(){
+  var m=monInit(),ym=m.ym,open=m4Open();
+  if(!open.length){var done=monFinish();setMode('month');renderAll();monMsg(monTitle(done)+' 점검을 완료했습니다. '+monTitle(m.ym)+'로 넘어갔고 업무매뉴얼 "매월 점검 업무" 체크는 모두 해제했습니다.');return true;}
+  if(!state.fld)state.fld={};state.fld.__monPend=ym;save();
+  if(state.mode!=='manual')setMode('manual');
+  var ix=-1;MODES.manual.steps.forEach(function(x,i){if(x.id==='m4')ix=i;});
+  STEPS=MODES.manual.steps;if(ix>=0)state.cur=ix;save();renderAll();scTo(0,0);return false;
 }
 function monMsg(t){var e=document.getElementById('monMsg');if(e)e.textContent=t;}
 view.addEventListener('change',function(e){
@@ -1449,6 +1475,7 @@ view.addEventListener('click',function(e){
     if(!ks.length){monMsg('불러올 지난달 기록이 없습니다.');return;}
     var pv=m.months[ks[ks.length-1]];md.res=JSON.parse(JSON.stringify(pv.res||{}));save();renderAll();scTo(0,y);
   }
+  else if(a==='finish'){monFinishFlow();return;}
   else if(a==='confirm'){
     if(md.confirmed){md.confirmed=false;delete md.staff;}else{md.confirmed=true;md.staff=JSON.parse(JSON.stringify(m.staff));}
     save();renderAll();scTo(0,y);
@@ -1910,6 +1937,12 @@ function isHead(){return !window.SESS_ROLE||window.SESS_ROLE==='head';}
 function attYear(f){var m=/^(\d{4})/.exec(f.date||'');return m?m[1]:'연도 미상';}
 function linkLi(f,k){return '<li>🔗 <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a> <span class="sm2">'+esc(f.date||'')+'</span>'+(isHead()?' <button class="btn" type="button" data-attdel="'+esc(k)+'" data-id="'+esc(f.id)+'">삭제</button>':'')+'</li>';}
 view.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.hasAttribute('data-atto'))ATTO[d.getAttribute('data-atto')]=d.open;},true);
+view.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-monfin],[data-moncancel]');if(!b)return;
+  if(b.hasAttribute('data-moncancel')){if(state.fld)delete state.fld.__monPend;save();renderAll();return;}
+  if(m4Open().length)return;
+  var d=monFinish();setMode('month');renderAll();monMsg(monTitle(d)+' 점검을 완료했습니다. '+monTitle(monInit().ym)+'로 넘어갔고 업무매뉴얼 "매월 점검 업무" 체크는 모두 해제했습니다.');
+});
 view.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.hasAttribute('data-ito'))ITO[d.getAttribute('data-ito')]=d.open;},true);
 function lnkBlock(k){
   if(!isHead())return '';
@@ -2066,7 +2099,7 @@ function backupHtml(){
   });
   sec('5. 월간 보고서',function(){
     var m=monInit(),ks=Object.keys(m.months||{}).sort().reverse(),h='';
-    if(ks.length)h+=tb(['월','점검일','확정'],ks.slice(0,24).map(function(k){return [k,m.months[k].date||'',m.months[k].confirmed?'확정':'작성 중'];}),['30%','40%','30%']);
+    if(ks.length)h+=tb(['월','점검일','확정'],ks.slice(0,24).map(function(k){return [k,m.months[k].date||'',m.months[k].done?'완료':(m.months[k].confirmed?'확정':'작성 중')];}),['30%','40%','30%']);
     h+='<h3>'+esc(monTitle(m.ym))+' 보고서(현재 선택된 달)</h3>'+monReport(m.ym,true);
     return h;
   });
