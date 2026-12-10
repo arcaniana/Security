@@ -168,6 +168,9 @@ body.locked #lock{display:flex}
 .rolebtns{display:flex;flex-direction:column;gap:8px}
 .rolebtn{width:100%;padding:12px;display:flex;gap:8px;justify-content:center;align-items:baseline}
 .rolebtn span{font-size:13px;color:var(--muted)}
+.rolebtn.tbig{padding:20px 12px;font-size:19px}.rolebtn.tbig span{color:inherit;opacity:.85}
+.lockbox #lockYm{font-size:17px;font-weight:700;color:var(--accent,#1f6159);margin-bottom:4px}
+.rolesep{margin:18px 0 2px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .lockbox #nm{width:100%;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:18px;text-align:center;background:var(--paper);color:var(--ink)}
 #lockMsg.ok{color:var(--ok,#1a7a4c)}
 .who{font-size:13px;font-weight:700;margin-right:4px}
@@ -183,7 +186,7 @@ body.locked #lock{display:flex}
 </style>
 </head>
 <body class="locked">
-<div id="lock"><div class="lockbox"><h1 id="lockTitle">정보부장 업무매뉴얼</h1><p id="lockSub">불러오는 중...</p>
+<div id="lock"><div class="lockbox"><div id="lockYm"></div><h1 id="lockTitle">정보보안 점검</h1><p id="lockSub">불러오는 중...</p>
 <div id="roleBtns" class="rolebtns"></div>
 <form id="lockForm" autocomplete="off" style="display:none"><input type="text" id="nm" autocomplete="off" aria-label="이름" placeholder="이름" style="display:none;letter-spacing:normal"><input type="password" id="pw1" autocomplete="off" aria-label="암호"><input type="password" id="pw2" autocomplete="off" aria-label="새 암호 확인" style="display:none"><button class="btn primary" type="submit" id="lockBtn">들어가기</button><button class="btn" type="button" id="lockBack" style="display:none;margin-top:8px">다른 사람으로 들어가기</button><button class="btn" type="button" id="lockCancel" style="display:none;margin-top:8px">취소</button></form>
 <div id="lockMsg" role="status"></div></div></div>
@@ -2209,15 +2212,16 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
     el('pw1').placeholder=setup?'새 암호(4자 이상)':'암호';
     el('pw2').placeholder='새 암호 한 번 더';
     el('lockBtn').textContent=setup?'저장하고 들어가기':'들어가기';
-    var sub={pick:'누구로 들어가시나요?',pw:(role?labelOf(role):'')+' 암호를 입력하세요',setup:'처음 접속입니다. 이름과 새 암호를 정해 주세요(6120은 사용할 수 없습니다)',change:'이름과 암호를 바꿉니다'}[m];
+    var sub={pick:'수입초등학교 · 매월 PC 점검 결과 입력',pw:(role?labelOf(role):'')+' 암호를 입력하세요',setup:'처음 접속입니다. 이름과 새 암호를 정해 주세요(6120은 사용할 수 없습니다)',change:'이름과 암호를 바꿉니다'}[m];
     el('lockSub').textContent=sub;
     try{(setup?el('nm'):el('pw1')).focus();}catch(e){}
   }
   function labelOf(r){for(var i=0;i<roster.length;i++)if(roster[i].role===r)return roster[i].label+(roster[i].name&&roster[i].name!==roster[i].label?'('+roster[i].name+')':'');return r;}
   function drawRoster(){
-    el('roleBtns').innerHTML=roster.map(function(r){return '<button type="button" class="btn rolebtn" data-role="'+r.role+'"><b>'+esc(r.label)+'</b>'+(r.name&&r.name!==r.label?'<span>'+esc(r.name)+'</span>':'')+(r.first?'<span class="sm2">처음 접속 전</span>':'')+'</button>';}).join('')+'<button type="button" class="btn rolebtn" data-role="teacher"><b>일반 교직원</b><span>내PC지키미 점수 입력</span></button>';
+    el('roleBtns').innerHTML='<button type="button" class="btn primary rolebtn tbig" data-role="teacher"><b>일반 교직원</b><span>PC 점검 결과 입력</span></button><div class="rolesep">정보부장 · 담당자</div>'+roster.map(function(r){return '<button type="button" class="btn rolebtn" data-role="'+r.role+'"><b>'+esc(r.label)+'</b>'+(r.name&&r.name!==r.label?'<span>'+esc(r.name)+'</span>':'')+(r.first?'<span class="sm2">처음 접속 전</span>':'')+'</button>';}).join('');
   }
   function loadRoster(){
+    try{var dt=new Date();el('lockYm').textContent=dt.getFullYear()+'년 '+(dt.getMonth()+1)+'월';}catch(e){}
     msg('불러오는 중...');
     gs('getRoster').then(function(r){roster=r;drawRoster();msg('');var last=null;try{last=localStorage.getItem('suip_lastrole');}catch(e){}var ok=false;if(last)for(var i=0;i<roster.length;i++)if(roster[i].role===last)ok=true;if(ok){role=last;setUI('pw');}else{setUI('pick');if(last==='teacher'&&tName())showTeacher();}}).catch(function(e){
       msg('서버에 연결하지 못했습니다. 잠시 뒤 새로고침하세요.');
