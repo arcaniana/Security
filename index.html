@@ -2572,7 +2572,7 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
     q('#tbk').onclick=function(){try{localStorage.removeItem('suip_lastrole');}catch(e){}tHide();};
     if(window.SESS_ROLE){q('#tbk').textContent='← 돌아가기';q('#tbk').onclick=tHide;}
   }
-  (function(){var m=document.querySelector('.mgmt-m');if(!m)return;var mb=document.createElement('button');mb.className='btn sm';mb.id='myscore';mb.type='button';mb.textContent='내 PC 점수 입력';m.insertBefore(mb,m.firstChild);
+  (function(){var m=document.querySelector('.mgmt-m');if(!m)return;var mb=document.createElement('button');mb.className='btn sm';mb.id='myscore';mb.type='button';mb.textContent='내 PC 점수 입력';var mg=document.querySelector('.mgmt');if(mg)mg.parentNode.insertBefore(mb,mg);else m.insertBefore(mb,m.firstChild);
     mb.onclick=function(){if(!tName()&&sess&&sess.name&&sess.name!==sess.label&&!/^(정보부장|담당자)/.test(sess.name)){try{localStorage.setItem('suip_tname',sess.name);}catch(e){}}showTeacher();};})();
   /* 정보부장: 교직원 점수 현황 */
   var sp=document.createElement('div');sp.id='stfp';sp.hidden=true;document.body.appendChild(sp);
