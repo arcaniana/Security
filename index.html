@@ -1122,21 +1122,22 @@ function relBlock(s){
 }
 function renderView(){
   var i=state.cur,s=STEPS[i],all=items(s,editMode);
+  var part=!!(window.SESS_ROLE&&window.SESS_ROLE!=='head'&&MODES[state.mode]&&MODES[state.mode].asg&&!asgHas(s.id,window.SESS_ROLE));
   var todo=all.filter(function(x){return x.kind==='t';}),warn=all.filter(function(x){return x.kind==='w';}),ev=all.filter(function(x){return x.kind==='e';});
   var st=stat(s),done=isDone(i),last=i===STEPS.length-1;
   var h='<div class="eyebrow">'+esc(s.part)+(s.cov?' · 점검표 '+esc(s.cov):'')+' · '+(i)+' / '+(STEPS.length-1)+'</div>';
-  h+='<h2>'+esc(s.title)+(s.sitesStep||!isHead()?'':' <button class="btn" type="button" data-edtoggle="1" style="font-size:12px;vertical-align:middle">'+(editMode?'편집 끝내기':'항목 편집')+'</button>')+'</h2><div class="chips"><span class="chip">근거 <b>'+esc(s.basis)+'</b></span><span class="chip">시기 <b>'+esc(s.when)+'</b></span></div>';
-  h+='<p class="lead">'+esc(s.lead)+'</p>';
+  h+='<h2>'+esc(s.title)+(s.sitesStep||!isHead()?'':' <button class="btn" type="button" data-edtoggle="1" style="font-size:12px;vertical-align:middle">'+(editMode?'편집 끝내기':'항목 편집')+'</button>')+'</h2><div class="chips"><span class="chip">근거 <b>'+esc(s.basis)+'</b></span><span class="chip">시기 <b>'+esc(s.when)+'</b></span></div>'+(part?'<div class="note" style="margin:6px 0">이 단계에서 <b>맡으신 업무만</b> 보입니다.</div>':'');
+  if(!part)h+='<p class="lead">'+esc(s.lead)+'</p>';
   if(s.id==='m4'&&monPend()&&state.mode==='manual'){var po=m4Open().length;h+='<div class="note pendbar"><b>📌 '+esc(monTitle(monPend()))+' 점검 완료 대기</b> '+(po?'— 아직 체크 안 된 항목 <b>'+po+'개</b>가 주황색으로 표시돼 있습니다. 모두 체크하면 완료 버튼이 눌러집니다.':'— 모든 항목이 체크됐습니다.')+'<div style="margin-top:8px"><button class="btn primary" type="button" data-monfin="1"'+(po?' disabled':'')+'>'+esc(monTitle(monPend()))+' 완료하기 (다음 달로 넘어가고 체크 해제)</button> <button class="btn" type="button" data-moncancel="1">대기 취소</button></div></div>';}
-  h+=useBlock(s);
-  h+=relBlock(s);
-  if(s.tree){h+='<section class="blk"><h3>구글 드라이브 증빙 폴더 구조 <button class="btn" id="cpTree" type="button" style="margin-left:auto">복사</button></h3><pre class="tree" id="tree">'+esc(s.tree)+'</pre></section>';}
-  if(s.sitesStep)h+=sitesBlock();
+  if(!part){h+=useBlock(s);
+  h+=relBlock(s);}
+  if(s.tree&&!part){h+='<section class="blk"><h3>구글 드라이브 증빙 폴더 구조 <button class="btn" id="cpTree" type="button" style="margin-left:auto">복사</button></h3><pre class="tree" id="tree">'+esc(s.tree)+'</pre></section>';}
+  if(s.sitesStep&&!part)h+=sitesBlock();
   h+=group(s.gt||(s.sitesStep?'권한 인계 확인':(s.id==='s0'?'따라하기':'문서에 들어 있는지 확인')),todo,'do',s);
   h+=group('확인 필요',warn,'warn',s);
   h+=group(s.evt||'제출할 서류 확보',ev,'ev',s);
   var noEv=(s.ev||[]).filter(function(t){return t.indexOf('제출 자료 없음')===0;});
-  if(noEv.length)h+='<div class="note">'+esc(noEv[0])+'</div>';
+  if(noEv.length&&!part)h+='<div class="note">'+esc(noEv[0])+'</div>';
   if(done)h+='<div class="done-banner">이 단계를 마쳤습니다.'+(last?' 모든 준비가 끝났습니다.':' 다음 단계가 열렸습니다.')+'</div>';
   h+='<div class="nav"><button class="btn" id="prev" type="button"'+(i===0?' disabled':'')+'>이전 단계</button>';
   if(!done)h+='<span class="hint">남은 항목 '+(st.total-st.done)+'개를 체크하면 다음 단계로 넘어갈 수 있습니다</span>';
