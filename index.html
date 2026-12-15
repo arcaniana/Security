@@ -859,6 +859,7 @@ MODES.month={label:'월간 보고서',sub:'매달 기안 한 번으로 끝내는
 MODES.qa={label:'교육청 문의',sub:'궁금한 것을 적어 두고 답변을 기록합니다',monthly:true,qa:true,steps:MODES.manual.steps};
 MODES.dev={label:'기기 현황',sub:'실별 PC·노트북·태블릿 현황과 담당자',monthly:true,dev:true,steps:MODES.manual.steps};
 MODES.neis={label:'나이스 업무',sub:'나이스 메뉴 찾기와 학년 초·학기말·학년 말 순서 따라하기',monthly:true,neis:true,steps:MODES.manual.steps};
+MODES.forms={label:'각종양식',sub:'한글 양식을 받고, 고친 양식을 올려 둡니다',monthly:true,forms:true,steps:MODES.manual.steps};
 MODES.loan={label:'정보기기 반출입',sub:'반출할 때 적고, 돌아오면 반납 버튼을 누릅니다',monthly:true,loan:true,steps:MODES.manual.steps};
 var STEPS=MODES.manual.steps;
 /* ---------- 담당자 업무 배정 ---------- */
@@ -867,7 +868,7 @@ ASGR.forEach(function(r){MODES['a_'+r[0]]={label:r[1],sub:r[1]+'에게 맡긴 �
 function asgMap(){if(!state.fld)state.fld={};if(!state.fld.__asg)state.fld.__asg={};return state.fld.__asg;}
 function asgHas(sid,role){var a=asgMap()[sid];return !!(a&&a.indexOf(role)>=0);}
 function asgToggle(sid,role){var m=asgMap(),a=m[sid]||[];var i=a.indexOf(role);if(i>=0)a.splice(i,1);else a.push(role);if(a.length)m[sid]=a;else delete m[sid];}
-function modeOK(k){if(isHead())return true;var r=window.SESS_ROLE;return k==='a_'+r||k==='loan'||k==='dev'||k==='neis';}
+function modeOK(k){if(isHead())return true;var r=window.SESS_ROLE;return k==='a_'+r||k==='loan'||k==='dev'||k==='neis'||k==='forms';}
 function hjHas(t){return /\s*\[행정실\]\s*$/.test(t||'');}
 function hjStrip(t){return String(t||'').replace(/\s*\[행정실\]\s*$/,'');}
 function hjTagHtml(){return '<span class="tag hj">행정실</span>';}
@@ -1130,7 +1131,7 @@ function renderView(){
   if(!part)h+='<p class="lead">'+esc(s.lead)+'</p>';
   if(s.id==='m4'&&monPend()&&state.mode==='manual'){var po=m4Open().length;h+='<div class="note pendbar"><b>📌 '+esc(monTitle(monPend()))+' 점검 완료 대기</b> '+(po?'— 아직 체크 안 된 항목 <b>'+po+'개</b>가 주황색으로 표시돼 있습니다. 모두 체크하면 완료 버튼이 눌러집니다.':'— 모든 항목이 체크됐습니다.')+'<div style="margin-top:8px"><button class="btn primary" type="button" data-monfin="1"'+(po?' disabled':'')+'>'+esc(monTitle(monPend()))+' 완료하기 (다음 달로 넘어가고 체크 해제)</button> <button class="btn" type="button" data-moncancel="1">대기 취소</button></div></div>';}
   if(!part){h+=useBlock(s);
-  h+=relBlock(s);}
+  h+=relBlock(s);h+=formsBlock(s);}
   if(s.tree&&!part){h+='<section class="blk"><h3>구글 드라이브 증빙 폴더 구조 <button class="btn" id="cpTree" type="button" style="margin-left:auto">복사</button></h3><pre class="tree" id="tree">'+esc(s.tree)+'</pre></section>';}
   if(s.sitesStep&&!part)h+=sitesBlock();
   h+=group(s.gt||(s.sitesStep?'권한 인계 확인':(s.id==='s0'?'따라하기':'문서에 들어 있는지 확인')),todo,'do',s);
@@ -1145,7 +1146,7 @@ function renderView(){
   h+='</div>';
   view.innerHTML=h;
 }
-function renderAll(){asgGuard();renderTabs();var M=!!MODES[state.mode].monthly;document.body.classList.toggle('monthly',M);if(M){navEl.innerHTML='';if(MODES[state.mode].qa)renderQA();else if(MODES[state.mode].loan)renderLoan();else if(MODES[state.mode].neis)renderNeis();else if(MODES[state.mode].dev)renderDev();else renderMonthly();var gd=document.createElement('div');gd.className='modeguide';gd.innerHTML='<b>'+esc(MODES[state.mode].label)+'</b> '+({month:'매달 첫째 주에 지난달 점검을 한 번에 기안합니다.',qa:'교육청에 물어볼 것을 적어 둡니다.',neis:'나이스 메뉴를 찾고, 시기별 업무를 순서대로 체크합니다.',loan:'노트북·USB 반출과 반납을 기록합니다. 월간 보고서에 자동 반영됩니다.',dev:'실별로 PC와 태블릿 대수, 담당자를 적어 둡니다.'}[state.mode]||'')+' <span>순서대로 따라하기는 "업무매뉴얼" 탭에서 합니다.</span>';view.insertBefore(gd,view.firstChild);if(isHead()&&(MODES[state.mode].loan||MODES[state.mode].dev)){var lc=document.createElement('div');lc.innerHTML=asgChips(MODES[state.mode].dev?'__dev':'__loan');view.insertBefore(lc.firstChild,view.firstChild);}}else{
+function renderAll(){asgGuard();renderTabs();var M=!!MODES[state.mode].monthly;document.body.classList.toggle('monthly',M);if(M){navEl.innerHTML='';if(MODES[state.mode].qa)renderQA();else if(MODES[state.mode].loan)renderLoan();else if(MODES[state.mode].neis)renderNeis();else if(MODES[state.mode].dev)renderDev();else if(MODES[state.mode].forms)renderForms();else renderMonthly();var gd=document.createElement('div');gd.className='modeguide';gd.innerHTML='<b>'+esc(MODES[state.mode].label)+'</b> '+({month:'매달 첫째 주에 지난달 점검을 한 번에 기안합니다.',qa:'교육청에 물어볼 것을 적어 둡니다.',neis:'나이스 메뉴를 찾고, 시기별 업무를 순서대로 체크합니다.',loan:'노트북·USB 반출과 반납을 기록합니다. 월간 보고서에 자동 반영됩니다.',dev:'실별로 PC와 태블릿 대수, 담당자를 적어 둡니다.',forms:'업무에 쓰는 한글 양식을 바로 받습니다. 개인정보는 모두 비운 빈 양식입니다.'}[state.mode]||'')+' <span>순서대로 따라하기는 "업무매뉴얼" 탭에서 합니다.</span>';view.insertBefore(gd,view.firstChild);if(isHead()&&(MODES[state.mode].loan||MODES[state.mode].dev)){var lc=document.createElement('div');lc.innerHTML=asgChips(MODES[state.mode].dev?'__dev':'__loan');view.insertBefore(lc.firstChild,view.firstChild);}}else{
   var AM=MODES[state.mode];
   if(AM.asg&&!STEPS.length){navEl.innerHTML='';document.getElementById('barFill').style.width='0%';document.getElementById('progTxt').textContent='0/0';view.innerHTML='<div class="eyebrow">'+esc(AM.label)+'</div><h2>맡은 업무가 아직 없습니다</h2><p class="lead">'+(isHead()?'위에서 이 담당자에게 줄 업무를 체크하세요.':(toolCnt(AM.asg)?'맡은 일은 위쪽 탭에서 합니다.':'정보부장이 업무를 정해 주면 여기에 나타납니다.'))+'</p>';}
   else{renderNav();renderProgress();renderView();}
@@ -1156,7 +1157,7 @@ function renderAll(){asgGuard();renderTabs();var M=!!MODES[state.mode].monthly;d
 
 
 function renderTabs(){
-  var h='',hd=isHead();var ORD=['manual','month','neis','dev','loan'],ks=Object.keys(MODES),ord=ORD.concat(ks.filter(function(k){return k!=='audit'&&k!=='qa'&&ORD.indexOf(k)<0;}),['audit','qa']);ord.forEach(function(k){var M=MODES[k];if(!M||!modeOK(k))return;h+='<button type="button" class="tab" data-mode="'+k+'" aria-pressed="'+(state.mode===k)+'">'+esc(M.label)+(M.asg&&hd?' ('+(M.steps.length+toolCnt(M.asg))+')':'')+'</button>';});
+  var h='',hd=isHead();var ORD=['manual','month','neis','dev','loan','forms'],ks=Object.keys(MODES),ord=ORD.concat(ks.filter(function(k){return k!=='audit'&&k!=='qa'&&ORD.indexOf(k)<0;}),['audit','qa']);ord.forEach(function(k){var M=MODES[k];if(!M||!modeOK(k))return;h+='<button type="button" class="tab" data-mode="'+k+'" aria-pressed="'+(state.mode===k)+'">'+esc(M.label)+(M.asg&&hd?' ('+(M.steps.length+toolCnt(M.asg))+')':'')+'</button>';});
   document.getElementById('tabs').innerHTML=h;
   document.getElementById('sub').textContent=MODES[state.mode].sub;
 }
@@ -1937,6 +1938,123 @@ view.addEventListener('click',function(e){
 /* ---------- 항목별 사진·PDF 첨부 ---------- */
 var ATT={'plan.t4':'수탁자 점검표, 서명받은 교육 자료(보안서약서, 교육 확인서 등)','plan.t5':'서명받은 서약서(직원, 유지보수 업체)'};
 function attList(k){if(!state.att)state.att={};if(!state.att[k])state.att[k]=[];return state.att[k];}
+
+/* ---------- 각종양식 (한글 파일, 개인정보 없는 빈 양식) ---------- */
+var FORMDIR='양식/';
+var FORMS=[
+ ['서약·연수','정보보안·개인정보보호 서약서','정보보안_개인정보보호_서약서.hwp','직원 전체가 서명합니다. 일시·장소를 적고 출력해서 받습니다.',['d2','d12','m3','m1']],
+ ['서약·연수','연수 등록부(정보보안·개인정보보호)','정보보안_개인정보보호_연수등록부.hwp','연수 때마다 참석자 서명을 받습니다.',['d2','m3']],
+ ['서약·연수','수탁업체 개인정보 보호 서약서','수탁업체_개인정보보호_서약서.hwp','위탁·용역 업체 직원이 서명합니다.',['d11','d2','m8']],
+ ['대장·일지','서버실(통제구역) 출입통제대장','서버실_출입통제대장.hwpx','서버실 문 밖에 비치하고 출입 때마다 기록합니다.',['d5','m6']],
+ ['대장·일지','통제구역 표찰','통제구역_표찰.hwpx','서버실 출입문에 붙입니다. 관리책임자 정·부 이름과 연락처를 적습니다.',['d5','m6']],
+ ['대장·일지','사이버보안진단의 날 실시 일지','사이버보안진단의날_실시일지.hwpx','매월 셋째 수요일 실시 후 작성합니다.',['d3','m4']],
+ ['대장·일지','개인정보파일 파기 요청서(별지 제4호)','개인정보파일_파기요청서.hwp','개인정보파일 전체를 파기할 때 내부결재로 올립니다.',['d12','m9']],
+ ['대장·일지','개인정보파일 파기 관리대장(별지 제5호)','개인정보파일_파기관리대장.hwp','파기하고 나서 기록합니다.',['d12','m9']],
+ ['대장·일지','개인정보 목적 외 이용 및 제3자 제공 대장(별지 제6호)','개인정보_목적외이용_제3자제공_대장.hwp','경찰·법원 등에 자료를 줄 때 기록합니다.',['d12','m8']],
+ ['점검표·청구서','개인정보 내부관리계획 이행실태 점검표(별지 제1호)','개인정보_내부관리계획_이행실태_점검표.hwp','연 1회(12월 권장) 점검하고 학교장 내부결재를 받습니다.',['d7','d13','z','m1']],
+ ['점검표·청구서','개인영상정보 열람·존재확인 청구서','개인영상정보_열람_존재확인_청구서.hwp','CCTV 영상 열람을 요구받을 때 받는 서식입니다.',['d14','m10']],
+ ['점검표·청구서','개인영상정보 관리대장','개인영상정보_관리대장.hwp','영상 이용·제공·열람·파기 때마다 기록합니다.',['d14','m10']],
+ ['대장·일지','정보시스템 관리대장(정보보안 서식 제3호)','정보시스템_관리대장.hwp','서버·네트워크 장비·PC·프린터 등을 도입할 때 기록합니다.',['d1','m5']],
+ ['대장·일지','IP 관리대장','IP관리대장.hwp','업무용·교육용·무선 IP를 기기별로 기록합니다.',['d1','m5']],
+ ['점검표·청구서','개인정보처리시스템 접속기록 점검표(별표 2)','개인정보처리시스템_접속기록_점검표.hwp','월 1회 점검하고 내부결재합니다.',['d13','m4']],
+ ['점검표·청구서','개인정보 유출등 신고서(별지 제2호)','개인정보_유출등_신고서(별지2).hwp','유출을 알게 되면 72시간 이내에 교육지원청을 거쳐 신고합니다.',['m12']],
+ ['점검표·청구서','개인정보 유출신고 조치확인서(별지 제3호)','개인정보_유출신고_조치확인서(별지3).hwp','유출 조치 결과를 사실대로 적습니다.',['m12']],
+ ['점검표·청구서','위임장(개인정보 열람 등 대리)','위임장(개인정보_열람등_대리).hwp','대리인이 열람 등을 요구할 때 받습니다.',['d9']],
+ ['점검표·청구서','정보화사업 개요(정보보안 서식 제2호)','정보화사업_개요.hwp','정보화사업이나 용역을 할 때 보안성 검토용으로 씁니다.',['d2']],
+ ['동의서(표준서식)','01. 진로상담 기초자료 조사서','동의서/01_진로상담_기초자료_조사서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','02. 도서관 이용 안내서','동의서/02_도서관_이용_안내서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','03. 방과후학교프로그램 참가 신청서','동의서/03_방과후학교프로그램_참가_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','04. 현장체험학습 안내서','동의서/04_현장체험학습_안내서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','05. 학생증 제작 신청서','동의서/05_학생증_제작_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','06. 학교생활기록부관리 기초자료 조사서','동의서/06_학교생활기록부관리_기초자료_조사서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','07. 휴대전화 문자서비스 이용 신청서','동의서/07_휴대전화_문자서비스_이용_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다. 외부 업체에 정보가 넘어가면 위탁 서류도 함께 봅니다.',['d10','m8','d11']],
+ ['동의서(표준서식)','08. 졸업앨범 신청서','동의서/08_졸업앨범_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다. 외부 업체에 정보가 넘어가면 위탁 서류도 함께 봅니다.',['d10','m8','d11']],
+ ['동의서(표준서식)','09. 대회행사 신청서','동의서/09_대회행사_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','10. 취학 전, 예방접종 및 건강정보 조사서','동의서/10_취학_전_예방접종_및_건강정보_조사서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','11. 학교폭력 조사서','동의서/11_학교폭력_조사서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','12. 교육과정 내 활동 참가신청','동의서/12_교육과정_내_활동_참가신청.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','13. 교육활동 홍보 동의서','동의서/13_교육활동_홍보_동의서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','14. 학부모회 가입 신청서','동의서/14_학부모회_가입_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','15. 우유급식 신청서','동의서/15_우유급식_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','16. 스쿨뱅킹사용 동의서','동의서/16_스쿨뱅킹사용_동의서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','17. 장학금 지급 신청서','동의서/17_장학금_지급_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','18. 학생건강기록부 관리를 위한 기초자료 조사서','동의서/18_학생건강기록부_관리를_위한_기초자료_조사서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','19. 학교운영위원회 학부모위원 입후보자 등록서','동의서/19_학교운영위원회_학부모위원_입후보자_등록서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','20. 학교 급식 보호자 모니터 요원 신청서','동의서/20_학교_급식_보호자_모니터_요원_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','21. 상담 기초자료','동의서/21_상담_기초자료.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','22. 동아리 가입 신청서','동의서/22_동아리_가입_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','23. 온라인 교육을 위한 플랫폼 이용 신청서','동의서/23_온라인_교육을_위한_플랫폼_이용_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다. 외부 업체에 정보가 넘어가면 위탁 서류도 함께 봅니다.',['d10','m8','d11']],
+ ['동의서(표준서식)','24. 안전공제회 안내서','동의서/24_안전공제회_안내서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다. 외부 업체에 정보가 넘어가면 위탁 서류도 함께 봅니다.',['d10','m8','d11']],
+ ['동의서(표준서식)','25. 표준화 검사 신청서','동의서/25_표준화_검사_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다. 외부 업체에 정보가 넘어가면 위탁 서류도 함께 봅니다.',['d10','m8','d11']],
+ ['동의서(표준서식)','26. 교복 구매 신청서','동의서/26_교복_구매_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','27. Wee클래스 안내서','동의서/27_Wee클래스_안내서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','28. 국가기초학력지원포털 서비스 이용 신청서','동의서/28_국가기초학력지원포털_서비스_이용_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','29. 교육비 지원 신청서','동의서/29_교육비_지원_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다.',['d10','m8']],
+ ['동의서(표준서식)','30. e알리미 신청서','동의서/30_e알리미_신청서.hwpx','학교에서 학부모·학생 개인정보를 받을 때 붙이는 표준서식입니다. 외부 업체에 정보가 넘어가면 위탁 서류도 함께 봅니다.',['d10','m8','d11']],
+ ['매뉴얼 원문·동의서','개인정보 수집 표준서식 길잡이(동의서 30종 전체)','개인정보_수집_표준서식_길잡이(동의서30종).hwpx','진로·방과후·현장체험·졸업앨범·학교폭력 등 동의서 표준서식 30종이 들어 있습니다. 필요한 서식을 복사해 씁니다.',['d10','m8']],
+ ['매뉴얼 원문·동의서','[원문] 경기도교육청 개인정보 보호업무 매뉴얼(2026)','원문_경기도교육청_개인정보보호_업무매뉴얼.hwp','별지·별표 서식 원문이 모두 들어 있습니다.',[]],
+ ['매뉴얼 원문·동의서','[원문] 경기도교육청 정보보안 업무 매뉴얼(2026)','원문_경기도교육청_정보보안_업무매뉴얼.hwp','정보보안 서식 제1~4호 원문이 들어 있습니다.',[]],
+];
+var FCATS=['서약·연수','대장·일지','점검표·청구서','동의서(표준서식)','매뉴얼 원문·동의서'];
+function FST(){if(!state.fld)state.fld={};var o=state.fld.__forms;if(!o)o=state.fld.__forms={over:{},add:[]};if(!o.over)o.over={};if(!o.add)o.add=[];return o;}
+function fKey(f){return f[2];}
+function fAll(){var o=FST();return FORMS.map(function(f){return {cat:f[0],t:f[1],file:f[2],d:f[3],steps:f[4],key:f[2]};}).concat(o.add.map(function(a){return {cat:a.cat,t:a.t,d:a.d||'',steps:[],key:'x'+a.id,mine:a};}));}
+function fLinks(it){
+  var o=FST(),ov=o.over[it.key],h='';
+  if(it.file)h+='<a class="btn sm'+(ov?'':' primary')+'" href="'+FORMDIR+it.file.split('/').map(encodeURIComponent).join('/')+'" download="'+esc(it.file.split('/').pop())+'">'+(ov?'기본 양식 받기':'한글 파일 받기')+'</a> ';
+  var m=ov||it.mine;
+  if(m)h+='<button class="btn sm primary" type="button" data-fdl="'+esc(m.fileid||m.id)+'" data-fname="'+esc(m.name)+'">'+(it.mine?'받기':'수정본 받기')+' <span class="sm2" style="color:inherit">'+esc(m.date||'')+'</span></button> ';
+  return h;
+}
+function fRow(it,ed){
+  var o=FST(),ov=o.over[it.key];
+  return '<div class="use"><div style="min-width:0"><b>'+esc(it.t)+'</b>'+(ov?' <span class="tag">수정본 있음</span>':'')+'<div class="sm2">'+esc(it.d)+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none">'+fLinks(it)
+   +(ed?'<label class="btn sm" style="cursor:pointer">'+(it.mine?'다시 올리기':'수정본 올리기')+'<input type="file" hidden data-fup="'+esc(it.key)+'" accept=".hwp,.hwpx,.doc,.docx,.xls,.xlsx,.pdf"></label>'+(ov||it.mine?'<button class="btn sm" type="button" data-fdel="'+esc(it.key)+'">'+(it.mine?'삭제':'수정본 지우기')+'</button>':''):'')+'</div></div>';
+}
+function formsBlock(s){
+  var L=fAll().filter(function(it){return it.steps.indexOf(s.id)>=0;});if(!L.length)return '';
+  return '<section class="blk"><h3>이 업무에 쓰는 양식 <span class="cnt">'+L.length+'</span></h3><div class="uses">'+L.map(function(it){return '<div class="use"><div style="min-width:0"><b>'+esc(it.t)+'</b></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none">'+fLinks(it)+'</div></div>';}).join('')+'</div><div class="sm2" style="margin-top:6px">전체 목록과 수정본 올리기는 "각종양식" 탭에서 합니다.</div></section>';
+}
+function renderForms(){
+  var ed=isHead(),L=fAll();
+  var h='<div class="eyebrow">각종양식</div><h2>한글 양식 내려받기</h2><p class="lead">이름·서명·연락처를 모두 비운 빈 양식입니다. 받아서 한글에서 열어 쓰세요.'+(ed?' 학교에 맞게 고친 양식은 "수정본 올리기"로 올려 두면 모두가 고친 양식을 받습니다.':'')+'</p>';
+  FCATS.concat(L.map(function(x){return x.cat;}).filter(function(c,i,a){return a.indexOf(c)===i&&FCATS.indexOf(c)<0;})).forEach(function(c){
+    var rows=L.filter(function(x){return x.cat===c;});if(!rows.length)return;
+    h+='<section class="blk"><h3>'+esc(c)+' <span class="cnt">'+rows.length+'</span></h3><div class="uses">'+rows.map(function(it){return fRow(it,ed);}).join('')+'</div></section>';});
+  if(ed)h+='<section class="blk"><h3>양식 추가하기</h3><div class="uses"><div class="use col"><div class="urlrow"><input type="text" class="url" id="fxT" placeholder="양식 이름"><select class="url" id="fxC" style="flex:none;width:150px">'+FCATS.map(function(c){return '<option>'+esc(c)+'</option>';}).join('')+'</select></div><div class="urlrow"><input type="text" class="url" id="fxD" placeholder="설명(선택)"></div><div class="urlrow"><input type="file" id="fxF" accept=".hwp,.hwpx,.doc,.docx,.xls,.xlsx,.pdf"><button class="btn primary" type="button" data-fx="add">추가</button></div><div class="sm2" id="fxM"></div></div></div><div class="sm2" style="margin-top:6px">파일은 10MB 이하만 올릴 수 있습니다. 학교 홈페이지 주소에 있는 기본 양식은 지워지지 않습니다.</div></section>';
+  view.innerHTML=h;
+}
+function fToday(){var d=new Date();return (d.getMonth()+1)+'.'+d.getDate();}
+function fMsg(t,bad){var m=document.getElementById('fxM');if(m){m.textContent=t;m.style.color=bad?'#e05555':'';}else if(t&&bad)alert(t);}
+view.addEventListener('change',function(e){
+  var i=e.target.closest&&e.target.closest('[data-fup]');if(!i||!isHead()||!i.files[0])return;
+  var key=i.getAttribute('data-fup'),f=i.files[0],o=FST();
+  if(!window.fileUp){alert('로그인한 뒤에 올릴 수 있습니다.');return;}
+  window.fileUp(f).then(function(r){
+    var rec={id:r.id,name:f.name,date:fToday()},A=o.add.filter(function(a){return 'x'+a.id===key;})[0];
+    if(A){window.fileDel&&window.fileDel(A.fileid||A.id);A.fileid=r.id;A.name=f.name;A.date=rec.date;}
+    else{var old=o.over[key];if(old&&window.fileDel)window.fileDel(old.id);o.over[key]=rec;}
+    save();renderForms();
+  }).catch(function(er){alert((er&&er.message)||'올리지 못했습니다');});
+});
+view.addEventListener('click',function(e){
+  var d=e.target.closest&&e.target.closest('[data-fdel]');
+  if(d&&isHead()){var key=d.getAttribute('data-fdel'),o=FST();
+    if(key.charAt(0)==='x'){var n=o.add.filter(function(a){return 'x'+a.id===key;})[0];if(n&&!confirm('"'+n.t+'" 양식을 삭제할까요?'))return;if(n&&window.fileDel)window.fileDel(n.fileid||n.id);o.add=o.add.filter(function(a){return 'x'+a.id!==key;});}
+    else{if(!confirm('올려 둔 수정본을 지울까요? 기본 양식은 그대로 남습니다.'))return;var ov=o.over[key];if(ov&&window.fileDel)window.fileDel(ov.id);delete o.over[key];}
+    save();renderForms();return;}
+  var a=e.target.closest&&e.target.closest('[data-fx="add"]');
+  if(a&&isHead()){var t=document.getElementById('fxT').value.trim(),fl=document.getElementById('fxF').files[0];
+    if(!t){fMsg('양식 이름을 적어 주세요.',1);return;}if(!fl){fMsg('올릴 파일을 고르세요.',1);return;}
+    if(!window.fileUp){fMsg('로그인한 뒤에 올릴 수 있습니다.',1);return;}
+    fMsg('올리는 중...');
+    window.fileUp(fl).then(function(r){var o=FST();o.add.push({id:r.id,fileid:r.id,t:t,cat:document.getElementById('fxC').value,d:document.getElementById('fxD').value.trim(),name:fl.name,date:fToday()});save();renderForms();}).catch(function(er){fMsg((er&&er.message)||'올리지 못했습니다',1);});}
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-fdl]');if(!b)return;
+  e.preventDefault();if(window.fileGet)window.fileGet(b.getAttribute('data-fdl'),b.getAttribute('data-fname'));else alert('로그인한 뒤에 받을 수 있습니다.');
+});
+
 var EDUDOC=['수탁자(업체) 개인정보 보호 교육 자료 (인쇄용 PDF, 행정실에서 사용)','edu/suitak_edu.pdf'];
 var DOCS={'plan.t4':[EDUDOC],'m8.t4':[EDUDOC]};
 /* ---------- 드라이브 링크, 내 PC 폴더 연결 ---------- */
@@ -2359,6 +2477,7 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
     var w=null;try{w=window.open(o.url,'_blank');}catch(e){}
     if(!w){var a=document.createElement('a');a.href=o.url;a.download=name||o.name||'file';document.body.appendChild(a);a.click();document.body.removeChild(a);}
   }
+  window.fileGet=function(id,name){if(!sess)return;getUrl(id).then(function(o){var a=document.createElement('a');a.href=o.url;a.download=name||o.name||'file';document.body.appendChild(a);a.click();document.body.removeChild(a);}).catch(function(){alert('파일을 받지 못했습니다');});};
   window.hydrateFiles=function(){
     if(!sess)return;
     [].forEach.call(document.querySelectorAll('img[data-thumb]'),function(im){
