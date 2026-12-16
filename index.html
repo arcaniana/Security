@@ -2598,7 +2598,7 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
   function remDraw(){
     if(!sess||sess.role!=='head'||!loaded){remBar.hidden=true;return;}
     var n=new Date(),ym=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2),day=n.getDate(),r=(remState()[ym])||{},mm=+ym.slice(5,7),tw=twd(ym),items=[];
-    if(day>=tw&&!r.msg)items.push({k:'msg',t:'📣 <b>'+mm+'월 진단의 날('+mm+'/'+tw+')</b> 교직원 안내 메시지 발송',b:'<button class="btn sm primary" type="button" data-rem="msg">보냈음</button>',n:mm+'월 진단의 날입니다. 교직원에게 안내 메시지를 보내세요.'});
+    if(day>=tw&&!r.msg)items.push({k:'msg',t:'<a href="#" data-rem="gomsg" style="color:inherit;text-decoration:underline">📣 <b>'+mm+'월 진단의 날('+mm+'/'+tw+')</b> 교직원 안내 메시지 발송</a>',b:'<button class="btn sm primary" type="button" data-rem="msg">보냈음</button>',n:mm+'월 진단의 날입니다. 교직원에게 안내 메시지를 보내세요.'});
     if(!r.rep)items.push({k:'rep',t:'📄 <b>'+mm+'월 월간 보고서</b> 작성',b:'<button class="btn sm" type="button" data-rem="go">열기</button>',n:'월간 보고서를 작성할 때입니다.'});
     if(!items.length){remBar.hidden=true;return;}
     var NO=window.Notification;
@@ -2610,6 +2610,7 @@ function gs(fn){var a=[].slice.call(arguments,1);return new Promise(function(res
   window.remDraw=remDraw;
   remBar.addEventListener('click',function(e){var t=e.target,a=t&&t.getAttribute&&t.getAttribute('data-rem');if(!a)return;
     var n=new Date(),ym=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2);
+    if(a==='gomsg'){e.preventDefault();setMode('manual');var ix=-1;try{ix=STEPS.map(function(s){return s.id;}).indexOf('m4');}catch(er){}if(ix>=0){state.cur=ix;save();}renderAll();setTimeout(function(){var ta=document.getElementById('m4msg');if(ta){var sc=ta.closest('section')||ta;sc.scrollIntoView({behavior:'smooth',block:'center'});try{ta.focus({preventScroll:true});ta.select();}catch(er2){}}},150);return;}
     if(a==='msg')remMark(ym,'msg');
     else if(a==='go'){setMode('month');renderAll();scTo(0,0);}
     else if(a==='perm'){window.Notification.requestPermission().then(function(){remDraw();});}});
