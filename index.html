@@ -1300,8 +1300,8 @@ function TK2(n){var s=String(n||'');if(!s.trim())return s;if(s.trim()==='윤리�
  var E='(?=\\s*(?:,|/|\\(|$))';
  [['교장','교장'],['교감','교감'],['행정실장','행정실장'],['교무실무사','교무실무'],['행정실 차석','차석']].forEach(function(p){s=s.replace(new RegExp('(?<![가-힣{])'+p[0]+E,'g'),p[0]+' {'+p[1]+'}');});
  return s;}
-function m4Msg(){var d=new Date(),y=d.getFullYear(),mo=d.getMonth(),f=new Date(y,mo,1).getDay(),dd=1+((3-f+7)%7)+14;
- return '[정보보안] '+(mo+1)+'월 사이버보안진단의 날 안내('+(mo+1)+'월 '+dd+'일 수요일)\n\n선생님, 안녕하세요. 정보부장입니다.\n'+(mo+1)+'월 '+dd+'일 수요일은 사이버보안진단의 날입니다. 이날 아래 내용을 확인해 주세요.\n\n1. 내 컴퓨터(업무용·공용 PC 모두)에서 \'내PC지키미\'를 실행해 보안 점검을 해 주세요. 전 항목 안전이 목표입니다.\n2. 점검 결과에 취약 항목이 나오면 안내에 따라 조치해 주세요.\n3. 업무용 PC에 개인정보가 들어 있는 파일이 있으면 삭제하거나 암호화해 주세요.\n4. 비밀번호(숫자·문자·특수문자 혼합, 분기별 1회 이상 변경), 화면보호기, 최신 백신, 윈도우 보안 업데이트를 확인해 주세요.\n\n어려운 점은 정보부장에게 말씀해 주세요. 감사합니다.';}
+function m4Msg(){var d=new Date(),y=d.getFullYear(),mo=d.getMonth(),f=new Date(y,mo,1).getDay(),dd=1+((3-f+7)%7)+14,md=(mo+1)+'월 '+dd+'일 수요일';
+ return '[정보보안] '+(mo+1)+'월 사이버보안진단의 날 안내('+md+')\n\n선생님, 안녕하세요. 정보부장입니다.\n'+md+'은 사이버보안진단의 날입니다.\n다음 항목들을 확인하시고, https://arcaniana.github.io/Security/ 여기에 점수를 적어주세요.\n\n1. \'내PC지키미\'를 실행해 보안 점검을 해 주세요. 100점을 만들어 주시고 점수를 적어주세요.\n2. \'Privacy-i\'를 확인해 주세요. 암호화율 100%, 또는 암호파일 0개를 만들어주세요. 마찬가지로 완료후 100%를 만들어서 적어주세요.\n\n어려운 점은 저에게 말씀해 주세요. 감사합니다.';}
 function RP(t){if(typeof t!=='string'||t.indexOf('{')<0)return t||'';var m=state.mon,l=(m&&m.people)||[];return t.replace(/\{([^{}]+)\}/g,function(a,k){var q=l.filter(function(x){return x.t===k;})[0];return q&&q.n?q.n:k;});}
 var RESULTS=['해당없음','양호','조치 완료','이상 있음'];
 function monInit(){
