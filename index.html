@@ -1698,7 +1698,8 @@ function neisResHtml(q){
     if(x.kind==='flow')return '<div class="use col"><div><span class="tag">'+esc(x.lab)+' 순서</span> <b>'+esc(x.t)+'</b> <span class="sm2">'+(x.p?'매뉴얼 '+x.p+'쪽':'')+'</span></div>'+(x.path?'<div class="sm2" style="font-family:monospace;word-break:break-all">'+esc(x.path)+'</div>':'')+'<div style="font-size:14px">'+esc(x.note)+'</div><div><button class="btn" type="button" data-nopen="'+x.k+'">'+esc(x.lab)+' 순서에서 보기</button></div></div>';
     return '<div class="use col"><div><b>'+esc(x.t)+'</b> <span class="sm2">매뉴얼 '+x.p+'쪽</span></div><div class="sm2">'+esc(x.part)+(x.sec&&x.sec!==x.t?' › '+esc(x.sec):'')+'</div></div>';}).join('');
 }
-function neisCnt(k){var d=neisDone(),n=0,F=NEIS.flows[k];F.items.forEach(function(it,i){if(d[k+'.'+i])n++;});return [n,F.items.length];}
+function neisSubs(it){var t=String(it[2]||''),out=[];t.split(/(?<=[다요음임함}])\.\s+|(?<=\))\.\s+/).forEach(function(sn){sn=sn.replace(/\.$/,'').trim();if(!sn)return;if(sn.indexOf('→')>=0){sn.split(/\s*→\s*/).forEach(function(p){p=p.replace(/\s*순서입니다$/,'').trim();if(p)out.push(p);});}else out.push(sn);});return out.length>=2?out:[];}
+function neisCnt(k){var d=neisDone(),n=0,F=NEIS.flows[k];var tot=0;F.items.forEach(function(it,i){if(d[k+'.'+i+'.na'])return;tot++;if(d[k+'.'+i])n++;});return [n,tot];}
 function renderNeis(){
   var hd=isHead(),d=neisDone();
   var h='<div class="eyebrow">나이스</div><h2>나이스 업무 찾기와 순서 따라하기</h2><p class="lead">2026학년도 경기도 초등학교용 나이스 교무업무 매뉴얼에서 뽑았습니다. 쪽수는 그 매뉴얼의 쪽수입니다. 자세한 화면은 매뉴얼 PDF를 보세요. 문의는 1599-2578(경기도나이스지원센터), https://help.neis.go.kr 입니다.</p>';
@@ -1714,8 +1715,11 @@ function renderNeis(){
     h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>'+esc(F.label)+'</b> <span class="cnt">'+c[0]+'/'+c[1]+'</span><div class="sm2">'+esc(F.sub)+'</div></div>'+(hd?'<button class="btn" type="button" data-nreset="'+k+'">체크 모두 지우기</button>':'')+'</div>';
     if(!hd)h+='<div class="note" style="margin:6px 0">체크는 정보부장만 할 수 있습니다. 내용은 모두 볼 수 있습니다.</div>';
     h+='<div style="margin-top:8px">';
-    F.items.forEach(function(it,i){var id=k+'.'+i,on=!!d[id];
-      h+='<label class="use col" style="cursor:'+(hd?'pointer':'default')+';'+(on?'opacity:.65':'')+'"><div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-nchk="'+id+'"'+(on?' checked':'')+(hd?'':' disabled')+' style="margin-top:4px"><div style="flex:1"><div><span class="sm2">'+(i+1)+'.</span> <b>'+esc(it[0])+'</b> <span class="sm2">'+(it[3]?'매뉴얼 '+it[3]+'쪽':'')+'</span></div>'+(it[1]?'<div class="sm2" style="font-family:monospace;word-break:break-all">'+esc(it[1])+'</div>':'')+'<div style="font-size:14px">'+esc(it[2])+'</div></div></div></label>';});
+    F.items.forEach(function(it,i){var id=k+'.'+i,on=!!d[id],na=!!d[id+'.na'],dis=(hd&&!na)?'':' disabled',naL='<label class="sm2" style="white-space:nowrap;display:flex;gap:4px;align-items:center;cursor:'+(hd?'pointer':'default')+'"><input type="checkbox" data-nna="'+id+'"'+(na?' checked':'')+(hd?'':' disabled')+'>해당 없음</label>';
+      var sb=neisSubs(it),hd0='<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-nchk="'+id+'"'+(on?' checked':'')+dis+' style="margin-top:4px"><div style="flex:1"><div><span class="sm2">'+(i+1)+'.</span> <b>'+esc(it[0])+'</b> <span class="sm2">'+(it[3]?'매뉴얼 '+it[3]+'쪽':'')+'</span></div>'+(it[1]?'<div class="sm2" style="font-family:monospace;word-break:break-all">'+esc(it[1])+'</div>':'')+(sb.length?'':'<div style="font-size:14px">'+esc(it[2])+'</div>')+'</div>'+naL+'</div>';
+      if(!sb.length)h+='<div class="use col" style="'+(na?'opacity:.4':(on?'opacity:.65':''))+'">'+hd0+'</div>';
+      else{var sd=0;sb.forEach(function(x,j){if(d[id+'.'+j])sd++;});
+        h+='<div class="use col" style="'+(na?'opacity:.4':(on?'opacity:.65':''))+'">'+hd0+'<div style="margin:6px 0 0 28px;display:flex;flex-direction:column;gap:4px"><div class="sm2">세부 단계 '+sd+'/'+sb.length+'</div>'+sb.map(function(x,j){var sid=id+'.'+j,so=!!d[sid];return '<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:'+(hd?'pointer':'default')+';'+(so?'opacity:.6;text-decoration:line-through':'')+'"><input type="checkbox" data-nsub="'+sid+'"'+(so?' checked':'')+dis+' style="margin-top:3px"><span>'+(j+1)+') '+esc(x)+'</span></label>';}).join('')+'</div></div>';}});
     h+='</div>';
   }
   view.innerHTML=h;
@@ -1728,7 +1732,14 @@ view.addEventListener('click',function(e){
   if(b.getAttribute('data-nopen')){NEISUI.tab=b.getAttribute('data-nopen');renderNeis();scTo(0,0);return;}
   if(b.getAttribute('data-nreset')){if(!isHead())return;var k=b.getAttribute('data-nreset'),d=neisDone();Object.keys(d).forEach(function(x){if(x.indexOf(k+'.')===0)delete d[x];});save();renderNeis();scTo(0,y);}
 });
-view.addEventListener('change',function(e){var t=e.target,id=t&&t.getAttribute&&t.getAttribute('data-nchk');if(!id||!isHead())return;var d=neisDone();if(t.checked)d[id]=1;else delete d[id];save();var y=scY();renderNeis();scTo(0,y);});
+view.addEventListener('change',function(e){var t=e.target,id=t&&t.getAttribute&&t.getAttribute('data-nchk');if(!id||!isHead())return;var d=neisDone();if(t.checked)d[id]=1;else delete d[id];
+  var pp=id.split('.'),F=NEIS.flows[pp[0]],it=F&&F.items[+pp[1]],sb=it?neisSubs(it):[];sb.forEach(function(x,j){if(t.checked)d[id+'.'+j]=1;else delete d[id+'.'+j];});
+  save();var y=scY();renderNeis();scTo(0,y);});
+view.addEventListener('change',function(e){var t=e.target,id=t&&t.getAttribute&&t.getAttribute('data-nna');if(!id||!isHead())return;var d=neisDone();if(t.checked)d[id+'.na']=1;else delete d[id+'.na'];save();var y=scY();renderNeis();scTo(0,y);});
+view.addEventListener('change',function(e){var t=e.target,sid=t&&t.getAttribute&&t.getAttribute('data-nsub');if(!sid||!isHead())return;var d=neisDone();if(t.checked)d[sid]=1;else delete d[sid];
+  var pp=sid.split('.'),pid=pp[0]+'.'+pp[1],F=NEIS.flows[pp[0]],it=F&&F.items[+pp[1]],sb=it?neisSubs(it):[],all=sb.length>0;sb.forEach(function(x,j){if(!d[pid+'.'+j])all=false;});
+  if(all)d[pid]=1;else delete d[pid];
+  save();var y=scY();renderNeis();scTo(0,y);});
 
 function neisPermHtml(){
   var hd=isHead(),f=(state.fld=state.fld||{}),A=(f.__neisAud=f.__neisAud||[]);
