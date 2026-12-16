@@ -1130,6 +1130,7 @@ function renderView(){
   h+='<h2>'+esc(s.title)+(s.sitesStep||!isHead()?'':' <button class="btn" type="button" data-edtoggle="1" style="font-size:12px;vertical-align:middle">'+(editMode?'편집 끝내기':'항목 편집')+'</button>')+'</h2><div class="chips"><span class="chip">근거 <b>'+esc(s.basis)+'</b></span><span class="chip">시기 <b>'+esc(s.when)+'</b></span></div>'+(part?'<div class="note" style="margin:6px 0">이 단계에서 <b>맡으신 업무만</b> 보입니다.</div>':'');
   if(!part)h+='<p class="lead">'+esc(s.lead)+'</p>';
   if(s.id==='m4'&&monPend()&&state.mode==='manual'){var po=m4Open().length;h+='<div class="note pendbar"><b>📌 '+esc(monTitle(monPend()))+' 점검 완료 대기</b> '+(po?'— 아직 체크 안 된 항목 <b>'+po+'개</b>가 주황색으로 표시돼 있습니다. 모두 체크하면 완료 버튼이 눌러집니다.':'— 모든 항목이 체크됐습니다.')+'<div style="margin-top:8px"><button class="btn primary" type="button" data-monfin="1"'+(po?' disabled':'')+'>'+esc(monTitle(monPend()))+' 완료하기 (다음 달로 넘어가고 체크 해제)</button> <button class="btn" type="button" data-moncancel="1">대기 취소</button></div></div>';}
+  if(s.id==='m4'&&!part){h+='<section class="blk"><h3>진단의 날 안내 메시지 <button class="btn" id="cpM4" type="button" style="margin-left:auto">복사</button></h3><p class="sm2">통합메신저나 쪽지로 보낼 글입니다. 고쳐서 써도 됩니다.</p><textarea id="m4msg" class="url" rows="12" style="width:100%">'+esc(m4Msg())+'</textarea><span id="m4mm" class="sm2"></span></section>';}
   if(!part){h+=useBlock(s);
   h+=relBlock(s);h+=formsBlock(s);}
   if(s.tree&&!part){h+='<section class="blk"><h3>구글 드라이브 증빙 폴더 구조 <button class="btn" id="cpTree" type="button" style="margin-left:auto">복사</button></h3><pre class="tree" id="tree">'+esc(s.tree)+'</pre></section>';}
@@ -1208,6 +1209,7 @@ view.addEventListener('click',function(e){
   var dl=t.getAttribute&&t.getAttribute('data-del');if(dl){e.preventDefault();state.custom=state.custom.filter(function(c){return c.id!==dl;});delete state.checks['site.'+dl];save();var y2=scY();renderAll();scTo(0,y2);return;}
   if(t.id==='next')go(state.cur+1);
   else if(t.id==='prev')go(state.cur-1);
+  else if(t.id==='cpM4'){var ta=document.getElementById('m4msg'),mm=document.getElementById('m4mm');try{navigator.clipboard.writeText(ta.value).then(function(){mm.textContent='복사했습니다. 메신저에 붙여넣기 하세요.';},function(){ta.select();mm.textContent='복사하지 못했습니다. 글을 선택해서 복사하세요.';});}catch(err){ta.select();mm.textContent='복사하지 못했습니다. 글을 선택해서 복사하세요.';}}
   else if(t.id==='cpTree'){
     var txt=document.getElementById('tree').textContent;
     try{navigator.clipboard.writeText(txt).then(function(){t.textContent='복사됨';},function(){t.textContent='복사 실패';});}catch(err){t.textContent='복사 실패';}
@@ -1298,6 +1300,8 @@ function TK2(n){var s=String(n||'');if(!s.trim())return s;if(s.trim()==='윤리�
  var E='(?=\\s*(?:,|/|\\(|$))';
  [['교장','교장'],['교감','교감'],['행정실장','행정실장'],['교무실무사','교무실무'],['행정실 차석','차석']].forEach(function(p){s=s.replace(new RegExp('(?<![가-힣{])'+p[0]+E,'g'),p[0]+' {'+p[1]+'}');});
  return s;}
+function m4Msg(){var d=new Date(),y=d.getFullYear(),mo=d.getMonth(),f=new Date(y,mo,1).getDay(),dd=1+((3-f+7)%7)+14;
+ return '[정보보안] '+(mo+1)+'월 사이버보안진단의 날 안내('+(mo+1)+'월 '+dd+'일 수요일)\n\n선생님, 안녕하세요. 정보부장입니다.\n'+(mo+1)+'월 '+dd+'일 수요일은 사이버보안진단의 날입니다. 이날 아래 내용을 확인해 주세요.\n\n1. 내 컴퓨터(업무용·공용 PC 모두)에서 \'내PC지키미\'를 실행해 보안 점검을 해 주세요. 전 항목 안전이 목표입니다.\n2. 점검 결과에 취약 항목이 나오면 안내에 따라 조치해 주세요.\n3. 업무용 PC에 개인정보가 들어 있는 파일이 있으면 삭제하거나 암호화해 주세요.\n4. 비밀번호(숫자·문자·특수문자 혼합, 분기별 1회 이상 변경), 화면보호기, 최신 백신, 윈도우 보안 업데이트를 확인해 주세요.\n\n어려운 점은 정보부장에게 말씀해 주세요. 감사합니다.';}
 function RP(t){if(typeof t!=='string'||t.indexOf('{')<0)return t||'';var m=state.mon,l=(m&&m.people)||[];return t.replace(/\{([^{}]+)\}/g,function(a,k){var q=l.filter(function(x){return x.t===k;})[0];return q&&q.n?q.n:k;});}
 var RESULTS=['해당없음','양호','조치 완료','이상 있음'];
 function monInit(){
