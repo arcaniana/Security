@@ -1298,6 +1298,7 @@ var DEFVAL0={};
 var DEFVAL={};
 var PPL_DEF=[['교장',''],['교감',''],['정보부장',''],['행정실장',''],['차석',''],['교무실무','']];
 function tokPpl(m){(m.people||[]).forEach(function(pp){if(pp.n&&pp.n.length>=2){var tk='{'+pp.t+'}';(m.staff||[]).forEach(function(q){if(q.name&&q.name.indexOf(pp.n)>=0)q.name=q.name.split(pp.n).join(tk);(q.more||[]).forEach(function(x){if(x.name&&x.name.indexOf(pp.n)>=0)x.name=x.name.split(pp.n).join(tk);});});}});}
+function keepFocus(){setTimeout(function(){var Q='input,select,textarea,button',a=document.activeElement,els=[].slice.call(view.querySelectorAll(Q)),i=(a&&view.contains(a))?els.indexOf(a):-1,y=scY();renderAll();scTo(0,y);if(i>=0){var n=view.querySelectorAll(Q)[i];if(n){n.focus();try{if(n.select&&n.type==='text')n.select();}catch(e){}}}},0);}
 function RP(t){if(typeof t!=='string'||t.indexOf('{')<0)return t||'';var m=state.mon,l=(m&&m.people)||[];return t.replace(/\{([^{}]+)\}/g,function(a,k){var q=l.filter(function(x){return x.t===k;})[0];return q&&q.n?q.n:k;});}
 var RESULTS=['해당없음','양호','조치 완료','이상 있음'];
 function monInit(){
@@ -1317,12 +1318,13 @@ function monInit(){
   if(!m.pref5){m.pref5=1;if(!m.rows.some(function(r){return r.id==='r11';})){var ix=m.rows.map(function(r){return r.id;}).indexOf('r10');var nr={id:'r11',cat:'기타',name:'개인정보파일 일제 정비 (정비 날짜, 내용)',site:''};if(ix<0)m.rows.push(nr);else m.rows.splice(ix,0,nr);}}
   if(!m.pref11){m.pref11=1;var dm2={};DEFSTAFF.forEach(function(t){dm2[t[0]]=t[1];});m.staff.forEach(function(q){if(dm2[q.role]!==undefined)q.docs=dm2[q.role];});}
   if(!m.people){m.people=PPL_DEF.map(function(t){return {t:t[0],n:t[1]};});}
+  if(!m.pref13){m.pref13=1;m.staff.forEach(function(q){if(q.role==='분임정보보안담당관'&&!(q.name||'').trim())q.name='{행정실장}';});}
   if(!m.pref12){m.pref12=1;m.staff.forEach(function(q){if(DEFVAL0[q.role]!==undefined&&q.name===DEFVAL0[q.role])q.name=DEFVAL[q.role];});}
   if(!m.pref4){m.pref4=1;var dm={};DEFSTAFF.forEach(function(t){dm[t[0]]=t[1];});m.staff.forEach(function(q){if(dm[q.role]!==undefined)q.docs=dm[q.role];});}
   if(!m.pref6){m.pref6=1;var HR=['r6','r8','r9'],HS=['부서별 정보보안 관리자(행정)','시스템·장비별 관리책임자','개인영상정보 관리책임자','CCTV 시설 책임자와 연락처','CCTV 입출력자료대장, 개인영상자료대장 담당','학내전산망(서버실 포함) 담당','무선통신망 인프라(ID, PW) 관리 담당','정보화기자재, 스마트기기(품의, 등록, 불용) 담당','교육통계 담당','개인정보보호 종합지원시스템 관리 담당'];
     m.rows.forEach(function(r){if(HR.indexOf(r.id)>=0&&r.name.indexOf('[행정실]')!==0)r.name='[행정실] '+r.name;});
     m.staff.forEach(function(q){if(HS.indexOf(q.role)>=0&&q.role.indexOf('[행정실]')!==0)q.role='[행정실] '+q.role;});}
-  if(!m.pref7){m.pref7=1;if(!m.staff.some(function(q){return q.role==='분임정보보안담당관';})){var bi=-1;m.staff.forEach(function(q,i){if(q.role==='정보보안담당관')bi=i;});var nq={id:'pbn',role:'분임정보보안담당관',docs:'정보보안 종합계획 6. 지정표, 담당관·분임담당관 지정 내부결재',grp:'정보보안',name:''};if(bi<0)m.staff.push(nq);else m.staff.splice(bi+1,0,nq);}}
+  if(!m.pref7){m.pref7=1;if(!m.staff.some(function(q){return q.role==='분임정보보안담당관';})){var bi=-1;m.staff.forEach(function(q,i){if(q.role==='정보보안담당관')bi=i;});var nq={id:'pbn',role:'분임정보보안담당관',docs:'정보보안 종합계획 6. 지정표, 담당관·분임담당관 지정 내부결재',grp:'정보보안',name:'{행정실장}'};if(bi<0)m.staff.push(nq);else m.staff.splice(bi+1,0,nq);}}
   if(!m.pref9){m.pref9=1;m.staff=m.staff.filter(function(q){return !((q.role==='업무용 PC 현황(대수, 설치 장소, 사용자)'||q.role==='태블릿·스마트기기 현황(대수, 보관 장소, 관리 담당)')&&!q.name&&!(q.more&&q.more.length));});}
   if(!m.pref10){m.pref10=1;function mv(t){return (typeof t==='string'&&t.indexOf('[행정실] ')===0)?t.slice(6)+' [행정실]':t;}m.rows.forEach(function(r){r.name=mv(r.name);});m.staff.forEach(function(q){q.role=mv(q.role);});}
   if(m.v!==3){var gm={};DEFSTAFF.forEach(function(t){gm[t[0]]=t[2];});m.staff.forEach(function(q){if(!q.grp)q.grp=gm[q.role]||'기타';});m.v=3;}
@@ -1474,8 +1476,8 @@ view.addEventListener('change',function(e){
   if(k==='sdocs'){m.staff.forEach(function(p){if(p.id===id)p.docs=t.value.trim();});save();monPreview();return;}
   if(k==='rname'){m.rows.forEach(function(r){if(r.id===id){var hj=hjHas(r.name);r.name=(t.value.trim()||hjStrip(r.name))+(hj?' [행정실]':'');}});save();monPreview();return;}
   if(k==='rcat'){m.rows.forEach(function(r){if(r.id===id)r.cat=t.value.trim()||r.cat;});save();monPreview();return;}
-  if(k==='ppl'){var pi=+t.getAttribute('data-i');if(m.people&&m.people[pi])m.people[pi].n=t.value.trim();(m.people||[]).forEach(function(pp){if(pp.n&&pp.n.length>=2){var tk='{'+pp.t+'}';m.staff.forEach(function(q){if(q.name&&q.name.indexOf(pp.n)>=0)q.name=q.name.split(pp.n).join(tk);(q.more||[]).forEach(function(x){if(x.name&&x.name.indexOf(pp.n)>=0)x.name=x.name.split(pp.n).join(tk);});});}});save();var y2=scY();renderAll();scTo(0,y2);return;}
-  if(k==='staff'){m.staff.forEach(function(p){if(p.id===id)p.name=t.value.trim();});save();var y=scY();renderAll();scTo(0,y);return;}
+  if(k==='ppl'){var pi=+t.getAttribute('data-i');if(m.people&&m.people[pi])m.people[pi].n=t.value.trim();(m.people||[]).forEach(function(pp){if(pp.n&&pp.n.length>=2){var tk='{'+pp.t+'}';m.staff.forEach(function(q){if(q.name&&q.name.indexOf(pp.n)>=0)q.name=q.name.split(pp.n).join(tk);(q.more||[]).forEach(function(x){if(x.name&&x.name.indexOf(pp.n)>=0)x.name=x.name.split(pp.n).join(tk);});});}});save();keepFocus();return;}
+  if(k==='staff'){m.staff.forEach(function(p){if(p.id===id)p.name=t.value.trim();});save();keepFocus();return;}
 });
 view.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-ma]');if(!b)return;
