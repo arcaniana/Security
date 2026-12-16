@@ -1006,7 +1006,7 @@ MONREF['yr.t1']={r:['r1']};MONREF['yr.t3']={r:['r2']};MONLOC['yr.t1']='점검 �
 var MONADD={"m1.t1": ["정보업무 담당자와 정보보안담당자"], "m1.t6": ["개인정보 보호 분야별책임자"], "m1.t7": ["개인정보파일 목록(종합지원시스템 등록 현황)"], "m1.t8": ["개인정보보호·정보보안 계획 수립 및 기안 담당"], "m3.t0": ["교육계획 수립, 시행, 교육 실적 제출 담당", "개인정보 보호교육 일정과 대상(3월, 9월)"], "m3.t4": ["교육계획 수립, 시행, 교육 실적 제출 담당"], "m3.t3": ["보안서약서 징구 담당"], "m2.t6": ["보안서약서 징구 담당"], "m3.t6": ["정보통신윤리교육 추진, 자체평가 담당"], "m4.t2": ["사이버보안 진단 일지 작성 담당"], "m5.t2": ["정보화기자재, 스마트기기(품의, 등록, 불용) 담당"], "m5.t6": ["무선통신망 인프라(ID, PW) 관리 담당"], "m5.t4": ["유지보수·용역 업체 목록과 계약기간"], "m5.t7": ["유지보수·용역 업체 목록과 계약기간"], "m6.t2": ["정보시스템·장비 목록(품명, 설치 장소, 임대·활용 여부)", "학내전산망(서버실 포함) 담당"], "m6.t3": ["IP 대장 관리 담당"], "m7.t3": ["소프트웨어(불법 SW, 폰트) 담당"], "m8.t0": ["개인정보 수집·이용 안내와 동의서 담당"], "m9.t0": ["개인정보파일 보유기간 산정, 파기 관리 담당", "개인정보파일 관리대장 담당(교무, 행정)", "개인정보파일 목록(종합지원시스템 등록 현황)"], "m9.t1": ["개인정보 파기 분야별 책임자", "개인정보파일 보유기간 산정, 파기 관리 담당"], "m9.t2": ["개인정보보호 종합지원시스템 관리 담당"], "m9.t5": ["개인정보파일 목록(종합지원시스템 등록 현황)"], "m10.t4": ["CCTV 입출력자료대장, 개인영상자료대장 담당"], "m11.t0": ["교육통계 담당", "보안감사(정보, 일반) 담당"]};
 for(var _a in MONADD){MONREF[_a]=MONREF[_a]||{};MONREF[_a].s=(MONREF[_a].s||[]).concat(MONADD[_a]);}
 function monLive(k){var f=MONREF[k];if(!f)return '';var m=monInit(),h='<ul class="live">';
-  (f.s||[]).forEach(function(role){var q=m.staff.filter(function(x){return x.role===role;})[0];if(!q)return;h+='<li><span>'+esc(role)+'</span> <b>'+(q.name?esc(q.name):'<i>아직 적지 않음</i>')+'</b></li>';});
+  (f.s||[]).forEach(function(role){var q=m.staff.filter(function(x){return x.role===role;})[0];if(!q)return;h+='<li><span>'+esc(role)+'</span> <b>'+(q.name?esc(RP(q.name)):'<i>아직 적지 않음</i>')+'</b></li>';});
   (f.r||[]).forEach(function(id){var r=m.rows.filter(function(x){return x.id===id;})[0];if(!r)return;var e=effRes(m.ym,r);h+='<li><span>'+esc(r.name)+' ('+esc(monTitle(m.ym))+')</span> <b>'+esc(e.r)+(e.n?' · '+esc(e.n):'')+'</b></li>';});
   return h+'</ul>';}
 function locBlock(k){var h='';if(LOC[k])h+='<div class="loc"><b>기본계획에서 찾기</b> '+esc(LOC[k])+'</div>';if(MONLOC[k]||MONREF[k])h+='<div class="loc mon"><b>월간 보고서에서 관리</b> '+esc(MONLOC[k]||'')+' <button class="btn sm" type="button" data-gomode="month">월간 보고서 열기</button>'+monLive(k)+'</div>';return h;}
@@ -1294,7 +1294,10 @@ var DEFSTAFF=[
  ['개인정보 보호 분야별책임자','종합계획 3부 제10조, 종합계획 4부 10.','개인정보 보호'],
  ['개인정보 보호교육 일정과 대상(3월, 9월)','종합계획 1부 5. 교육, 종합계획 2부 Ⅲ-1','개인정보 보호']
 ];
+var DEFVAL0={};
 var DEFVAL={};
+var PPL_DEF=[['교장',''],['교감',''],['정보부장',''],['행정실장',''],['차석',''],['교무실무','']];
+function RP(t){if(typeof t!=='string'||t.indexOf('{')<0)return t||'';var m=state.mon,l=(m&&m.people)||[];return t.replace(/\{([^{}]+)\}/g,function(a,k){var q=l.filter(function(x){return x.t===k;})[0];return q&&q.n?q.n:k;});}
 var RESULTS=['해당없음','양호','조치 완료','이상 있음'];
 function monInit(){
   var m=state.mon;
@@ -1312,6 +1315,8 @@ function monInit(){
   if(!m.pref3){m.pref3=1;m.rows.forEach(function(r){if(r.name==='위탁업체 개인정보 처리 점검')r.name='위탁업체 개인정보 처리 점검 (보안서약서, 교육 확인서, 동의서 등)';});}
   if(!m.pref5){m.pref5=1;if(!m.rows.some(function(r){return r.id==='r11';})){var ix=m.rows.map(function(r){return r.id;}).indexOf('r10');var nr={id:'r11',cat:'기타',name:'개인정보파일 일제 정비 (정비 날짜, 내용)',site:''};if(ix<0)m.rows.push(nr);else m.rows.splice(ix,0,nr);}}
   if(!m.pref11){m.pref11=1;var dm2={};DEFSTAFF.forEach(function(t){dm2[t[0]]=t[1];});m.staff.forEach(function(q){if(dm2[q.role]!==undefined)q.docs=dm2[q.role];});}
+  if(!m.people){m.people=PPL_DEF.map(function(t){return {t:t[0],n:t[1]};});}
+  if(!m.pref12){m.pref12=1;m.staff.forEach(function(q){if(DEFVAL0[q.role]!==undefined&&q.name===DEFVAL0[q.role])q.name=DEFVAL[q.role];});}
   if(!m.pref4){m.pref4=1;var dm={};DEFSTAFF.forEach(function(t){dm[t[0]]=t[1];});m.staff.forEach(function(q){if(dm[q.role]!==undefined)q.docs=dm[q.role];});}
   if(!m.pref6){m.pref6=1;var HR=['r6','r8','r9'],HS=['부서별 정보보안 관리자(행정)','시스템·장비별 관리책임자','개인영상정보 관리책임자','CCTV 시설 책임자와 연락처','CCTV 입출력자료대장, 개인영상자료대장 담당','학내전산망(서버실 포함) 담당','무선통신망 인프라(ID, PW) 관리 담당','정보화기자재, 스마트기기(품의, 등록, 불용) 담당','교육통계 담당','개인정보보호 종합지원시스템 관리 담당'];
     m.rows.forEach(function(r){if(HR.indexOf(r.id)>=0&&r.name.indexOf('[행정실]')!==0)r.name='[행정실] '+r.name;});
@@ -1329,7 +1334,7 @@ function staffNow(ym){var m=monInit(),md=m.months[ym];return (md&&md.confirmed&&
 function staffChanges(ym){
   var cur=staffNow(ym),pv=prevConfirmed(ym),out={};
   if(!pv)return out;
-  cur.forEach(function(p){var o=pv.staff.filter(function(q){return q.id===p.id;})[0];if(o&&(o.name||'')!==(p.name||''))out[p.id]=o.name||'(비어 있음)';});
+  cur.forEach(function(p){var o=pv.staff.filter(function(q){return q.id===p.id;})[0];if(o&&RP(o.name||'')!==RP(p.name||''))out[p.id]=RP(o.name)||'(비어 있음)';});
   return out;
 }
 function dayTxt(ym){var md=monData(ym);var d=md.date||(ym+'-'+('0'+thirdWed(ym)).slice(-2));return d;}
@@ -1358,7 +1363,7 @@ function monReport(ym,asHtml){
   var grp={};st.forEach(function(p){var g=p.grp||'기타';(grp[g]=grp[g]||[]).push(p);});
   if(!asHtml){
     var t=monTitle(ym)+' 월간 정보보안·개인정보 보호 점검 결과\n점검일: '+dayTxt(ym)+'\n\n[점검 결과]\n'+rows.map(function(r){return r.join('\t');}).join('\n')+'\n\n[현행화 항목]';
-    grpList(st).forEach(function(g){if(grp[g]){t+='\n<'+g+'>\n'+grp[g].map(function(p){return [p.role,p.name||'(미입력)',p.docs||'',chtxt(p)].join('\t')+(p.more||[]).map(function(x){return '\n\t'+(x.name||'')+'\t'+(x.docs||'');}).join('');}).join('\n');}});
+    grpList(st).forEach(function(g){if(grp[g]){t+='\n<'+g+'>\n'+grp[g].map(function(p){return [p.role,RP(p.name)||'(미입력)',p.docs||'',chtxt(p)].join('\t')+(p.more||[]).map(function(x){return '\n\t'+(x.name||'')+'\t'+(x.docs||'');}).join('');}).join('\n');}});
     return t;
   }
   var B='border:1px solid #555;',P='padding:5px 7px;',fz='font-size:9.5pt;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;';
@@ -1377,11 +1382,11 @@ function monReport(ym,asHtml){
     h+='<tr style="page-break-inside:avoid;page-break-after:avoid"><td colspan="4" style="'+tg+'">'+esc(g)+'</td></tr>';
     grp[g].forEach(function(p){var c=ch[p.id],mo=p.more||[];
       if(mo.length){
-        var all=[{name:p.name||'(미입력)',docs:p.docs||'',main:1}].concat(mo),N=all.length;
+        var all=[{name:RP(p.name)||'(미입력)',docs:p.docs||'',main:1}].concat(mo),N=all.length;
         all.forEach(function(x,k){h+='<tr style="page-break-inside:avoid">'+(k===0?'<td rowspan="'+N+'" style="'+td+'font-weight:700;background:#f3f3f3;vertical-align:middle;">'+esc(p.role)+'</td>':'')+'<td style="'+td+'">'+esc(x.name||'')+'</td><td style="'+td+'font-size:8.5pt;">'+esc(x.docs||'')+'</td>'+(k===0?'<td rowspan="'+N+'" style="'+tc+'vertical-align:middle;'+(c?'font-weight:700;':'')+'">'+(c?'변경':'없음')+'</td>':'')+'</tr>';});
         if(c)h+='<tr style="page-break-inside:avoid"><td colspan="4" style="'+td+'font-size:8.5pt;color:#444;">변경 전: '+esc(c)+'</td></tr>';
         return;}
-      h+='<tr style="page-break-inside:avoid"><td style="'+td+'">'+esc(p.role)+'</td><td style="'+td+'">'+esc(p.name||'(미입력)')+'</td><td style="'+td+'font-size:8.5pt;">'+esc(p.docs||'')+'</td><td style="'+tc+(c?'font-weight:700;':'')+'">'+(c?'변경':'없음')+'</td></tr>';
+      h+='<tr style="page-break-inside:avoid"><td style="'+td+'">'+esc(p.role)+'</td><td style="'+td+'">'+esc(RP(p.name)||'(미입력)')+'</td><td style="'+td+'font-size:8.5pt;">'+esc(p.docs||'')+'</td><td style="'+tc+(c?'font-weight:700;':'')+'">'+(c?'변경':'없음')+'</td></tr>';
       if(c)h+='<tr style="page-break-inside:avoid"><td colspan="4" style="'+td+'font-size:8.5pt;color:#444;">변경 전: '+esc(c)+'</td></tr>';});
   });
   return h+'</tbody></table></div>';
@@ -1408,6 +1413,7 @@ function renderMonthly(){
   });
   h+='<div class="use col"><b>항목 추가</b><div class="urlrow"><input type="text" class="url" id="mrCat" placeholder="구분(예: 기타)" style="flex:none;width:130px"><input type="text" class="url" id="mrName" placeholder="점검 항목 이름"><button class="btn primary" type="button" data-ma="addrow">추가</button></div></div></div></section>';
   h+='<section class="blk"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">3. 현행화 항목 <span class="cnt">변경이 있으면 표에 자동 표시</span></h3><button class="btn'+(monEdit?' primary':'')+'" type="button" data-ma="toggleedit">'+(monEdit?'편집 완료':'편집')+'</button></div><div class="sm2" style="margin-bottom:8px">종합계획에 들어 있는 담당자, 연락처, CCTV 정보를 여기에 모았습니다(종합계획 본문에는 이름·연락처를 적지 않고 "현행화 항목 참조"로 둡니다). 바뀐 것만 "현재 내용"을 고치면 됩니다. 오른쪽 칸은 그 내용이 종합계획 몇 부에 들어가는지 보여줍니다. 1부 정보보안 종합계획 · 2부 개인정보 보호 업무추진계획 · 3부 개인정보 내부 관리계획 · 4부 개인정보 처리방침 · 5부 개인영상정보 내부 관리계획 · 6부 영상정보처리기기 운영·관리 방침 · 7부 정보통신윤리교육 운영계획</div>';
+  h+='<div class="gbox"><div class="gtitle">주요 인원 <span class="sm2">여기에 적은 이름이 아래 항목(교장, 교감, 정보부장, 행정실장 등이 들어가는 곳)에 자동으로 들어갑니다. 바뀌면 여기만 고치세요.</span></div><table class="gt"><tr>'+(m.people||[]).map(function(x){return '<th>'+esc(x.t)+'</th>';}).join('')+'</tr><tr>'+(m.people||[]).map(function(x,i){return '<td><input type="text" class="url" data-m="ppl" data-i="'+i+'" value="'+esc(x.n||'')+'" placeholder="이름"'+(monEdit?'':' disabled')+'></td>';}).join('')+'</tr></table>'+(monEdit?'':'<div class="sm2" style="padding:4px 10px">이름을 고치려면 오른쪽 위 "편집"을 누르세요.</div>')+'</div>';
   var gmap={};m.staff.forEach(function(p){var g=p.grp||'기타';(gmap[g]=gmap[g]||[]).push(p);});
   grpList(m.staff).forEach(function(g){if(!gmap[g])return;
     h+='<div class="gbox"><div class="gtitle">'+esc(g)+'</div><table class="gt"><tr><th style="width:34%">항목</th><th>현재 내용</th><th style="width:22%">종합계획에서 들어가는 곳</th><th style="width:130px"></th></tr>';
@@ -1415,7 +1421,7 @@ function renderMonthly(){
       var mo=p.more||[],grpd=mo.length>0;
       var btns=(monEdit?'<button class="btn" type="button" data-ma="addmore" data-id="'+p.id+'" title="이 항목 아래에 현재 내용과 관련 문서를 한 줄 더 추가">+ 추가</button> <button class="btn" type="button" data-ma="delstaff" data-id="'+p.id+'">삭제</button>':'');
       var roleIn=(!monEdit&&hjHas(p.role))?'<div class="url hjbox" style="font-weight:600">'+esc(hjStrip(p.role))+hjTagHtml()+'</div>':'<input type="text" class="url" data-m="srole" data-id="'+p.id+'" value="'+esc(p.role||'')+'" placeholder="항목 이름"'+(monEdit?'':' disabled')+'>';
-      var mainIn='<input type="text" class="url" data-m="staff" data-id="'+p.id+'" placeholder="이름, 전화번호, 대수 등" value="'+esc(p.name||'')+'">'+(ch[p.id]?'<div class="sm2">변경됨 (전: '+esc(ch[p.id])+')</div>':'');
+      var mainIn='<input type="text" class="url" data-m="staff" data-id="'+p.id+'" placeholder="이름, 전화번호, 대수 등" value="'+esc(RP(p.name))+'">'+(ch[p.id]?'<div class="sm2">변경됨 (전: '+esc(ch[p.id])+')</div>':'');
       var mainDoc='<input type="text" class="url" data-m="sdocs" data-id="'+p.id+'" value="'+esc(p.docs||'')+'" placeholder="종합계획 어디에 들어가는지(쉼표로 구분)" style="font-size:12px"'+(monEdit?'':' disabled')+'>';
       if(!grpd){h+='<tr><td>'+roleIn+'</td><td>'+mainIn+'</td><td>'+mainDoc+'</td><td style="white-space:nowrap">'+btns+'</td></tr>';return;}
       var span=mo.length+1;
@@ -1467,6 +1473,7 @@ view.addEventListener('change',function(e){
   if(k==='sdocs'){m.staff.forEach(function(p){if(p.id===id)p.docs=t.value.trim();});save();monPreview();return;}
   if(k==='rname'){m.rows.forEach(function(r){if(r.id===id){var hj=hjHas(r.name);r.name=(t.value.trim()||hjStrip(r.name))+(hj?' [행정실]':'');}});save();monPreview();return;}
   if(k==='rcat'){m.rows.forEach(function(r){if(r.id===id)r.cat=t.value.trim()||r.cat;});save();monPreview();return;}
+  if(k==='ppl'){var pi=+t.getAttribute('data-i');if(m.people&&m.people[pi])m.people[pi].n=t.value.trim();(m.people||[]).forEach(function(pp){if(pp.n&&pp.n.length>=2){var tk='{'+pp.t+'}';m.staff.forEach(function(q){if(q.name&&q.name.indexOf(pp.n)>=0)q.name=q.name.split(pp.n).join(tk);(q.more||[]).forEach(function(x){if(x.name&&x.name.indexOf(pp.n)>=0)x.name=x.name.split(pp.n).join(tk);});});}});save();var y2=scY();renderAll();scTo(0,y2);return;}
   if(k==='staff'){m.staff.forEach(function(p){if(p.id===id)p.name=t.value.trim();});save();var y=scY();renderAll();scTo(0,y);return;}
 });
 view.addEventListener('click',function(e){
