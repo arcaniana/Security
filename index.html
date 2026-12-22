@@ -1304,6 +1304,7 @@ function m4Msg(){var d=new Date(),y=d.getFullYear(),mo=d.getMonth(),f=new Date(y
  return '[정보보안] '+(mo+1)+'월 사이버보안진단의 날 안내('+md+')\n\n선생님, 안녕하세요. 정보부장입니다.\n'+md+'은 사이버보안진단의 날입니다.\n다음 항목들을 확인하시고, https://arcaniana.github.io/Security/ 여기에 점수를 적어주세요.\n\n1. \'내PC지키미\'를 실행해 보안 점검을 해 주세요. 100점을 만들어 주시고 점수를 적어주세요.\n2. \'Privacy-i\'를 확인해 주세요. 암호화율 100%, 또는 암호파일 0개를 만들어주세요. 마찬가지로 완료후 100%를 만들어서 적어주세요.\n\n어려운 점은 저에게 말씀해 주세요. 감사합니다.';}
 function RP(t){if(typeof t!=='string'||t.indexOf('{')<0)return t||'';var m=state.mon,l=(m&&m.people)||[];return t.replace(/\{([^{}]+)\}/g,function(a,k){var q=l.filter(function(x){return x.t===k;})[0];return q&&q.n?q.n:k;});}
 var RESULTS=['해당없음','양호','조치 완료','이상 있음'];
+function ZONEDEF(){return [{t:'제한지역',def:'비밀 또는 국·공유재산의 보호를 위하여 울타리 또는 방호, 경비인력에 의하여 일반인의 출입에 대한 감시가 필요한 지역',place:''},{t:'제한구역',def:'비인가자가 비밀 또는 주요시설 및 Ⅲ급 비밀 소통용 암호자재에 접근하는 것을 방지하기 위하여 안내를 받아 출입하여야 하는 구역',place:''},{t:'통제구역',def:'비인가자의 출입이 금지되는 보안상 매우 중요한 구역',place:''}];}
 function monInit(){
   var m=state.mon;
   if(!m){
@@ -1330,6 +1331,7 @@ function monInit(){
     m.staff.forEach(function(q){if(q.role==='정보업무 담당자와 정보보안담당자')q.role=NEWN;});
     MG.forEach(function(g){var f=m.staff.filter(function(q){return q.role===g[0];})[0];if(!f)return;var tn=g[1]==='정보업무 담당자와 정보보안담당자'?NEWN:g[1],to=m.staff.filter(function(q){return q.role===tn;})[0],nm=(f.name||'').trim();if(to&&nm&&nz(nm)!==nz(OLDDEF[g[0]])&&nm!=='(미입력)'){(to.more=to.more||[]).push({name:nm,docs:f.docs||''});}m.staff.splice(m.staff.indexOf(f),1);});
     var dm3={};DEFSTAFF.forEach(function(t){dm3[t[0]]=t[1];});m.staff.forEach(function(q){if(dm3[q.role]!==undefined)q.docs=dm3[q.role];});}
+  if(!m.zones)m.zones=ZONEDEF();
   if(!m.pref15){m.pref15=1;m.staff.forEach(function(q){q.name=TK2(q.name);(q.more||[]).forEach(function(x){x.name=TK2(x.name);});});}
   if(!m.pref6){m.pref6=1;var HR=['r6','r8','r9'],HS=['부서별 정보보안 관리자(행정)','시스템·장비별 관리책임자','개인영상정보 관리책임자','CCTV 입출력자료대장, 개인영상자료대장 담당','학내전산망(서버실 포함) 담당','무선통신망 인프라(ID, PW) 관리 담당','정보화기자재, 스마트기기(품의, 등록, 불용) 담당','교육통계 담당','개인정보보호 종합지원시스템 관리 담당'];
     m.rows.forEach(function(r){if(HR.indexOf(r.id)>=0&&r.name.indexOf('[행정실]')!==0)r.name='[행정실] '+r.name;});
@@ -1377,7 +1379,9 @@ function monReport(ym,asHtml){
   var grp={};st.forEach(function(p){var g=p.grp||'기타';(grp[g]=grp[g]||[]).push(p);});
   if(!asHtml){
     var t=monTitle(ym)+' 월간 정보보안·개인정보 보호 점검 결과\n점검일: '+dayTxt(ym)+'\n작성일: '+wdayTxt(ym)+' ('+(+ym.slice(5,7))+'월 월간보고서 작성)\n\n[점검 결과]\n'+rows.map(function(r){return r.join('\t');}).join('\n')+'\n\n[현행화 항목]';
+    var zt=(m.zones||[]).filter(function(z){return z.t||z.def||z.place;});
     grpList(st).forEach(function(g){if(grp[g]){t+='\n<'+g+'>\n'+grp[g].map(function(p){return [p.role,RP(p.name)||'(미입력)',p.docs||'',chtxt(p)].join('\t')+(p.more||[]).map(function(x){return '\n\t'+RP(x.name||'')+'\t'+(x.docs||'');}).join('');}).join('\n');}});
+    if(zt.length)t+='\n\n[보호구역 지정]\n'+zt.map(function(z){return z.t+'\t'+z.def+(z.place?' : '+z.place:'');}).join('\n');
     return t;
   }
   var B='border:1px solid #555;',P='padding:5px 7px;',fz='font-size:9.5pt;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;';
@@ -1403,7 +1407,12 @@ function monReport(ym,asHtml){
       h+='<tr style="page-break-inside:avoid"><td style="'+td+'">'+esc(p.role)+'</td><td style="'+td+'">'+esc(RP(p.name)||'(미입력)')+'</td><td style="'+td+'font-size:8.5pt;">'+esc(p.docs||'')+'</td><td style="'+tc+(c?'font-weight:700;':'')+'">'+(c?'변경':'없음')+'</td></tr>';
       if(c)h+='<tr style="page-break-inside:avoid"><td colspan="4" style="'+td+'font-size:8.5pt;color:#444;">변경 전: '+esc(c)+'</td></tr>';});
   });
-  return h+'</tbody></table></div>';
+  h+='</tbody></table>';
+  var zs=(m.zones||[]).filter(function(z){return z.t||z.def||z.place;});
+  if(zs.length){h+='<div style="font-size:11pt;font-weight:800;margin:16px 0 5px">3. 보호구역 지정</div><table style="border-collapse:collapse;width:100%;table-layout:fixed"><colgroup><col style="width:17%"><col style="width:83%"></colgroup><thead><tr><th style="'+th+'">구분</th><th style="'+th+'">내용</th></tr></thead><tbody>';
+    zs.forEach(function(z){h+='<tr style="page-break-inside:avoid"><td style="'+tc+'font-weight:700;">'+esc(z.t)+'</td><td style="'+td+'">'+esc(z.def)+(z.place?'<br>: '+esc(z.place):'')+'</td></tr>';});
+    h+='</tbody></table>';}
+  return h+'</div>';
 }
 function monBody(ym){
   return '1. 관련: 경기도교육청 정보보안 기본지침 제10조(사이버보안진단의 날)\n2. '+monTitle(ym)+' 사이버보안진단의 날 및 월간 정보보안·개인정보 보호 점검 결과를 붙임과 같이 보고합니다.\n\n붙임  '+monTitle(ym)+' 월간 정보보안·개인정보 보호 점검 결과 1부.  끝.';
@@ -1447,7 +1456,10 @@ function renderMonthly(){
   var chDocs={};m.staff.forEach(function(p){if(ch[p.id])(p.docs||'').split(',').forEach(function(d){d=d.trim();if(d)chDocs[d]=1;});});
   if(Object.keys(chDocs).length)h+='<div class="note">이번 달 변경으로 고쳐야 할 문서: <b>'+esc(Object.keys(chDocs).join(', '))+'</b></div>';
   if(monEdit)h+='<div class="use col" style="margin-top:8px"><b>항목 추가</b><div class="urlrow"><input type="text" class="url" id="msName" placeholder="항목 이름"><select class="url" id="msGrp" style="flex:none;width:130px">'+grpList(m.staff).map(function(g){return '<option>'+esc(g)+'</option>';}).join('')+'</select><input type="text" class="url" id="msGrpNew" placeholder="새 구분 이름(선택)" style="flex:none;width:140px"><button class="btn primary" type="button" data-ma="addstaff">추가</button></div></div>';h+='</section>';
-  h+='<section class="blk"><h3>4. 기안문 본문과 첨부 표</h3><textarea id="monBody" class="url" rows="6" style="width:100%" readonly></textarea><div class="urlrow" style="margin-top:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-ma="cpbody">본문 복사</button><button class="btn primary" type="button" data-ma="cptable">첨부 표 복사</button><button class="btn primary" type="button" data-ma="print">PDF로 인쇄</button><button class="btn" type="button" data-ma="savehtml">인쇄용 파일 저장(.html)</button><button class="btn" type="button" data-ma="confirm">'+(md.confirmed?'확정 취소':'이 달 확정(담당자 기록 저장)')+'</button><button class="btn primary" type="button" data-ma="finish">'+esc(monTitle(ym))+' 점검 완료 → 다음 달</button></div>'+(md.done?'<div class="sm2" style="margin-top:6px">✓ 이 달은 완료 처리됐습니다('+esc(new Date(md.doneAt||0).toLocaleDateString('ko-KR'))+')</div>':'')+'<div class="sm2" style="margin-top:4px">완료하면 "매월 점검 업무" 체크를 확인하고, 모두 되어 있으면 다음 달로 넘어갑니다.</div><div class="sm2" id="monMsg" style="margin-top:6px">표를 복사해서 한글 문서에 붙여 넣고 저장한 뒤 기안의 붙임으로 올리세요.</div><div id="monPrev" class="prevbox"></div></section>';
+  h+='<section class="blk"><h3>4. 보호구역 지정 <span class="cnt">보고서 표 3번에 들어갑니다</span></h3><div class="sm2" style="margin-bottom:8px">구분 이름과 설명은 고칠 수 있고, 학교의 실제 지정 장소를 적으세요. 한 번 적으면 다음 달에도 그대로 이어집니다.</div>';
+  (m.zones||[]).forEach(function(z,i){h+='<div class="use col"><div class="urlrow"><input type="text" class="url" data-m="zt" data-i="'+i+'" value="'+esc(z.t)+'" placeholder="구분" style="flex:none;width:110px;font-weight:700"><textarea class="url" data-m="zdef" data-i="'+i+'" rows="2" placeholder="설명" style="font-size:12px">'+esc(z.def)+'</textarea><button class="btn" type="button" data-ma="delzone" data-i="'+i+'">삭제</button></div><input type="text" class="url" data-m="zplace" data-i="'+i+'" value="'+esc(z.place)+'" placeholder="지정 장소 (예: 교장실, 기록물서고, 변전실, 보일러실 등)"></div>';});
+  h+='<div style="margin-top:6px"><button class="btn" type="button" data-ma="addzone">+ 구역 추가</button></div></section>';
+  h+='<section class="blk"><h3>5. 기안문 본문과 첨부 표</h3><textarea id="monBody" class="url" rows="6" style="width:100%" readonly></textarea><div class="urlrow" style="margin-top:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-ma="cpbody">본문 복사</button><button class="btn primary" type="button" data-ma="cptable">첨부 표 복사</button><button class="btn primary" type="button" data-ma="print">PDF로 인쇄</button><button class="btn" type="button" data-ma="savehtml">인쇄용 파일 저장(.html)</button><button class="btn" type="button" data-ma="confirm">'+(md.confirmed?'확정 취소':'이 달 확정(담당자 기록 저장)')+'</button><button class="btn primary" type="button" data-ma="finish">'+esc(monTitle(ym))+' 점검 완료 → 다음 달</button></div>'+(md.done?'<div class="sm2" style="margin-top:6px">✓ 이 달은 완료 처리됐습니다('+esc(new Date(md.doneAt||0).toLocaleDateString('ko-KR'))+')</div>':'')+'<div class="sm2" style="margin-top:4px">완료하면 "매월 점검 업무" 체크를 확인하고, 모두 되어 있으면 다음 달로 넘어갑니다.</div><div class="sm2" id="monMsg" style="margin-top:6px">표를 복사해서 한글 문서에 붙여 넣고 저장한 뒤 기안의 붙임으로 올리세요.</div><div id="monPrev" class="prevbox"></div></section>';
   view.innerHTML=h;monPreview();
 }
 function m4Step(){return MODES.manual.steps.filter(function(x){return x.id==='m4';})[0];}
@@ -1480,6 +1492,7 @@ view.addEventListener('change',function(e){
   var m=monInit(),ym=m.ym,md=monData(ym),id=t.getAttribute('data-id');
   if(k==='ym'){if(t.value){m.ym=t.value;save();renderAll();}return;}
   if(k==='date'){md.date=t.value.trim();save();monPreview();return;}
+  if(k==='zt'||k==='zdef'||k==='zplace'){var zi=+t.getAttribute('data-i'),zz=m.zones&&m.zones[zi];if(zz){zz[k==='zt'?'t':k==='zdef'?'def':'place']=t.value.trim();save();monPreview();}return;}
   if(k==='wdate'){md.wdate=t.value.trim();save();monPreview();return;}
   if(k==='res'){md.res[id]=md.res[id]||{};md.res[id].r=t.value;save();monPreview();return;}
   if(k==='note'){md.res[id]=md.res[id]||{};md.res[id].n=t.value.trim();save();monPreview();return;}
@@ -1494,6 +1507,8 @@ view.addEventListener('change',function(e){
 view.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-ma]');if(!b)return;
   var a=b.getAttribute('data-ma'),m=monInit(),ym=m.ym,md=monData(ym),id=b.getAttribute('data-id'),y=scY();
+  if(a==='addzone'){m.zones=m.zones||[];m.zones.push({t:'',def:'',place:''});save();renderAll();scTo(0,y);return;}
+  if(a==='delzone'){var di=+b.getAttribute('data-i');if(m.zones)m.zones.splice(di,1);save();renderAll();scTo(0,y);return;}
   if(a==='addrow'){var n=document.getElementById('mrName').value.trim();if(!n)return;m.rows.push({id:'x'+Date.now(),cat:document.getElementById('mrCat').value.trim()||'기타',name:n,site:''});save();renderAll();scTo(0,y);}
   else if(a==='delrow'){m.rows=m.rows.filter(function(r){return r.id!==id;});save();renderAll();scTo(0,y);}
   else if(a==='addstaff'){var s=document.getElementById('msName').value.trim();if(!s)return;var ng=document.getElementById('msGrpNew').value.trim();m.staff.push({id:'q'+Date.now(),role:s,docs:'',grp:ng||document.getElementById('msGrp').value,name:''});save();renderAll();scTo(0,y);}
