@@ -1383,7 +1383,7 @@ function monReport(ym,asHtml){
     var t=monTitle(ym)+' 월간 정보보안·개인정보 보호 점검 결과\n점검일: '+dayTxt(ym)+'\n작성일: '+wdayTxt(ym)+' ('+(+ym.slice(5,7))+'월 월간보고서 작성)\n\n[점검 결과]\n'+rows.map(function(r){return r.join('\t');}).join('\n')+'\n\n[현행화 항목]';
     var zt=(m.zones||[]).filter(function(z){return z.t||z.def||z.place;});
     grpList(st).forEach(function(g){if(grp[g]){t+='\n<'+g+'>\n'+grp[g].map(function(p){return [p.role,RP(p.name)||'(미입력)',p.docs||'',chtxt(p)].join('\t')+(p.more||[]).map(function(x){return '\n\t'+RP(x.name||'')+'\t'+(x.docs||'');}).join('');}).join('\n');}});
-    if(zt.length)t+='\n\n[보호구역 지정]\n'+zt.map(function(z){return z.t+'\t'+z.def+(z.place?' : '+z.place:'');}).join('\n');
+    if(zt.length)t+='\n\n[보호구역 지정 - 행정실 담당]\n'+zt.map(function(z){return z.t+'\t'+z.def+(z.place?' : '+z.place:'');}).join('\n');
     return t;
   }
   var B='border:1px solid #555;',P='padding:5px 7px;',fz='font-size:9.5pt;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;';
@@ -1411,7 +1411,7 @@ function monReport(ym,asHtml){
   });
   h+='</tbody></table>';
   var zs=(m.zones||[]).filter(function(z){return z.t||z.def||z.place;});
-  if(zs.length){h+='<div style="font-size:11pt;font-weight:800;margin:16px 0 5px">3. 보호구역 지정</div><table style="border-collapse:collapse;width:100%;table-layout:fixed"><colgroup><col style="width:17%"><col style="width:83%"></colgroup><thead><tr><th style="'+th+'">구분</th><th style="'+th+'">내용</th></tr></thead><tbody>';
+  if(zs.length){h+='<div style="font-size:11pt;font-weight:800;margin:16px 0 5px">3. 보호구역 지정 <span style="font-weight:400;font-size:10pt;color:#444">(행정실 담당)</span></div><table style="border-collapse:collapse;width:100%;table-layout:fixed"><colgroup><col style="width:17%"><col style="width:83%"></colgroup><thead><tr><th style="'+th+'">구분</th><th style="'+th+'">내용</th></tr></thead><tbody>';
     zs.forEach(function(z){h+='<tr style="page-break-inside:avoid"><td style="'+tc+'font-weight:700;">'+esc(z.t)+'</td><td style="'+td+'">'+esc(z.def)+(z.place?'<br>: '+esc(z.place):'')+'</td></tr>';});
     h+='</tbody></table>';}
   return h+'</div>';
@@ -1458,7 +1458,7 @@ function renderMonthly(){
   var chDocs={};m.staff.forEach(function(p){if(ch[p.id])(p.docs||'').split(',').forEach(function(d){d=d.trim();if(d)chDocs[d]=1;});});
   if(Object.keys(chDocs).length)h+='<div class="note">이번 달 변경으로 고쳐야 할 문서: <b>'+esc(Object.keys(chDocs).join(', '))+'</b></div>';
   if(monEdit)h+='<div class="use col" style="margin-top:8px"><b>항목 추가</b><div class="urlrow"><input type="text" class="url" id="msName" placeholder="항목 이름"><select class="url" id="msGrp" style="flex:none;width:130px">'+grpList(m.staff).map(function(g){return '<option>'+esc(g)+'</option>';}).join('')+'</select><input type="text" class="url" id="msGrpNew" placeholder="새 구분 이름(선택)" style="flex:none;width:140px"><button class="btn primary" type="button" data-ma="addstaff">추가</button></div></div>';h+='</section>';
-  h+='<section class="blk"><h3>4. 보호구역 지정 <span class="cnt">보고서 표 3번에 들어갑니다</span></h3><div class="sm2" style="margin-bottom:8px">구분 이름과 설명은 고칠 수 있고, 학교의 실제 지정 장소를 적으세요. 한 번 적으면 다음 달에도 그대로 이어집니다.</div>';
+  h+='<section class="blk"><h3>4. 보호구역 지정 '+hjTagHtml()+' <span class="cnt">보고서 표 3번에 들어갑니다</span></h3><div class="sm2" style="margin-bottom:8px">보호구역 지정은 행정실 업무입니다. 행정실에서 받은 지정 내용을 여기에 옮겨 적으세요. 구분 이름과 설명은 고칠 수 있고, 학교의 실제 지정 장소를 적으세요. 한 번 적으면 다음 달에도 그대로 이어집니다.</div>';
   (m.zones||[]).forEach(function(z,i){h+='<div class="use col"><div class="urlrow"><input type="text" class="url" data-m="zt" data-i="'+i+'" value="'+esc(z.t)+'" placeholder="구분" style="flex:none;width:110px;font-weight:700"><textarea class="url" data-m="zdef" data-i="'+i+'" rows="2" placeholder="설명" style="font-size:12px">'+esc(z.def)+'</textarea><button class="btn" type="button" data-ma="delzone" data-i="'+i+'">삭제</button></div><input type="text" class="url" data-m="zplace" data-i="'+i+'" value="'+esc(z.place)+'" placeholder="지정 장소 (예: 교장실, 기록물서고, 변전실, 보일러실 등)"></div>';});
   h+='<div style="margin-top:6px"><button class="btn" type="button" data-ma="addzone">+ 구역 추가</button></div></section>';
   h+='<section class="blk"><h3>5. 기안문 본문과 첨부 표</h3><textarea id="monBody" class="url" rows="6" style="width:100%" readonly></textarea><div class="urlrow" style="margin-top:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-ma="cpbody">본문 복사</button><button class="btn primary" type="button" data-ma="cptable">첨부 표 복사</button><button class="btn primary" type="button" data-ma="print">PDF로 인쇄</button><button class="btn" type="button" data-ma="savehtml">인쇄용 파일 저장(.html)</button><button class="btn" type="button" data-ma="confirm">'+(md.confirmed?'확정 취소':'이 달 확정(담당자 기록 저장)')+'</button><button class="btn primary" type="button" data-ma="finish">'+esc(monTitle(ym))+' 점검 완료 → 다음 달</button></div>'+(md.done?'<div class="sm2" style="margin-top:6px">✓ 이 달은 완료 처리됐습니다('+esc(new Date(md.doneAt||0).toLocaleDateString('ko-KR'))+')</div>':'')+'<div class="sm2" style="margin-top:4px">완료하면 "매월 점검 업무" 체크를 확인하고, 모두 되어 있으면 다음 달로 넘어갑니다.</div><div class="sm2" id="monMsg" style="margin-top:6px">표를 복사해서 한글 문서에 붙여 넣고 저장한 뒤 기안의 붙임으로 올리세요.</div><div id="monPrev" class="prevbox"></div></section>';
