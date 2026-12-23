@@ -151,7 +151,7 @@ select.url{padding:6px 8px}
 div.use.dover{border-top:3px solid var(--accent)}table.gt.dvt td.dh{cursor:grab;text-align:center;color:var(--mute);user-select:none;font-size:16px}table.gt.dvt tr.dragging{opacity:.4}table.gt.dvt tr.dover td{border-top:3px solid var(--accent)}table.gt td,table.gt th{vertical-align:middle!important}table.gt input,table.gt select,table.gt .btn{margin:0;box-sizing:border-box}table.gt .btn,.urlrow .btn,.use .btn,.asgrow .btn{margin-top:0}.urlrow{align-items:center}table.gt tr.sub td,table.gt tr.hd td{vertical-align:middle}
 table.gt tr.hd td{background:var(--paper);border-top:2px solid var(--line);padding:8px 10px}table.gt tr.hd input{font-size:15px;font-weight:800}table.gt td.big{background:var(--paper);border-right:2px solid var(--line)}
 table.gt{width:100%;border-collapse:collapse;font-size:14px}table.gt th{text-align:left;background:var(--paper);padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}table.gt td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}table.gt input{width:100%}
-@media print{@page{size:A4;margin:15mm}body.pm :not(.keep):not(#monPrev *){display:none!important}body.pm .keep{display:block!important;height:auto!important;overflow:visible!important;position:static!important;padding:0!important;margin:0!important;border:0!important;width:auto!important;max-width:none!important}#monPrev{position:static!important;width:100%;border:0!important;padding:0!important;background:#fff}#monPrev tr{page-break-inside:avoid}#monPrev thead{display:table-header-group}}
+@media print{@page{size:A4;margin:15mm}body.pm :not(.keep):not(#monPrev *):not(#iprPrev *){display:none!important}body.pm .keep{display:block!important;height:auto!important;overflow:visible!important;position:static!important;padding:0!important;margin:0!important;border:0!important;width:auto!important;max-width:none!important}#iprPrev{position:static!important;width:100%;border:0!important;padding:0!important;background:#fff}#iprPrev tr{page-break-inside:avoid}#iprPrev thead{display:table-header-group}#monPrev{position:static!important;width:100%;border:0!important;padding:0!important;background:#fff}#monPrev tr{page-break-inside:avoid}#monPrev thead{display:table-header-group}}
 
 .att{margin:6px 0 6px 32px;padding:8px 12px;border:1px dashed var(--line);border-radius:8px}
 .files{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.files li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.thumb{width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}.upl{cursor:pointer;display:inline-block}.attd{margin:8px 0}.attd>summary,.attd2>summary{cursor:pointer;font-size:13px;color:var(--muted)}.attd2{margin:4px 0 4px 14px}.edit{display:flex;gap:8px;align-items:center;padding:6px 0}.addrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.edrow{padding:6px 0}.lnkrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
@@ -1134,6 +1134,7 @@ function renderView(){
   if(!part)h+='<p class="lead">'+esc(s.lead)+'</p>';
   if(s.id==='m4'&&monPend()&&state.mode==='manual'){var po=m4Open().length;h+='<div class="note pendbar"><b>📌 '+esc(monTitle(monPend()))+' 점검 완료 대기</b> '+(po?'— 아직 체크 안 된 항목 <b>'+po+'개</b>가 주황색으로 표시돼 있습니다. 모두 체크하면 완료 버튼이 눌러집니다.':'— 모든 항목이 체크됐습니다.')+'<div style="margin-top:8px"><button class="btn primary" type="button" data-monfin="1"'+(po?' disabled':'')+'>'+esc(monTitle(monPend()))+' 완료하기 (다음 달로 넘어가고 체크 해제)</button> <button class="btn" type="button" data-moncancel="1">대기 취소</button></div></div>';}
   if(s.id==='m4'&&!part){h+='<section class="blk"><h3>진단의 날 안내 메시지 <button class="btn" id="cpM4" type="button" style="margin-left:auto">복사</button></h3><p class="sm2">통합메신저나 쪽지로 보낼 글입니다. 고쳐서 써도 됩니다.</p><textarea id="m4msg" class="url" rows="12" style="width:100%">'+esc(m4Msg())+'</textarea><span id="m4mm" class="sm2"></span></section>';}
+  if((s.id==='yr'||s.id==='m11')&&!part)h+=iprBlock();
   if(!part){h+=useBlock(s);
   h+=relBlock(s);h+=formsBlock(s);}
   if(s.tree&&!part){h+='<section class="blk"><h3>구글 드라이브 증빙 폴더 구조 <button class="btn" id="cpTree" type="button" style="margin-left:auto">복사</button></h3><pre class="tree" id="tree">'+esc(s.tree)+'</pre></section>';}
@@ -1419,6 +1420,81 @@ function monReport(ym,asHtml){
     h+='</tbody></table>';}
   return h+'</div>';
 }
+/* ---------- 개인정보 내부 관리계획 이행실태 점검표(별지 제1호), 연 1회 ---------- */
+var IPR=[
+ ['개인정보 보호조직','','1','1. 개인정보 보호조직에 관한 구성 및 운영 여부\n- 학교 내부 관리계획에 상기내용이 포함되어 있는지 확인','내부관리계획 제7조(개인정보 보호조직 구성 및 운영)',0],
+ ['개인정보 책임자지정 및 역할 수행','','2-1','2-1. 개인정보 보호책임자 지정 (내부결재) ※업무추진계획 등에서 지정 가능\n- 학교 개인정보 보호책임자: 학교장','수입초등학교-    (      .    .    .) 2026학년도 개인정보 보호 업무추진계획',0],
+ ['','','2-2','2-2. 개인정보 처리방침에 개인정보 보호책임자를 현행화하여 공개','홈페이지에 공개 확인',0],
+ ['개인정보 책임자 및 취급자의 역할 및 책임','','3-1','3-1. 개인정보 보호책임자 역할 및 책임에 관한 사항\n- 학교 내부 관리계획에 상기내용이 포함되어 있는지 확인','내부관리계획 제9조(개인정보 보호책임자의 역할 및 책임)',0],
+ ['','','3-2','3-2. 개인정보 취급자 역할 및 책임에 관한 사항\n- 학교 내부 관리계획에 상기내용이 포함되어 있는지 확인','내부관리계획 제12조(개인정보취급자의 범위 및 역할과 책임)',0],
+ ['개인정보취급자 관리·감독 및 교육','','4-1','4-1. 개인정보보호 교육계획 수립여부\n- 교육목적 및 대상, 내용, 일정 및 방법을 포함한 계획 수립','수입초등학교-    (      .    .    .) 2026학년도 개인정보 보호 업무추진계획',0],
+ ['','','4-2','4-2. 연 1회 이상 개인정보보호 취급자 교육 실시 여부\n- 교육일(      ), 참석(      )명 / 대상(      )명','수입초등학교-    (      .    .    .) 2026학년도 개인정보보호 및 정보보안 교육 결과 보고',0],
+ ['접근권한 관리','개인정보처리시스템 예시) 홈페이지, 나이스, 에듀파인','5-1','5-1. 개인정보처리시스템에 접근 권한을 최소한의 범위로 부여 여부','',0],
+ ['','','5-2','5-2. 전보, 퇴직 등 인사이동 시 권한 변경 및 말소 여부','',0],
+ ['','','5-3','5-3. 사용자별 접속 계정 발급 및 공유금지의 이행 여부','',0],
+ ['','','5-4','5-4. 권한부여, 변경, 말소에 대한 내역을 기록·보관(3년) 여부','',0],
+ ['접근통제 및 단말기 안전조치','','6','6. 취급중인 개인정보가 인터넷 홈페이지, P2P, 공유설정 등을 통해 공개·유출되지 않도록 업무용PC, 모바일 기기 등에 접근통제 조치 여부\n- PC 운영체제나 보안프로그램 등의 접근통제 조치\n- 비밀번호 설정\n- 화면보호기 비밀번호 설정(10분이상)','매월 내PC지키미 점검을 통해 보호 조치 (월별 사이버보안 진단의 날 실시 결과를 내부결재 받고 있음)',0],
+ ['개인정보암호화','','7','7. 업무용PC에 고유식별정보(주민등록번호 등) 저장 시 암호화 여부\n- PC개인정보관리시스템(Privacy-i)를 통해 암호화 하거나 MS OFFICE, 한글 등 문서 프로그램의 암호화 기능 설정 여부','주기적으로 Privacy-i 점검 후 삭제/암호화 조치 하고 있음 (월별 사이버보안 진단의 날 실시 결과에 포함하여 내부결재 받고 있음)',0],
+ ['접속기록 보관 및 점검','','8','8. 개인정보처리시스템이 있을 경우 접속기록 점검 및 보관 여부\n- 매월 1회 [별표2] 양식 내부결재','매월 접속기록 점검 후 내부결재 하고 있음 (1월~12월 홈페이지 점검 및 조치 결과 보고)',0],
+ ['악성프로그램방지','','9','9. 업무용PC에 백신 소프트웨어 설치 운영 및 자동 업데이트 여부','매월 내PC지키미 점검을 통해 체크하고 있음',0],
+ ['물리적 안전조치','','10-1','10-1. 전산실, 평가실 등 개인정보 보관 장소의 물리적 통제 절차 적정 여부\n예) 통제구역 지정, 출입명부 관리, 잠금장치 설정 등','통제구역 지정, 출입자명부 관리, 비밀번호형 도어락 설치',0],
+ ['','','10-2','10-2. 개인정보 포함 서류, 휴대용 저장매체는 잠금장치가 있는 안전한 장소에 보관 여부','개인정보 포함서류, 휴대용저장매체는 잠금장치가 있는 안전한 장소에 보관하도록 전직원 교육(정보보호 교육자료)',0],
+ ['개인정보취약점 점검','','11-1','11-1. 홈페이지 게시판별 담당자 관리 지정여부','수입초등학교-    (      .    .    .) 홈페이지 게시판별 담당자 지정(현행화)',0],
+ ['','','11-2','11-2. 홈페이지 게시판별 비공개 자료 또는 개인정보 포함된 자료 게시되었는지 주기적 점검','매월 홈페이지 점검 및 조치 결과 보고 (1월~12월)',0],
+ ['개인정보 유출사고','','12','12. 개인정보 유출사고 대응 계획 수립·시행에 관한 사항\n- 개인정보보호 업무추진 계획 또는 별도 계획으로 대응절차 및 비상연락망 등의 내용을 수립 했는지 여부','수입초등학교-    (      .    .    .) 2026학년도 개인정보 보호 업무추진계획',0],
+ ['위험분석 및 관리','','13','13. 내부망에 고유식별정보를 암호화하지 않고 저장하는 경우, 위험도 분석 기준에 따른 위험도 분석 실시 및 결과 적용 여부\n※ PC에 고유식별정보를 저장하는 경우에는 위험도 분석 실시, 해당 없으면 "해당없음"','',1],
+ ['개인정보 처리 위탁','위탁업무 예시: 졸업앨범제작, 학생 건강검진 등','14-1','14-1. 개인정보 처리 위탁계약서 작성 및 서약서 징구 여부','',1],
+ ['','','14-2','14-2. 수탁자 점검 및 교육 실시 여부','',1],
+ ['','','14-3','14-3. 홈페이지에 위탁사항 공개 여부','',1],
+ ['개인정보 파기수행','','15','15. 목적 달성, 보유기간 경과한 개인정보(파일)의 파기 여부','수입초등학교-    (      .    .    .) 개인정보 일부파기 결과 보고',1],
+ ['그밖의 개인정보보호','목적외 이용 및 제공 예시) 국회, 경찰서, 법원, 병무청 등 자료 제공','16-1','16-1. 개인정보 보호책임자의 승인을 거쳐 제공받는자에게 문서로 보호조치 요청','',1],
+ ['','','16-2','16-2. 개인정보의 목적 외 이용 및 제3자 제공 대장 기록 관리','',1],
+ ['','','16-3','16-3. 목적 외 이용 및 제3자 제공 내역을 홈페이지 공개\n※ 정보주체의 별도 동의, 범죄의 수사를 위해 제공한 경우 공개 제외','',1]
+];
+function iprYear(){return new Date().getFullYear();}
+function iprData(){if(!state.fld)state.fld={};if(!state.fld.__ipr)state.fld.__ipr={};var y=iprYear();if(!state.fld.__ipr[y])state.fld.__ipr[y]={date:'',v:{},ev:{},ex:''};return state.fld.__ipr[y];}
+function iprDate(){var d=iprData();if(d.date)return d.date;var n=new Date();return n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);}
+function iprEv(it,d){return d.ev[it[2]]!==undefined?d.ev[it[2]]:it[4];}
+function iprText(it,d){return it[2]==='4-2'&&d.ex?it[3].split('\n')[0]+'\n- '+d.ex:it[3];}
+function iprCnt(){var d=iprData(),n=0;IPR.forEach(function(it){if(d.v[it[2]])n++;});return n;}
+function iprPrintHtml(){
+  var d=iprData(),B='border:1px solid #333;padding:4px 6px;',fz='font-size:9.5pt;line-height:1.45;';
+  var h='<div style="font-family:Malgun Gothic,Apple SD Gothic Neo,sans-serif;color:#111"><div style="text-align:right;font-size:9pt">[별지 제1호 서식]</div><div style="text-align:center;font-size:17pt;font-weight:800;margin:4px 0 10px">개인정보 내부 관리계획 이행실태 점검표</div><div style="display:flex;justify-content:space-between;font-size:10.5pt;margin-bottom:6px"><span>수입초등학교</span><span>점검일 : '+esc(iprDate())+'</span></div>'
+   +'<table style="border-collapse:collapse;width:100%;table-layout:fixed"><colgroup><col style="width:15%"><col style="width:62%"><col style="width:23%"></colgroup><thead><tr><th style="'+B+fz+'background:#e9edf0">점검항목</th><th style="'+B+fz+'background:#e9edf0">세부 점검내용</th><th style="'+B+fz+'background:#e9edf0">점검결과</th></tr></thead><tbody>';
+  var i=0;
+  while(i<IPR.length){
+    var j=i+1;while(j<IPR.length&&!IPR[j][0])j++;var span=j-i,first=IPR[i];
+    for(var k=i;k<j;k++){var it=IPR[k],v=d.v[it[2]]||'',ev=iprEv(it,d),tx=iprText(it,d);
+      var res='<span style="white-space:nowrap">'+(v==='y'?'☑':'□')+' 예</span> <span style="white-space:nowrap">'+(v==='n'?'☑':'□')+' 아니오</span>'+(it[5]?' <span style="white-space:nowrap">'+(v==='na'?'☑':'□')+' 해당없음</span>':'');
+      h+='<tr style="page-break-inside:avoid">'+(k===i?'<td rowspan="'+span+'" style="'+B+fz+'font-weight:700;text-align:center;vertical-align:middle">'+esc(first[0])+'</td>':'');
+      if(k===i&&first[1]&&false){}
+      h+='<td style="'+B+fz+'">'+(k===i&&first[1]?'<div style="font-size:8.5pt;color:#444;margin-bottom:3px">'+esc(first[1])+'</div>':'')+esc(tx).replace(/\n/g,'<br>')+(ev?'<div style="margin-top:3px;font-size:8.5pt;color:#333">* 증빙: '+esc(ev)+'</div>':'')+'</td><td style="'+B+fz+'text-align:center;vertical-align:middle">'+res+'</td></tr>';}
+    i=j;}
+  return h+'</tbody></table></div>';
+}
+function iprBlock(){
+  var d=iprData(),hd=isHead(),dis=hd?'':' disabled';
+  var h='<details class="blk" id="iprD" style="border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 12px;margin:10px 0"><summary style="cursor:pointer;font-weight:700">📋 개인정보 내부 관리계획 이행실태 점검표 (연 1회, 12월) <span class="cnt" id="iprCnt">'+iprCnt()+'/'+IPR.length+' 체크</span></summary>'
+   +'<p class="sm2" style="margin:6px 0">항목마다 예/아니오를 고르고 증빙을 확인·수정한 뒤 "점검표 출력"을 누르세요. PDF로 저장하거나 인쇄해 내부결재(별지 제1호)에 첨부합니다. 증빙의 빈칸(문서번호, 날짜)은 직접 채우세요.</p>'
+   +'<div class="urlrow" style="margin-bottom:8px"><label class="sm2">점검일 <input type="date" class="url" data-ipr="date" value="'+esc(iprDate())+'" style="width:auto"'+dis+'></label><button class="btn primary" type="button" data-iprb="print">점검표 출력(PDF)</button>'+(hd?'<button class="btn" type="button" data-iprb="reset">처음으로</button>':'')+'</div>';
+  IPR.forEach(function(it){var v=d.v[it[2]]||'',nm='ipr_'+it[2];
+    h+='<div class="use col" style="gap:4px">'+(it[0]?'<div class="sm2" style="font-weight:700">'+esc(it[0])+(it[1]?' <span style="font-weight:400">· '+esc(it[1])+'</span>':'')+'</div>':'')
+     +'<div style="font-size:13.5px;white-space:pre-line">'+esc(it[3])+'</div>'
+     +(it[2]==='4-2'?'<input type="text" class="url" data-ipr="ex" value="'+esc(d.ex||'')+'" placeholder="교육일, 참석 ○명 / 대상 ○명 (예: 2026. 3. 25., 참석 20명 / 대상 22명)"'+dis+'>':'')
+     +(it[4]!==''||true?'<input type="text" class="url" data-ipr="ev" data-id="'+it[2]+'" value="'+esc(iprEv(it,d))+'" placeholder="증빙" style="font-size:12px"'+dis+'>':'')
+     +'<div class="urlrow">'+[['y','예'],['n','아니오']].concat(it[5]?[['na','해당없음']]:[]).map(function(o){return '<label style="display:flex;gap:4px;align-items:center;cursor:pointer"><input type="radio" name="'+nm+'" data-ipr="v" data-id="'+it[2]+'" value="'+o[0]+'"'+(v===o[0]?' checked':'')+dis+'>'+o[1]+'</label>';}).join('')+'</div></div>';});
+  h+='<div id="iprPrev" style="display:none">'+iprPrintHtml()+'</div></details>';
+  return h;
+}
+function iprRefresh(){var p=document.getElementById('iprPrev');if(p)p.innerHTML=iprPrintHtml();var c=document.getElementById('iprCnt');if(c)c.textContent=iprCnt()+'/'+IPR.length+' 체크';}
+view.addEventListener('change',function(e){var t=e.target,k=t.getAttribute&&t.getAttribute('data-ipr');if(!k||!isHead())return;var d=iprData(),id=t.getAttribute('data-id');
+  if(k==='date')d.date=t.value;else if(k==='ex')d.ex=t.value.trim();else if(k==='ev')d.ev[id]=t.value.trim();else if(k==='v')d.v[id]=t.value;
+  save();iprRefresh();});
+view.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-iprb]');if(!b)return;var a=b.getAttribute('data-iprb');
+  if(a==='reset'){if(!isHead())return;if(!confirm('이번 연도 점검표 입력을 모두 지울까요?'))return;state.fld.__ipr[iprYear()]={date:'',v:{},ev:{},ex:''};save();var y=scY();renderAll();scTo(0,y);return;}
+  if(a==='print'){iprRefresh();var dt=document.getElementById('iprD'),wo=dt&&dt.open;if(dt)dt.open=true;try{var oT=document.title;document.title='개인정보 내부관리계획 이행실태 점검표('+iprYear()+')';var pv=document.getElementById('iprPrev'),ks=[];for(var n=pv;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){n.classList.add('keep');ks.push(n);}document.body.classList.add('pm');var rT=function(){document.title=oT;document.body.classList.remove('pm');ks.forEach(function(x){x.classList.remove('keep');});if(dt&&!wo)dt.open=false;window.removeEventListener('afterprint',rT);};window.addEventListener('afterprint',rT);setTimeout(rT,60000);window.print();}catch(err){if(dt&&!wo)dt.open=false;alert('인쇄 창을 열지 못했습니다.');}}
+});
+
 function monBody(ym){
   return '1. 관련: 경기도교육청 정보보안 기본지침 제10조(사이버보안진단의 날)\n2. '+monTitle(ym)+' 사이버보안진단의 날 및 월간 정보보안·개인정보 보호 점검 결과를 붙임과 같이 보고합니다.\n\n붙임  '+monTitle(ym)+' 월간 정보보안·개인정보 보호 점검 결과 1부.  끝.';
 }
@@ -1619,7 +1695,7 @@ var DEVROOMS={pc:['교장실','교감실','교무실','행정실','컴퓨터실'
 function devData(){
   if(!state.fld)state.fld={};
   var d=state.fld.__dev;
-  if(!d){if(!isHead())return {pc:[],tab:[],stu:[],tabw:[],reg:[]};d=state.fld.__dev={pc:[],tab:[]};['pc','tab'].forEach(function(k){DEVROOMS[k].forEach(function(r,i){d[k].push({id:k+i,room:r,owner:'',n:'',memo:''});});});save();}
+  if(!d){if(!isHead()&&!toolEdit('dev'))return {pc:[],tab:[],stu:[],tabw:[],reg:[]};d=state.fld.__dev={pc:[],tab:[]};['pc','tab'].forEach(function(k){DEVROOMS[k].forEach(function(r,i){d[k].push({id:k+i,room:r,owner:'',n:'',memo:''});});});save();}
   if(!d.pc)d.pc=[];if(!d.tab)d.tab=[];
   if(!d.kv){d.kv=1;var chg=false;['pc','stu'].forEach(function(k){var out=[];(d[k]||[]).forEach(function(x){if(!x.kind)x.kind='PC';out.push(x);if(x.nb!==undefined&&String(x.nb).trim()!==''){out.push({id:x.id+'_nb',room:x.room,owner:x.owner||'',n:String(x.nb),kind:'노트북',memo:''});chg=true;}delete x.nb;});if(d[k])d[k]=out;});if(chg||isHead())save();}
   if(!d.kv2){d.kv2=1;['pc','stu'].forEach(function(k){var out=[];(d[k]||[]).forEach(function(x){if(x.kind==='노트북'){var pv=out[out.length-1];if(pv&&/_nb$/.test(x.id)&&pv.room===x.room&&(pv.owner||'')===(x.owner||'')&&!pv.nb){pv.nb=x.n;return;}x.nb=x.n;x.n='';}delete x.kind;out.push(x);});if(d[k])d[k]=out;});save();}
@@ -1860,21 +1936,21 @@ function devTouch(){var d=state.fld&&state.fld.__dev;if(!d)return;d.ts=Date.now(
 function devStampTxt(d){if(!d||!d.ts)return '마지막 수정: 기록 없음 (다음 수정부터 표시)';var t=new Date(d.ts),p=function(n){return n<10?'0'+n:''+n;};return '마지막 수정: '+t.getFullYear()+'.'+p(t.getMonth()+1)+'.'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())+(d.by?' · '+d.by:'');}
 function renderDev(){
   var d=devData(),hd=isHead(),ed=toolEdit('dev'),dis=ed?'':' disabled';
-  var h='<div class="eyebrow">기기 현황</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">실별 PC·노트북·태블릿 현황</h2>'+(hd?'<button class="btn'+(devEdit?' primary':'')+'" type="button" data-dv-act="toggle">'+(devEdit?'편집 완료':'편집')+'</button>':'')+'</div>'+(ed?'':roNote())+'<p class="lead">실마다 담당자를 1명씩 정하고, 그 실의 대수와 비고를 적습니다. 바뀌면 고쳐 두세요.'+(hd?' 실 이름 고치기, 추가, 삭제, 순서 바꾸기(☰를 끌어서)는 오른쪽 위 "편집"에서 합니다.':'')+'</p><div class="sm2" id="devstamp" style="margin:-6px 0 10px">'+esc(devStampTxt(d))+'</div>';
+  var h='<div class="eyebrow">기기 현황</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">실별 PC·노트북·태블릿 현황</h2>'+(ed?'<button class="btn'+(devEdit?' primary':'')+'" type="button" data-dv-act="toggle">'+(devEdit?'편집 완료':'편집')+'</button>':'')+'</div>'+(ed?'':roNote())+'<p class="lead">실마다 담당자를 1명씩 정하고, 그 실의 대수와 비고를 적습니다. 바뀌면 고쳐 두세요.'+(ed?' 실 이름 고치기, 추가, 삭제, 순서 바꾸기(☰를 끌어서)는 오른쪽 위 "편집"에서 합니다.':'')+'</p><div class="sm2" id="devstamp" style="margin:-6px 0 10px">'+esc(devStampTxt(d))+'</div>';
   h+='<section class="blk" id="devtop">'+devTop(d)+'</section>';
   [['pc','업무용 PC·노트북 현황'],['tabw','업무용 태블릿 현황'],['stu','학생용 PC·노트북 현황'],['tab','학생용 태블릿 현황']].forEach(function(S){
     var k=S[0],list=d[k],two=(k==='pc'||k==='stu');
-    h+='<section class="blk"><details data-dvd="'+k+'"'+(DEVOPEN[k]!==false?' open':'')+'><summary style="cursor:pointer;padding:2px 0"><h3 style="display:inline;margin:0">'+S[1]+' <span class="cnt" id="devsum-'+k+'">'+devSumTxt(d,k)+'</span></h3></summary><div class="gbox"><table class="gt dvt"><tr>'+(devEdit&&hd?'<th style="width:34px"></th>':'')+'<th style="width:26%">실</th><th style="width:20%">담당자(1명)</th>'+(two?'<th style="width:84px">PC(대)</th><th style="width:84px">노트북(대)</th>':'<th style="width:90px">대수</th>')+'<th>비고(모델, 보관 장소 등)</th>'+(devEdit&&hd?'<th style="width:56px"></th>':'')+'</tr>';
+    h+='<section class="blk"><details data-dvd="'+k+'"'+(DEVOPEN[k]!==false?' open':'')+'><summary style="cursor:pointer;padding:2px 0"><h3 style="display:inline;margin:0">'+S[1]+' <span class="cnt" id="devsum-'+k+'">'+devSumTxt(d,k)+'</span></h3></summary><div class="gbox"><table class="gt dvt"><tr>'+(devEdit&&ed?'<th style="width:34px"></th>':'')+'<th style="width:26%">실</th><th style="width:20%">담당자(1명)</th>'+(two?'<th style="width:84px">PC(대)</th><th style="width:84px">노트북(대)</th>':'<th style="width:90px">대수</th>')+'<th>비고(모델, 보관 장소 등)</th>'+(devEdit&&ed?'<th style="width:56px"></th>':'')+'</tr>';
     list.forEach(function(x){
-      h+='<tr data-drow="'+k+'" data-did="'+x.id+'">'+(devEdit&&hd?'<td class="dh" title="끌어서 순서 변경">☰</td>':'')+'<td>'+(devEdit&&hd?'<input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="room" value="'+esc(x.room)+'">':esc(x.room))+'</td>'
+      h+='<tr data-drow="'+k+'" data-did="'+x.id+'">'+(devEdit&&ed?'<td class="dh" title="끌어서 순서 변경">☰</td>':'')+'<td>'+(devEdit&&ed?'<input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="room" value="'+esc(x.room)+'">':esc(x.room))+'</td>'
        +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="owner" value="'+esc(x.owner||'')+'" placeholder="이름"'+dis+'></td>'
        +'<td><input type="text" inputmode="numeric" autocomplete="off" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="n" value="'+esc(x.n===undefined?'':x.n)+'" placeholder="대"'+dis+'></td>'
        +(two?'<td><input type="text" inputmode="numeric" autocomplete="off" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="nb" value="'+esc(x.nb===undefined?'':x.nb)+'" placeholder="대"'+dis+'></td>':'')
        +'<td><input type="text" class="url" data-dv="'+k+'" data-did="'+x.id+'" data-df="memo" value="'+esc(x.memo||'')+'" placeholder="비고"'+dis+'></td>'
-       +(devEdit&&hd?'<td><button class="btn" type="button" data-dv-act="del" data-dv="'+k+'" data-did="'+x.id+'">삭제</button></td>':'')+'</tr>';
+       +(devEdit&&ed?'<td><button class="btn" type="button" data-dv-act="del" data-dv="'+k+'" data-did="'+x.id+'">삭제</button></td>':'')+'</tr>';
     });
-    if(!list.length)h+='<tr><td colspan="7" class="sm2">'+(hd?'편집을 눌러 실을 추가하세요.':'정보부장이 실을 정하면 나타납니다.')+'</td></tr>';
-    h+='</table>'+(devEdit&&hd?'<div style="padding:6px 10px"><div class="urlrow"><input type="text" class="url" id="dvNew-'+k+'" placeholder="실 이름 (예: 3학년 1반, 음악실)"><button class="btn primary" type="button" data-dv-act="add" data-dv="'+k+'">+ 실 추가</button></div><details style="margin-top:8px"><summary class="sm2" style="cursor:pointer">명단 붙여 넣어 한꺼번에 추가</summary><div class="sm2" style="margin:6px 0">직위와 이름을 한 줄씩 번갈아(또는 탭으로 구분해) 붙여 넣으세요. 직위는 "실" 칸, 이름은 "담당자" 칸에 들어갑니다.</div><textarea class="url" id="dvBulk-'+k+'" rows="5" placeholder="교장&#10;박상혁&#10;교감&#10;정동영"></textarea><div class="urlrow"><button class="btn primary" type="button" data-dv-act="bulk" data-dv="'+k+'">붙여 넣은 명단 추가</button><span class="sm2" id="dvBulkMsg-'+k+'"></span></div></details></div>':'')+'</div></details></section>';
+    if(!list.length)h+='<tr><td colspan="7" class="sm2">'+(ed?'편집을 눌러 실을 추가하세요.':'정보부장이 실을 정하면 나타납니다.')+'</td></tr>';
+    h+='</table>'+(devEdit&&ed?'<div style="padding:6px 10px"><div class="urlrow"><input type="text" class="url" id="dvNew-'+k+'" placeholder="실 이름 (예: 3학년 1반, 음악실)"><button class="btn primary" type="button" data-dv-act="add" data-dv="'+k+'">+ 실 추가</button></div><details style="margin-top:8px"><summary class="sm2" style="cursor:pointer">명단 붙여 넣어 한꺼번에 추가</summary><div class="sm2" style="margin:6px 0">직위와 이름을 한 줄씩 번갈아(또는 탭으로 구분해) 붙여 넣으세요. 직위는 "실" 칸, 이름은 "담당자" 칸에 들어갑니다.</div><textarea class="url" id="dvBulk-'+k+'" rows="5" placeholder="교장&#10;박상혁&#10;교감&#10;정동영"></textarea><div class="urlrow"><button class="btn primary" type="button" data-dv-act="bulk" data-dv="'+k+'">붙여 넣은 명단 추가</button><span class="sm2" id="dvBulkMsg-'+k+'"></span></div></details></div>':'')+'</div></details></section>';
   });
   view.innerHTML=h;
 }
@@ -1895,7 +1971,7 @@ view.addEventListener('change',function(e){
 });
 view.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-dv-act]');if(!b)return;var a=b.getAttribute('data-dv-act'),y=scY();
-  if(a==='toggle'){if(!isHead())return;devEdit=!devEdit;renderAll();scTo(0,y);return;}
+  if(a==='toggle'){if(!toolEdit('dev'))return;devEdit=!devEdit;renderAll();scTo(0,y);return;}
   if(a==='cp'){
     var d0=devData(),html=devMatrixTable(d0,true)+'<br>'+devModelTable(d0,true),txt=devMatrixTable(d0,'txt')+'\n\n'+devModelTable(d0,'txt');
     function cm(t){var e2=document.getElementById('devCpMsg');if(e2)e2.textContent=t;}
@@ -1905,7 +1981,8 @@ view.addEventListener('click',function(e){
     }catch(err){cm('복사에 실패했습니다.');}
     return;
   }
-  if(!isHead())return;
+  if(!toolEdit('dev'))return;
+  if((a==='regadd'||a==='regdel')&&!isHead())return;
   if(a==='regadd'){var rn=document.getElementById('dvRegNew'),nm0=rn?rn.value.trim():'';if(!nm0)return;var dr=devData();dr.reg.push({id:'rg'+Date.now(),model:nm0,n:''});devTouch();save();renderAll();scTo(0,y);return;}
   if(a==='regdel'){var dr2=devData(),rid2=b.getAttribute('data-did');dr2.reg=dr2.reg.filter(function(r){return r.id!==rid2;});devTouch();save();renderAll();scTo(0,y);return;}
   var d=devData(),k=b.getAttribute('data-dv');
@@ -1927,7 +2004,7 @@ view.addEventListener('click',function(e){
   function clr(){var o=view.querySelectorAll('tr.dover');for(var i=0;i<o.length;i++)o[i].classList.remove('dover');}
   view.addEventListener('mousedown',function(e){var h=e.target.closest&&e.target.closest('td.dh');if(!h)return;var tr=h.parentNode;tr.setAttribute('draggable','true');});
   view.addEventListener('mouseup',function(){var o=view.querySelectorAll('tr[data-drow][draggable]');for(var i=0;i<o.length;i++)o[i].removeAttribute('draggable');});
-  view.addEventListener('dragstart',function(e){var tr=e.target.closest&&e.target.closest('tr[data-drow]');if(!tr||!isHead())return;dragK=tr.getAttribute('data-drow');dragId=tr.getAttribute('data-did');tr.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId);}catch(x){}});
+  view.addEventListener('dragstart',function(e){var tr=e.target.closest&&e.target.closest('tr[data-drow]');if(!tr||!toolEdit('dev'))return;dragK=tr.getAttribute('data-drow');dragId=tr.getAttribute('data-did');tr.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId);}catch(x){}});
   view.addEventListener('dragover',function(e){if(!dragId)return;var tr=e.target.closest&&e.target.closest('tr[data-drow]');if(!tr||tr.getAttribute('data-drow')!==dragK)return;e.preventDefault();clr();if(tr.getAttribute('data-did')!==dragId)tr.classList.add('dover');});
   view.addEventListener('drop',function(e){if(!dragId)return;var tr=e.target.closest&&e.target.closest('tr[data-drow]');if(!tr||tr.getAttribute('data-drow')!==dragK)return;e.preventDefault();
     var tid=tr.getAttribute('data-did'),d=devData(),L=d[dragK],from=-1,to=-1;L.forEach(function(x,i){if(x.id===dragId)from=i;if(x.id===tid)to=i;});
